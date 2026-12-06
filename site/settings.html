@@ -6,6 +6,7 @@
 <div class="field"><label>صورتي</label><div class="avrow"><span class="avatar" id="pvw">؟</span><input type="file" id="pf" accept="image/*"><button class="btn btn-sm" id="pfb">رفع الصورة</button></div><p class="note">صورة واضحة، وأقل من 3 ميجابايت.</p></div>
 <div class="field"><label>الاسم بالكامل</label><input id="fn"></div>
 <div class="field"><label>رقم الهاتف</label><input id="ph" dir="ltr" inputmode="tel"></div>
+<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gph" dir="ltr" inputmode="tel"></div>
 <div class="field"><label>المحافظة</label><select id="gv"></select></div>
 <div class="field"><label>الصف</label><input id="gd" disabled></div>
 <button class="btn btn-p btn-sm" id="sv">حفظ البيانات</button>
@@ -21,16 +22,19 @@ document.getElementById('side').innerHTML=APP.side(p,'settings');APP.wireLogout(
 const $=i=>document.getElementById(i);
 const GOV=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 $('gv').innerHTML='<option value="">اختر المحافظة</option>'+GOV.map(g=>`<option ${p.governorate===g?'selected':''}>${g}</option>`).join('');
-$('fn').value=p.full_name||'';$('ph').value=p.phone||'';$('gd').value=APP.gradeName(p.grade)||'غير محدد';
+$('fn').value=p.full_name||'';$('ph').value=p.phone||'';$('gph').value=p.guardian_phone||'';$('gd').value=APP.gradeName(p.grade)||'غير محدد';
 const msg=t=>$('msg').innerHTML='<div class="err">'+APP.esc(t)+'</div>';
 $('sv').onclick=async()=>{const fn=$('fn').value.trim().replace(/\s+/g,' ');
  if(fn.split(' ').filter(Boolean).length<4)return msg('اكتب الاسم بالكامل: أربعة أجزاء على الأقل.');
  if(/[A-Za-z0-9]/.test(fn))return msg('اكتب الاسم بحروف عربية فقط.');
  const ph=$('ph').value.trim();
  if(ph&&!/^01[0125][0-9]{8}$/.test(ph))return msg('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.');
- const {error}=await sb.from('profiles').update({full_name:fn,phone:ph||null,governorate:$('gv').value||null}).eq('id',p.id);
+ const gp=$('gph').value.trim();
+ if(!gp)return msg('رقم هاتف ولي الأمر مطلوب.');
+ if(!/^01[0125][0-9]{8}$/.test(gp))return msg('رقم ولي الأمر غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.');
+ const {error}=await sb.from('profiles').update({full_name:fn,phone:ph||null,governorate:$('gv').value||null,guardian_phone:gp}).eq('id',p.id);
  if(error)return msg('تعذّر الحفظ. حاول مرة أخرى.');
- APP.toast('تم حفظ البيانات');};
+ $('msg').innerHTML='';APP.toast('تم حفظ البيانات');};
 $('npb').onclick=async()=>{const v=$('np').value;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');
  const {error}=await sb.auth.updateUser({password:v});$('np').value='';APP.toast(error?'تعذر التغيير':'تم تغيير كلمة المرور')};
 $('lo').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};

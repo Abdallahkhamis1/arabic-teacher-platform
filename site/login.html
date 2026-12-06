@@ -7,7 +7,7 @@
 <form id="f"><div id="upfields" hidden>
 <div class="field"><label>الاسم بالكامل (أربعة أجزاء)</label><input id="name" autocomplete="name" placeholder="مثال: محمد أحمد إبراهيم علي"></div>
 <div class="field"><label>رقم الهاتف</label><input id="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678"></div>
-<div class="field"><label>المحافظة</label><select id="gov"><option value="">اختر المحافظة</option></select></div>
+<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gphone" dir="ltr" inputmode="tel"></div><div class="field"><label>المحافظة</label><select id="gov"><option value="">اختر المحافظة</option></select></div>
 <div class="field"><label>الصف</label><select id="grade"><option value="">اختر الصف</option><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div></div>
 <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required dir="ltr"></div>
 <div class="field"><label>كلمة المرور</label><input id="pw" type="password" minlength="6" required dir="ltr"></div>
@@ -37,9 +37,11 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
   if(!/^[\u0621-\u064A\u064B-\u0652\s]+$/.test(nm))return $('go').disabled=false,err('اكتب الاسم بحروف عربية فقط، دون أرقام أو حروف إنجليزية.');
   const ph=$('phone').value.trim();
   if(!/^01[0125][0-9]{8}$/.test(ph))return $('go').disabled=false,err('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  const gp=$('gphone').value.trim();
+  if(!/^01[0125][0-9]{8}$/.test(gp))return $('go').disabled=false,err('رقم هاتف ولي الأمر مطلوب، ويكون رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
   if(!$('gov').value)return $('go').disabled=false,err('اختر المحافظة.');
   if(!$('grade').value)return $('go').disabled=false,err('اختر الصف.');
-  r=await sb.auth.signUp({email,password,options:{data:{full_name:nm,phone:ph,governorate:$('gov').value,grade:$('grade').value}}});
+  r=await sb.auth.signUp({email,password,options:{data:{full_name:nm,phone:ph,governorate:$('gov').value,grade:$('grade').value,guardian_phone:$('gphone').value}}});
  }
  else r=await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
