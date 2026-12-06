@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="auth"><div class="auth-art"><a class="brand" href="index.html"><span class="mark">ع</span><span class="brand-t">عبدالله خميس</span></a><h2>أهلاً بيك</h2></div>
+<div class="auth-box"><h1 id="ttl">تسجيل الدخول</h1><div class="tabs"><a href="#" id="t1">دخول</a><a href="#" id="t2">حساب جديد</a></div>
+<div id="msg"></div>
+<form id="f"><div class="field" id="nm" hidden><label>الاسم بالكامل</label><input id="name" autocomplete="name"></div>
+<div class="field" id="gr" hidden><label>الصف</label><select id="grade"><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div>
+<div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required dir="ltr"></div>
+<div class="field"><label>كلمة المرور</label><input id="pw" type="password" minlength="6" required dir="ltr"></div>
+<button class="btn btn-p" id="go" style="width:100%">دخول</button></form>
+<p><a href="#" id="forgot">نسيت كلمة المرور؟</a></p></div></div>
+<script>
+let mode='in';const $=i=>document.getElementById(i);
+function set(m){mode=m;$('nm').hidden=$('gr').hidden=m==='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');$('name').required=m!=='in'}
+$('t1').onclick=e=>{e.preventDefault();set('in')};$('t2').onclick=e=>{e.preventDefault();set('up')};
+set(APP.qp('mode')==='signup'?'up':'in');
+if(APP.qp('blocked'))$('msg').innerHTML='<div class="err">هذا الحساب موقوف. تواصل مع المدرس.</div>';
+const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
+ const email=$('email').value.trim(),password=$('pw').value;let r;
+ if(mode==='up')r=await sb.auth.signUp({email,password,options:{data:{full_name:$('name').value.trim(),grade:$('grade').value}}});
+ else r=await sb.auth.signInWithPassword({email,password});
+ $('go').disabled=false;
+ if(r.error)return err(r.error.message.includes('Invalid login')?'البريد أو كلمة المرور غير صحيحة':r.error.message);
+ if(!r.data.session)return err('تم إنشاء الحساب. سجّل الدخول الآن.');
+ location.href='dashboard.html'};
+$('forgot').onclick=async e=>{e.preventDefault();const em=$('email').value.trim();if(!em)return err('اكتب بريدك أولاً');
+ const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/login.html'});
+ $('msg').innerHTML=r.error?'<div class="err">'+APP.esc(r.error.message)+'</div>':'<div class="ok">أرسلنا رابط إعادة التعيين لبريدك.</div>'};
+</script></body></html>

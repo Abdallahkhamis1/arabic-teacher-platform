@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الطالب</title><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main">
+<div style="display:flex;justify-content:space-between;align-items:center"><h1 id="hi"></h1><button class="bell" id="bell" title="الإشعارات">🔔 <span id="nc"></span></button></div>
+<div id="nlist" class="panel" hidden></div>
+<div class="cards4" id="stats"></div>
+<h2>الدروس</h2><div id="units"></div>
+<h2>أسئلتي</h2><div id="mine"></div></main></div>
+<script>
+(async()=>{const p=await APP.me();if(!p)return;
+document.getElementById('side').innerHTML=APP.side(p,'home');APP.wireLogout();
+hi.textContent='أهلاً، '+(p.full_name||'').split(' ')[0];
+let gq=sb.from('units').select('*, lessons(id,title,pos)').order('pos').order('created_at');
+if(p.role!=='admin'&&p.grade)gq=gq.eq('grade',p.grade);
+const [u,at,qs,ns]=await Promise.all([gq,sb.from('quiz_attempts').select('score,total').eq('user_id',p.id),
+sb.from('qa_questions').select('id,body,status,lesson_id,created_at').eq('user_id',p.id).order('created_at',{ascending:false}),
+sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20)]);
+const units=u.data||[],n=units.reduce((a,x)=>a+x.lessons.length,0);
+stats.innerHTML=`<div class="stat"><div class="lab">الصف</div><b>${APP.gradeName(p.grade)||'-'}</b></div><div class="stat"><div class="lab">الدروس</div><b>${n}</b></div><div class="stat"><div class="lab">اختبارات حللتها</div><b>${(at.data||[]).length}</b></div>`;
+const U=document.getElementById('units');
+U.innerHTML=units.length?units.map(x=>`<div class="panel"><h3>${APP.esc(x.title)}</h3>${x.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<a class="lesson-row" href="lesson.html?id=${l.id}"><span class="tt">${APP.esc(l.title)}</span><span>←</span></a>`).join('')||'<p class="empty">لا توجد حصص بعد.</p>'}</div>`).join(''):'<div class="empty">لم يضف المدرس دروساً بعد. ستظهر هنا قريباً.</div>';
+const Q=document.getElementById('mine');
+Q.innerHTML=(qs.data||[]).length?qs.data.map(q=>`<a class="lesson-row" href="lesson.html?id=${q.lesson_id}"><span class="tt">${APP.esc(q.body)}</span><span class="pill">${q.status==='answered'?'تم الرد':'في انتظار المدرس'}</span></a>`).join(''):'<div class="empty">لم تسأل أي سؤال بعد.</div>';
+const nl=ns.data||[],unread=nl.filter(x=>!x.read).length;nc.textContent=unread||'';
+bell.onclick=async()=>{const L=document.getElementById('nlist');L.hidden=!L.hidden;
+L.innerHTML=nl.length?nl.map(x=>`<a class="lesson-row" href="${APP.esc(x.link||'#')}"><span class="tt">${APP.esc(x.body)}</span><span>${APP.fmt(x.created_at)}</span></a>`).join(''):'<div class="empty">لا توجد إشعارات.</div>';
+if(unread){await sb.from('notifications').update({read:true}).eq('user_id',p.id).eq('read',false);nc.textContent=''}};
+})();
+</script></body></html>

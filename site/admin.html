@@ -1,0 +1,90 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة المدرس</title><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main"><h1>لوحة المدرس</h1>
+<div class="admin-tabs"><a href="#" data-t="c" class="on">المحتوى</a><a href="#" data-t="s">الطلاب</a><a href="#" data-t="q">الأسئلة</a></div>
+<section id="tc">
+<div class="cols"><div class="panel"><h3>إضافة وحدة</h3>
+<div class="field"><label>الصف</label><select id="ug"><option value="1">الأول الإعدادي</option><option value="2">الثاني الإعدادي</option><option value="3">الثالث الإعدادي</option></select></div>
+<div class="field"><label>اسم الوحدة</label><input id="ut" placeholder="مثال: الوحدة الأولى - نحو"></div>
+<button class="btn btn-p btn-sm" id="ub">إضافة الوحدة</button></div>
+<div class="panel"><h3>إضافة حصة</h3>
+<div class="field"><label>الوحدة</label><select id="lu"></select></div>
+<div class="field"><label>اسم الحصة</label><input id="lt"></div>
+<div class="field"><label>رابط فيديو يوتيوب</label><input id="ly" dir="ltr" placeholder="https://youtu.be/..."></div>
+<div class="field"><label>وصف مختصر (اختياري)</label><textarea id="ld"></textarea></div>
+<button class="btn btn-p btn-sm" id="lb">إضافة الحصة</button></div></div>
+<div id="tree"></div></section>
+<section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
+<section id="tq" hidden><div id="qa"></div></section>
+</main></div>
+<script>
+(async()=>{const p=await APP.me(true);if(!p)return;side.innerHTML=APP.side(p,'admin');APP.wireLogout();
+const $=i=>document.getElementById(i);
+document.querySelectorAll('.admin-tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll('.admin-tabs a').forEach(x=>x.classList.remove('on'));a.classList.add('on');
+ tc.hidden=a.dataset.t!=='c';ts.hidden=a.dataset.t!=='s';tq.hidden=a.dataset.t!=='q';
+ if(a.dataset.t==='s')loadStudents();if(a.dataset.t==='q')loadQA()});
+const yid=s=>{const m=String(s).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(String(s).trim().length===11?String(s).trim():'')};
+
+async function loadTree(){const {data:us}=await sb.from('units').select('*,lessons(*),quizzes(id,title,lesson_id,quiz_questions(id))').order('pos').order('created_at');
+ const units=us||[];
+ $('lu').innerHTML=units.length?units.map(u=>`<option value="${u.id}">${APP.esc(APP.gradeName(u.grade))} - ${APP.esc(u.title)}</option>`).join(''):'<option value="">أضف وحدة أولاً</option>';
+ $('tree').innerHTML=units.length?units.map(u=>`<div class="panel"><h3>${APP.esc(APP.gradeName(u.grade))} · ${APP.esc(u.title)} <button class="btn btn-sm" data-du="${u.id}" style="float:left">حذف الوحدة</button></h3>
+ ${u.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<div class="lesson-row"><span class="tt">${APP.esc(l.title)}</span><span class="actions"><button class="btn btn-g btn-sm" data-qz="${l.id}">اختبار</button> <button class="btn btn-g btn-sm" data-fl="${l.id}">ملفات</button> <button class="btn btn-sm" data-dl="${l.id}">حذف</button></span></div><div id="ex-${l.id}"></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة.</p>'}</div>`).join('')
+ :'<div class="empty">لسه مفيش وحدات. ابدأ بإضافة أول وحدة من الفورم فوق.</div>';
+ wire()}
+function wire(){document.querySelectorAll('[data-du]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف الوحدة وكل حصصها؟'))return;await sb.from('units').delete().eq('id',b.dataset.du);loadTree()});
+ document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف الحصة؟'))return;await sb.from('lessons').delete().eq('id',b.dataset.dl);loadTree()});
+ document.querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>quizPanel(b.dataset.qz));
+ document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>filesPanel(b.dataset.fl))}
+$('ub').onclick=async()=>{if(!$('ut').value.trim())return APP.toast('اكتب اسم الوحدة');
+ const {error}=await sb.from('units').insert({grade:+$('ug').value,title:$('ut').value.trim()});
+ if(error)return APP.toast(error.message);$('ut').value='';APP.toast('تمت إضافة الوحدة');loadTree()};
+$('lb').onclick=async()=>{if(!$('lu').value)return APP.toast('أضف وحدة أولاً');if(!$('lt').value.trim())return APP.toast('اكتب اسم الحصة');
+ const {error}=await sb.from('lessons').insert({unit_id:$('lu').value,title:$('lt').value.trim(),youtube_id:yid($('ly').value)||null,description:$('ld').value.trim()||null});
+ if(error)return APP.toast(error.message);$('lt').value='';$('ly').value='';$('ld').value='';APP.toast('تمت إضافة الحصة');loadTree()};
+
+async function filesPanel(lid){const box=$('ex-'+lid);const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',lid);
+ box.innerHTML=`<div class="panel"><h3>ملفات الحصة</h3>${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
+ <div class="field"><label>رفع ملف PDF (حتى 20 ميجا)</label><input type="file" id="pf" accept="application/pdf"></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
+ box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid)});
+ box.querySelector('#pu').onclick=async()=>{const f=box.querySelector('#pf').files[0];if(!f)return APP.toast('اختر ملفاً');
+ if(f.size>20*1024*1024)return APP.toast('الملف أكبر من 20 ميجا');
+ const path=lid+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
+ const {error}=await sb.storage.from('lesson-files').upload(path,f);if(error)return APP.toast(error.message);
+ await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path});APP.toast('تم رفع الملف');filesPanel(lid)}}
+
+async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',lid);
+ let z=zs&&zs[0];
+ if(!z){const r=await sb.from('quizzes').insert({lesson_id:lid,title:'اختبار الحصة'}).select().single();z=r.data}
+ const {data:qs}=await sb.from('quiz_questions').select('*').eq('quiz_id',z.id).order('pos');
+ box.innerHTML=`<div class="panel"><h3>أسئلة الاختبار</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b><p class="note">الإجابة الصحيحة: ${APP.esc(q.options[q.correct_index])}</p><button class="btn btn-sm" data-dq="${q.id}">حذف السؤال</button></div>`).join('')||'<p class="empty">لا توجد أسئلة بعد.</p>'}
+ <div class="field"><label>السؤال</label><input id="nq"></div>
+ <div class="field"><label>الاختيار ١</label><input id="o0"></div><div class="field"><label>الاختيار ٢</label><input id="o1"></div>
+ <div class="field"><label>الاختيار ٣ (اختياري)</label><input id="o2"></div><div class="field"><label>الاختيار ٤ (اختياري)</label><input id="o3"></div>
+ <div class="field"><label>رقم الإجابة الصحيحة</label><select id="ci"><option value="0">١</option><option value="1">٢</option><option value="2">٣</option><option value="3">٤</option></select></div>
+ <button class="btn btn-p btn-sm" id="qa2">إضافة السؤال</button></div>`;
+ box.querySelectorAll('[data-dq]').forEach(b=>b.onclick=async()=>{await sb.from('quiz_questions').delete().eq('id',b.dataset.dq);quizPanel(lid)});
+ box.querySelector('#qa2').onclick=async()=>{const opts=[0,1,2,3].map(i=>box.querySelector('#o'+i).value.trim()).filter(Boolean);
+ const ci=+box.querySelector('#ci').value;if(!box.querySelector('#nq').value.trim()||opts.length<2)return APP.toast('اكتب السؤال واختيارين على الأقل');
+ if(ci>=opts.length)return APP.toast('رقم الإجابة الصحيحة أكبر من عدد الاختيارات');
+ const {error}=await sb.from('quiz_questions').insert({quiz_id:z.id,q:box.querySelector('#nq').value.trim(),options:opts,correct_index:ci,pos:(qs||[]).length});
+ if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid)}}
+
+async function loadStudents(){const {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
+ $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.id.slice(0,8))}</td>
+ <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
+ <td>${x.role==='admin'?'مدرس':x.blocked?'موقوف':'نشط'}</td>
+ <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';
+ document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const id=b.dataset.sv;
+  await sb.from('profiles').update({full_name:document.querySelector(`[data-n="${id}"]`).value,grade:+document.querySelector(`[data-g="${id}"]`).value}).eq('id',id);APP.toast('تم الحفظ');loadStudents()});
+ document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({blocked:b.dataset.b!=='true'}).eq('id',b.dataset.bl);loadStudents()})}
+
+async function loadQA(){const {data:qs}=await sb.from('qa_questions').select('*,lessons(title)').order('created_at',{ascending:false});
+ $('qa').innerHTML=(qs||[]).length?qs.map(q=>`<div class="panel"><p class="note">${APP.esc(q.lessons?.title||'')} · ${APP.fmt(q.created_at)} · ${q.status==='answered'?'تم الرد':'في الانتظار'}</p><b>${APP.esc(q.body)}</b>
+ <div class="field"><label>ردك</label><textarea id="r-${q.id}"></textarea></div><button class="btn btn-p btn-sm" data-rp="${q.id}">إرسال الرد</button> <button class="btn btn-sm" data-dqq="${q.id}">حذف</button></div>`).join(''):'<div class="empty">لا توجد أسئلة من الطلاب.</div>';
+ document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rp;const body=document.querySelector('#r-'+id).value.trim();if(!body)return APP.toast('اكتب الرد');
+  const {error}=await sb.from('qa_answers').insert({question_id:id,body});if(error)return APP.toast(error.message);
+  await sb.from('qa_questions').update({status:'answered'}).eq('id',id);APP.toast('تم إرسال الرد ونشر السؤال للطلاب');loadQA()});
+ document.querySelectorAll('[data-dqq]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف السؤال؟'))return;await sb.from('qa_questions').delete().eq('id',b.dataset.dqq);loadQA()})}
+loadTree();
+})();
+</script></body></html>

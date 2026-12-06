@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحصة</title><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main"><div class="crumbs"><a href="dashboard.html">الرئيسية</a> / <span id="cr"></span></div>
+<h1 id="ti"></h1><div id="pl"></div><p id="ds"></p>
+<h2>الملفات</h2><div id="fl"></div>
+<h2>الاختبار</h2><div id="qz"></div>
+<h2>أسئلة وأجوبة</h2><div id="qa"></div>
+<div class="ask panel"><h3>اسأل المدرس</h3><div id="pend"></div><textarea id="qb" placeholder="اكتب سؤالك عن هذه الحصة"></textarea><button class="btn btn-p btn-sm" id="qs">إرسال السؤال</button><p class="note">سؤالك يصل للمدرس أولاً، وبعد رده يظهر للجميع باسمك الأول والثاني فقط.</p></div>
+</main></div>
+<script>
+(async()=>{const p=await APP.me();if(!p)return;const id=APP.qp('id');
+side.innerHTML=APP.side(p,'');APP.wireLogout();
+const {data:l}=await sb.from('lessons').select('*,units(title)').eq('id',id).single();
+if(!l){ti.textContent='الحصة غير موجودة';return}
+cr.textContent=(l.units?.title||'')+' / '+l.title;ti.textContent=l.title;ds.textContent=l.description||'';
+if(l.youtube_id)pl.innerHTML=`<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.youtube_id)}" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe></div>`;
+const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',id);
+fl.innerHTML=(fs||[]).length?fs.map(f=>{const u=sb.storage.from('lesson-files').getPublicUrl(f.path).data.publicUrl;return `<div class="file-row"><b>${APP.esc(f.name)}</b><a class="btn btn-g btn-sm" href="${u}" target="_blank" rel="noopener">تحميل</a></div>`}).join(''):'<div class="empty">لا توجد ملفات لهذه الحصة.</div>';
+// quiz
+const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',id);
+if(!(zs||[]).length)qz.innerHTML='<div class="empty">لا يوجد اختبار لهذه الحصة.</div>';
+else{const z=zs[0];const {data:qs}=await sb.from('quiz_questions_public').select('*').eq('quiz_id',z.id).order('pos');
+ qz.innerHTML=`<form id="qf">${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt" data-q="${q.id}" data-j="${j}"><input type="radio" name="${q.id}" value="${j}"> ${APP.esc(o)}</label>`).join('')}</div>`).join('')}<button class="btn btn-p btn-sm">إرسال الإجابات</button><div id="res"></div></form>`;
+ document.getElementById('qf').onsubmit=async e=>{e.preventDefault();const a={};(qs||[]).forEach(q=>{const c=document.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=+c.value});
+  const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a});if(error)return APP.toast('تعذر الإرسال');
+  res.innerHTML=`<div class="ok">نتيجتك: ${r.score} من ${r.total}</div>`;
+  r.detail.forEach(d=>{const lb=document.querySelector(`.opt[data-q="${d.id}"][data-j="${d.correct}"]`);if(lb)lb.style.outline='2px solid #1f7a5a'})}}
+// qa
+async function loadQA(){const {data}=await sb.from('qa_public').select('*').eq('lesson_id',id).order('answered_at');
+ qa.innerHTML=(data||[]).length?data.map(x=>`<div class="qa"><div class="av">${APP.esc((x.asker||'؟')[0])}</div><div class="b"><b>${APP.esc(x.asker||'')}</b><p>${APP.esc(x.body)}</p><div class="ans"><b>رد المدرس</b><p>${APP.esc(x.answer||'')}</p></div></div></div>`).join(''):'<div class="empty">لا توجد أسئلة مجاب عنها بعد.</div>';
+ const {data:m}=await sb.from('qa_questions').select('body').eq('lesson_id',id).eq('user_id',p.id).eq('status','pending');
+ pend.innerHTML=(m||[]).map(x=>`<div class="note">سؤالك في انتظار رد المدرس: ${APP.esc(x.body)}</div>`).join('')}
+await loadQA();
+qs.onclick=async()=>{const b=qb.value.trim();if(!b)return;qs.disabled=true;
+ const {error}=await sb.from('qa_questions').insert({lesson_id:id,user_id:p.id,body:b});qs.disabled=false;
+ if(error)return APP.toast('تعذر إرسال السؤال');qb.value='';APP.toast('وصل سؤالك للمدرس');loadQA()};
+})();
+</script></body></html>
