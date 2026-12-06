@@ -137,3 +137,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--ivo
 @media(max-width:600px){.nav-in{gap:8px}.brand{gap:8px}.mark{width:36px;height:36px;font-size:19px;border-radius:11px}.brand-t{font-size:15px}.nav-cta{gap:6px}.nav-cta .btn-g{display:none}.hero-art{min-height:270px}.art-c1{left:0}.art-c2{right:0}.side .brand{margin:0 auto 0 8px}}
 @media(max-width:560px){.grid4{grid-template-columns:1fr}}
 @media(max-width:600px){.hero-art{min-height:0;display:flex;flex-direction:column;gap:10px}.art-card{position:static!important}.art-main{height:215px}.art-chip.art-card{padding:12px 16px;font-size:13.5px}}
+
+.botfab{position:fixed;bottom:20px;left:20px;z-index:60;background:linear-gradient(135deg,var(--em-d),var(--em2));color:#fff;border:0;border-radius:999px;padding:13px 22px;font:700 14px 'Noto Kufi Arabic',sans-serif;cursor:pointer;box-shadow:var(--sh)}
+.botbox{position:fixed;bottom:76px;left:20px;z-index:60;width:min(360px,calc(100vw - 40px));background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden}
+.botbox[hidden]{display:none}
+.bothead{background:var(--em-d);color:#fff;padding:14px 18px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.bothead small{font-weight:400;opacity:.8;font-size:12px}
+.botmsgs{padding:14px;height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;background:#faf6ec}
+.bm{padding:10px 14px;border-radius:14px;max-width:85%;font-size:14px;line-height:1.7;white-space:pre-wrap}.bm.bot{background:#fff;border:1px solid var(--line);align-self:flex-start}.bm.me{background:var(--em-d);color:#fff;align-self:flex-end}
+.botin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.botin input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}

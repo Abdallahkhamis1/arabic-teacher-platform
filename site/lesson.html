@@ -3,6 +3,7 @@
 <h1 id="ti"></h1><div id="pl"></div><p id="ds"></p>
 <h2>الملفات</h2><div id="fl"></div>
 <h2>الاختبار</h2><div id="qz"></div>
+<div id="essays"></div>
 <h2>أسئلة وأجوبة</h2><div id="qa"></div>
 <div class="ask panel"><h3>اسأل المدرس</h3><div id="pend"></div><textarea id="qb" placeholder="اكتب سؤالك عن هذه الحصة"></textarea><button class="btn btn-p btn-sm" id="qs">إرسال السؤال</button><p class="note">سؤالك يصل للمدرس أولاً، وبعد رده يظهر للجميع باسمك الأول والثاني فقط.</p></div>
 </main></div>
@@ -24,6 +25,16 @@ else{const z=zs[0];const {data:qs}=await sb.from('quiz_questions_public').select
   const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a});if(error)return APP.toast('تعذر الإرسال');
   res.innerHTML=`<div class="ok">نتيجتك: ${r.score} من ${r.total}</div>`;
   r.detail.forEach(d=>{const lb=document.querySelector(`.opt[data-q="${d.id}"][data-j="${d.correct}"]`);if(lb)lb.style.outline='2px solid #1f7a5a'})}}
+// essays
+{const {data:eps}=await sb.from('essay_prompts_public').select('*').eq('lesson_id',id);
+ if((eps||[]).length){const {data:mine}=await sb.from('essay_submissions').select('*').eq('user_id',p.id).order('created_at');
+  essays.innerHTML='<h2>سؤال مقالي</h2>'+eps.map(x=>`<div class="panel"><b>${APP.esc(x.prompt)}</b>${(mine||[]).filter(s=>s.prompt_id===x.id).map(s=>`<div class="ok" style="margin-top:12px">${s.ai_score===null?'إجابتك وصلت وفي انتظار تصحيح المدرس':'درجتك: '+s.ai_score+' من '+x.max_score}${s.ai_note?'<br><small>'+APP.esc(s.ai_note)+'</small>':''}</div>`).join('')}
+  <div class="field" style="margin-top:12px"><textarea id="ea-${x.id}" maxlength="1500" placeholder="اكتب إجابتك هنا"></textarea></div><button class="btn btn-p btn-sm" data-es="${x.id}">إرسال الإجابة</button></div>`).join('');
+  document.querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const t=document.getElementById('ea-'+b.dataset.es).value.trim();if(t.length<3)return APP.toast('اكتب إجابتك أولاً');
+   b.disabled=true;b.textContent='جاري التصحيح...';const {data:{session}}=await sb.auth.getSession();
+   const r=await fetch('/api/essay',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({prompt_id:b.dataset.es,answer:t})});
+   if(!r.ok){b.disabled=false;b.textContent='إرسال الإجابة';return APP.toast('تعذر الإرسال، حاول مرة أخرى')}
+   APP.toast('تم استلام إجابتك');location.reload()})}}
 // qa
 async function loadQA(){const {data}=await sb.from('qa_public').select('*').eq('lesson_id',id).order('answered_at');
  qa.innerHTML=(data||[]).length?data.map(x=>`<div class="qa"><div class="av">${APP.esc((x.asker||'؟')[0])}</div><div class="b"><b>${APP.esc(x.asker||'')}</b><p>${APP.esc(x.body)}</p><div class="ans"><b>رد المدرس</b><p>${APP.esc(x.answer||'')}</p></div></div></div>`).join(''):'<div class="empty">لا توجد أسئلة مجاب عنها بعد.</div>';
