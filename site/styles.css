@@ -178,5 +178,5 @@ td .btn-sm,td button.btn{min-height:46px}
  td,th{display:table-cell;padding:12px 14px;text-align:start}th{font-size:.82rem;color:var(--mute)}tbody tr+tr td{border-top:1px solid var(--line)}
  .botfab{left:24px;bottom:24px}.botbox{left:24px;bottom:88px}
 }
-@media(max-width:420px){.cards4{grid-template-columns:1fr 1fr}.cards4 .stat:first-child{grid-column:1/-1}}
+@media(max-width:420px){.cards4{grid-template-columns:1fr 1fr}.cards4 .stat:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:14px 16px}.cards4 .stat:first-child b{margin-top:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto}.reveal,.e,.hero h1 .w{opacity:1;transform:none}.star{display:none}}
