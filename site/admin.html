@@ -75,9 +75,10 @@ async function loadStudents(){const {data:ps}=await sb.from('profiles').select('
  $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.email||"")}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
  <td>${x.role==='admin'?'مدرس':x.blocked?'موقوف':'نشط'}</td>
- <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';
+ <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';
  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const id=b.dataset.sv;
   await sb.from('profiles').update({full_name:document.querySelector(`[data-n="${id}"]`).value,grade:+document.querySelector(`[data-g="${id}"]`).value}).eq('id',id);APP.toast('تم الحفظ');loadStudents()});
+ document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=async()=>{const v=prompt('اكتب كلمة مرور جديدة للطالب (8 أحرف على الأقل):');if(!v)return;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');const {error}=await sb.rpc('admin_set_password',{p_user:b.dataset.pw,p_pw:v});APP.toast(error?'تعذر التغيير':'تم تعيين كلمة المرور. أبلغ الطالب بها.')});
  document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({blocked:b.dataset.b!=='true'}).eq('id',b.dataset.bl);loadStudents()})}
 
 async function loadQA(){const {data:qs}=await sb.from('qa_questions').select('*,lessons(title)').order('created_at',{ascending:false});

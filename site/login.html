@@ -9,7 +9,7 @@
 <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required dir="ltr"></div>
 <div class="field"><label>كلمة المرور</label><input id="pw" type="password" minlength="6" required dir="ltr"></div>
 <button class="btn btn-p" id="go" style="width:100%">دخول</button></form>
-<p><a href="#" id="forgot">نسيت كلمة المرور؟</a></p></div></div>
+<p><a href="#" id="forgot">نسيت كلمة المرور؟</a> · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a></p></div></div>
 <script>
 let mode='in';const $=i=>document.getElementById(i);
 function set(m){mode=m;$('nm').hidden=$('gr').hidden=m==='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');$('name').required=m!=='in'}
@@ -25,7 +25,5 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  if(r.error)return err(r.error.message.includes('Invalid login')?'البريد أو كلمة المرور غير صحيحة':r.error.message);
  if(!r.data.session)return err('تم إنشاء الحساب. سجّل الدخول الآن.');
  location.href='dashboard.html'};
-$('forgot').onclick=async e=>{e.preventDefault();const em=$('email').value.trim();if(!em)return err('اكتب بريدك أولاً');
- const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/login.html'});
- $('msg').innerHTML=r.error?'<div class="err">'+APP.esc(r.error.message)+'</div>':'<div class="ok">أرسلنا رابط إعادة التعيين لبريدك.</div>'};
+$('forgot').onclick=e=>{e.preventDefault();$('msg').innerHTML='<div class="ok">نسيت كلمة المرور؟ كلّم المدرس عبر «تواصل مع المدرس» وهو يعيّن لك كلمة مرور جديدة من لوحته، ثم تقدر تغيّرها بنفسك من صفحتك.</div>'};
 </script></body></html>

@@ -4,10 +4,12 @@
 <div id="nlist" class="panel" hidden></div>
 <div class="cards4" id="stats"></div>
 <h2>الدروس</h2><div id="units"></div>
-<h2>أسئلتي</h2><div id="mine"></div></main></div>
+<h2>أسئلتي</h2><div id="mine"></div>
+<h2>حسابي</h2><div class="panel"><div class="field"><label>كلمة مرور جديدة (8 أحرف على الأقل)</label><input type="password" id="np" autocomplete="new-password"></div><button class="btn btn-p btn-sm" id="npb">تغيير كلمة المرور</button></div></main></div>
 <script>
 (async()=>{const p=await APP.me();if(!p)return;
 document.getElementById('side').innerHTML=APP.side(p,'home');APP.wireLogout();
+npb.onclick=async()=>{const v=np.value;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');const {error}=await sb.auth.updateUser({password:v});np.value='';APP.toast(error?'تعذر التغيير':'تم تغيير كلمة المرور')};
 hi.textContent='أهلاً، '+(p.full_name||'').split(' ')[0];
 let gq=sb.from('units').select('*, lessons(id,title,pos)').order('pos').order('created_at');
 if(p.role!=='admin'&&p.grade)gq=gq.eq('grade',p.grade);
