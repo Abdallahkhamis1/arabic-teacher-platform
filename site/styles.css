@@ -181,3 +181,9 @@ td .btn-sm,td button.btn{min-height:46px}
 }
 @media(max-width:420px){.cards4{grid-template-columns:1fr 1fr}.cards4 .stat:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:14px 16px}.cards4 .stat:first-child b{margin-top:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;scroll-behavior:auto}.reveal,.e,.hero h1 .w{opacity:1;transform:none}.star{display:none}}
+
+/* teacher photo */
+.tphoto{display:block;width:132px;height:165px;object-fit:cover;object-position:50% 22%;border-radius:20px;box-shadow:0 0 0 4px #fff,0 0 0 5px var(--gold);flex:none}
+.tphoto-wrap{display:block;flex:none}
+.mark-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 16%;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold);flex:none}
+@media(max-width:699px){.tphoto{width:120px;height:150px}}

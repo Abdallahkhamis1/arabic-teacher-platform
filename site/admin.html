@@ -16,7 +16,7 @@
 <section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
 <section id="tq" hidden><div id="qa"></div></section>
 <section id="te" hidden><div class="panel"><h3>إضافة سؤال مقالي</h3><div class="field"><label>الحصة</label><select id="el"></select></div><div class="field"><label>السؤال</label><textarea id="ep"></textarea></div><div class="field"><label>الإجابة المرجعية (لا تظهر للطلاب)</label><textarea id="er"></textarea></div><div class="field"><label>الدرجة الكاملة</label><input id="em" type="number" value="10" min="1" max="100"></div><button class="btn btn-p btn-sm" id="eb">إضافة السؤال</button><p class="note">يصحح الذكاء الاصطناعي إجابة الطالب مقارنة بالإجابة المرجعية، وتظهر الدرجة والملاحظة للطالب فوراً. يمكنك تعديل أي درجة من القائمة بالأسفل.</p></div><div id="elist"></div></section>
-<section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">المساعد يجيب الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
+<section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">يجيب المساعد الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
 </main></div>
 <script>
 (async()=>{const p=await APP.me(true);if(!p)return;side.innerHTML=APP.side(p,'admin');APP.wireLogout();
@@ -31,7 +31,7 @@ async function loadTree(){const {data:us}=await sb.from('units').select('*,lesso
  $('lu').innerHTML=units.length?units.map(u=>`<option value="${u.id}">${APP.esc(APP.gradeName(u.grade))} - ${APP.esc(u.title)}</option>`).join(''):'<option value="">أضف وحدة أولاً</option>';
  $('tree').innerHTML=units.length?units.map(u=>`<div class="panel"><h3>${APP.esc(APP.gradeName(u.grade))} · ${APP.esc(u.title)} <button class="btn btn-sm" data-du="${u.id}" style="float:left">حذف الوحدة</button></h3>
  ${u.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<div class="lesson-row"><span class="tt">${APP.esc(l.title)}</span><span class="actions"><button class="btn btn-g btn-sm" data-qz="${l.id}">اختبار</button> <button class="btn btn-g btn-sm" data-fl="${l.id}">ملفات</button> <button class="btn btn-sm" data-dl="${l.id}">حذف</button></span></div><div id="ex-${l.id}"></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة.</p>'}</div>`).join('')
- :'<div class="empty">لسه مفيش وحدات. ابدأ بإضافة أول وحدة من الفورم فوق.</div>';
+ :'<div class="empty">لا توجد وحدات بعد. ابدأ بإضافة أول وحدة من النموذج أعلاه.</div>';
  wire()}
 function wire(){document.querySelectorAll('[data-du]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف الوحدة وكل حصصها؟'))return;await sb.from('units').delete().eq('id',b.dataset.du);loadTree()});
  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف الحصة؟'))return;await sb.from('lessons').delete().eq('id',b.dataset.dl);loadTree()});
@@ -46,10 +46,10 @@ $('lb').onclick=async()=>{if(!$('lu').value)return APP.toast('أضف وحدة أ
 
 async function filesPanel(lid){const box=$('ex-'+lid);const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',lid);
  box.innerHTML=`<div class="panel"><h3>ملفات الحصة</h3>${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
- <div class="field"><label>رفع ملف PDF (حتى 20 ميجا)</label><input type="file" id="pf" accept="application/pdf"></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
+ <div class="field"><label>رفع ملف PDF (حتى 20 ميجابايت)</label><input type="file" id="pf" accept="application/pdf"></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
  box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid)});
  box.querySelector('#pu').onclick=async()=>{const f=box.querySelector('#pf').files[0];if(!f)return APP.toast('اختر ملفاً');
- if(f.size>20*1024*1024)return APP.toast('الملف أكبر من 20 ميجا');
+ if(f.size>20*1024*1024)return APP.toast('حجم الملف أكبر من 20 ميجابايت');
  const path=lid+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
  const {error}=await sb.storage.from('lesson-files').upload(path,f);if(error)return APP.toast(error.message);
  await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path});APP.toast('تم رفع الملف');filesPanel(lid)}}
