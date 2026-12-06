@@ -24,6 +24,9 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.deferred=e;set
 addEventListener('load',()=>setTimeout(PWA.show,2000));
 addEventListener('appinstalled',()=>PWA.hide());
 const APP={
+async hydrateAvatars(){document.querySelectorAll('[data-avp]').forEach(async el=>{const pth=el.getAttribute('data-avp');if(!pth)return;
+  try{const {data}=await sb.storage.from('avatars').createSignedUrl(pth,3600);
+   if(data&&data.signedUrl){el.style.backgroundImage='url('+data.signedUrl+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.color='transparent'}}catch(e){}})},
 esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
 qp:k=>new URLSearchParams(location.search).get(k),
 gradeName:g=>({1:'الصف الأول الإعدادي',2:'الصف الثاني الإعدادي',3:'الصف الثالث الإعدادي'}[g]||''),
@@ -78,12 +81,15 @@ wireLogout(){APP.bot();document.querySelectorAll('[data-logout]').forEach(b=>b.o
 side(p,active){
  const a=p.role==='admin';
  const ini=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
- const brand=a?`<a class="brand" href="index.html"><img class="mark-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="42" height="42"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
-  :`<a class="brand" href="lessons.html"><span class="mark" aria-hidden="true">${APP.esc(ini||'ط')}</span><span class="brand-t">${APP.esc(p.full_name||'')}</span></a>`;
+ const avu=p.avatar_path||'';
+ const avst=avu?' data-avp="'+APP.esc(avu)+'"':'';
+ setTimeout(()=>APP.hydrateAvatars(),0);
+ const brand=a?`<a class="brand" href="index.html"><img class="mark-photo" src="${p.avatar_path?sb.storage.from('avatars').getPublicUrl(p.avatar_path).data.publicUrl:'teacher-480.jpg'}" alt="الأستاذ عبدالله خميس" width="42" height="42"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
+  :`<a class="brand" href="lessons.html"><span class="mark" aria-hidden="true"${avst}>${APP.esc(ini||'ط')}</span><span class="brand-t">${APP.esc(p.full_name||'')}</span></a>`;
  return `<aside class="side">${brand}
  <nav class="snav-row">
  ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':'<a class="snav '+(active==='lessons'?'on':'')+'" href="lessons.html">الدروس</a><a class="snav '+(active==='questions'?'on':'')+'" href="questions.html">الأسئلة</a>'}
  <a class="snav ${active==='settings'?'on':''}" href="settings.html">الإعدادات</a>
- </nav>${a?'':`<span class="avatar side-av" id="sideav" aria-hidden="true">${APP.esc(ini||'ط')}</span>`}
+ </nav>${a?'':`<span class="avatar side-av" id="sideav" aria-hidden="true"${avst}>${APP.esc(ini||'ط')}</span>`}
  <div class="sep"></div><a class="snav" href="#" data-logout>تسجيل الخروج</a></aside>`}
 };

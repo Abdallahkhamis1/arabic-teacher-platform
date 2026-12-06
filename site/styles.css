@@ -287,3 +287,7 @@ body.botopen .botfab{display:none}
 .qhead{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ivory,#faf6ef);padding:12px 4px;border-bottom:1px solid #b88a2e55}
 .qhead b{font:700 1.05rem "Reem Kufi";color:var(--b1)}
 .qtimer{font:800 1.05rem Cairo;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));border-radius:99px;padding:6px 14px;min-width:74px;text-align:center}
+
+.avrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avrow .avatar{flex:none}
+.avrow input[type=file]{flex:1;min-width:150px}

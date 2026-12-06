@@ -3,6 +3,7 @@
 <h1>الإعدادات</h1>
 <div id="msg"></div>
 <div class="panel"><h3>بياناتي</h3>
+<div class="field"><label>صورتي</label><div class="avrow"><span class="avatar" id="pvw">؟</span><input type="file" id="pf" accept="image/*"><button class="btn btn-sm" id="pfb">رفع الصورة</button></div><p class="note">صورة واضحة، وأقل من 3 ميجابايت.</p></div>
 <div class="field"><label>الاسم بالكامل</label><input id="fn"></div>
 <div class="field"><label>رقم الهاتف</label><input id="ph" dir="ltr" inputmode="tel"></div>
 <div class="field"><label>المحافظة</label><select id="gv"></select></div>
@@ -33,5 +34,24 @@ $('sv').onclick=async()=>{const fn=$('fn').value.trim().replace(/\s+/g,' ');
 $('npb').onclick=async()=>{const v=$('np').value;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');
  const {error}=await sb.auth.updateUser({password:v});$('np').value='';APP.toast(error?'تعذر التغيير':'تم تغيير كلمة المرور')};
 $('lo').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};
+
+const avu=p=>p&&p.avatar_path?p.avatar_path:'';
+async function paintAv(p){const v=document.getElementById('pvw');if(!v)return;const u=avu(p);
+ if(u){const {data}=await sb.storage.from('avatars').createSignedUrl(u,3600);
+  if(data&&data.signedUrl){v.textContent='';v.style.backgroundImage='url('+data.signedUrl+')';v.style.backgroundSize='cover';v.style.backgroundPosition='center';return}}
+ v.style.backgroundImage='none';const n=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');v.textContent=n||'ط'}
+document.getElementById('pfb').onclick=async()=>{const f=document.getElementById('pf').files[0];if(!f)return APP.toast('اختر صورة');
+ if(f.size>3*1024*1024)return APP.toast('الصورة أكبر من 3 ميجابايت');
+ const b=document.getElementById('pfb');b.disabled=true;b.textContent='جارٍ الرفع…';
+ const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const path=p.id+'/'+Date.now()+'.'+ext;
+ const prev=p.avatar_path||'';
+ const {error}=await sb.storage.from('avatars').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+ b.disabled=false;b.textContent='رفع الصورة';
+ if(error)return APP.toast('تعذر رفع الصورة: '+error.message);
+ const {error:e2}=await sb.from('profiles').update({avatar_path:path}).eq('id',p.id);
+ if(e2)return APP.toast('تم الرفع لكن تعذر الحفظ: '+e2.message);
+ APP.toast('تم تحديث صورتك');p.avatar_path=path;paintAv(p)};
+paintAv(p);
 })();
 </script></body></html>
