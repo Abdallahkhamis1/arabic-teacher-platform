@@ -46,13 +46,19 @@ $('lb').onclick=async()=>{if(!$('lu').value)return APP.toast('أضف وحدة أ
 
 async function filesPanel(lid){const box=$('ex-'+lid);const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',lid);
  box.innerHTML=`<div class="panel"><h3>ملفات الحصة</h3>${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
- <div class="field"><label>رفع ملف PDF (حتى 20 ميجابايت)</label><input type="file" id="pf" accept="application/pdf"></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
+ <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf"></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
  box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid)});
  box.querySelector('#pu').onclick=async()=>{const f=box.querySelector('#pf').files[0];if(!f)return APP.toast('اختر ملفاً');
- if(f.size>20*1024*1024)return APP.toast('حجم الملف أكبر من 20 ميجابايت');
+ const btn=box.querySelector('#pu');
+ if(f.size>50*1024*1024)return APP.toast('حجم الملف أكبر من 50 ميجابايت. اضغط الملف أو قسّمه ثم ارفعه.');
  const path=lid+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
- const {error}=await sb.storage.from('lesson-files').upload(path,f);if(error)return APP.toast(error.message);
- await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path});APP.toast('تم رفع الملف');filesPanel(lid)}}
+ btn.disabled=true;btn.textContent='جارٍ الرفع…';
+ const {error}=await sb.storage.from('lesson-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
+ btn.disabled=false;btn.textContent='رفع';
+ if(error)return APP.toast('تعذر رفع الملف: '+error.message);
+ const {error:e2}=await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path});
+ if(e2)return APP.toast('تم رفع الملف لكن تعذر إضافته للحصة: '+e2.message);
+ APP.toast('تم رفع الملف');filesPanel(lid)}}
 
 async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',lid);
  let z=zs&&zs[0];
