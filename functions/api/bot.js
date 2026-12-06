@@ -14,6 +14,23 @@ const normWords=s=>String(s||'').replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06E
 const tokens=qn=>qn.split(' ').filter(w=>w.length>=2&&!STOP.has(w));
 const ed=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;let d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+
+const CONCEPT={};
+const add=(c,ws)=>ws.split(' ').forEach(w=>CONCEPT[w]=c);
+add('CONTACT','تواصل اتواصل نتواصل اكلم اتكلم نكلم كلم اتصل اتصال رقم ارقام تليفون تلفون هاتف واتس واتساب موبايل جوال حضرتك سيادتك ابعت راسل مراسله');
+add('TEACHER','المدرس مدرس المستر استاذ الاستاذ خميس صاحب');
+add('PRICE','بكم سعر ثمن فلوس مجانا مجانيه مجاني تكلفه اشتراك دفع مصاريف مبلغ رسوم');
+add('REGISTER','اسجل سجل تسجيل حساب جديد انشاء اشترك اشتراك دخول عضويه');
+add('LESSON','حصه حصص درس دروس فيديو فيديوهات شرح مشاهده اتفرج');
+add('FILES','ملف ملفات مذكره مذكرات ملزمه ملازم تحميل بي دي اف');
+add('QUIZ','اختبار اختبارات امتحان امتحانات درجه درجات نتيجه نتيجه');
+add('ASK','اسال اسالوا سؤال اسئله سوال');
+add('PASSWORD','نسيت باسورد مرور سر كلمه استعاده غير اغير');
+add('SELF','مساعد بوت انت تساعد تساعدني دورك وظيفتك');
+add('GRADE','صف صفوف اعدادي اعداديه اولي اول ثانيه ثاني ثالثه ثالث مرحله');
+add('TIME','امتى متى موعد مواعيد وقت تنزل ينزل نزل جديد اسبوع');
+const conceptsOf=tokens=>{const set=new Set();for(const t of tokens){const c=CONCEPT[t]||CONCEPT[t.replace(/^ال/,'')];if(c)set.add(c)}return set};
+
 const w=t=>t.length>=4?1.5:1.1;
 
 async function save(env,u,role,body){
@@ -36,34 +53,101 @@ async function platform(env,u){
   return 'الصف '+(names[un.grade]||un.grade)+' — '+un.title+'\n'+(les||'- لا توجد حصص');
  }).join('\n');
 }
+
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const adate=iso=>{const d=new Date(iso);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
+async function content(env,u){
+ const [us,ls,fs,zs]=await Promise.all([
+  rest(env,u,'units?select=id,grade,title&order=pos'),
+  rest(env,u,'lessons?select=id,unit_id,title,created_at&order=created_at.desc&limit=200'),
+  rest(env,u,'lesson_files?select=id,lesson_id,name'),
+  rest(env,u,'quizzes?select=id,lesson_id')]);
+ return {us:Array.isArray(us)?us:[],ls:Array.isArray(ls)?ls:[],fs:Array.isArray(fs)?fs:[],zs:Array.isArray(zs)?zs:[]};
+}
+function countKind(qn){
+ const countQ=/(^| )(كم|كام|عدد)( |$)/.test(qn)&&/(حصه|حصص|درس|دروس|وحده|وحدات|ملف|ملفات|مذكره|مذكرات|اختبار|اختبارات|امتحان)/.test(qn);
+ const listQ=/(اخر|احدث|اخير|جديد)/.test(qn)&&/(حصه|حصص|درس|دروس|وحده|وحدات)/.test(qn)||/نزل( |$)/.test(qn)&&/(ايه|اي|ماذا|كام|كم)/.test(qn)||/الاسبوع/.test(qn);
+ return {countQ,listQ};
+}
+function answerCounts(c,qn,units){
+ const has=r=>r.test(qn);
+ const week=has(/الاسبوع|هذا الاسبوع/);
+ const unitWord=units.find(u=>{
+  const wt=normWords(u.title).split(' ').filter(w=>w.length>=3);
+  return wt.some(w=>qn.includes(w));
+ });
+ if(has(/ملف|ملفات|مذكره|مذكرات/))return c.fs.length?('عدد الملفات المنشورة: '+c.fs.length+' ملفًا.'):'لا توجد ملفات منشورة بعد.';
+ if(has(/اختبار|اختبارات|امتحان/))return c.zs.length?('عدد الاختبارات المنشورة: '+c.zs.length+' اختبارًا.'):'لا توجد اختبارات منشورة بعد.';
+ if(unitWord){
+  const n=c.ls.filter(l=>l.unit_id===unitWord.id).length;
+  return n?('عدد حصص وحدة «'+unitWord.title+'»: '+n+' حصة.'):('لم تُنشر حصص في وحدة «'+unitWord.title+'» بعد.');
+ }
+ if(has(/وحده|وحدات/))return c.us.length?('عدد الوحدات المنشورة: '+c.us.length+' وحدة، وفيها '+c.ls.length+' حصة.'):'لم تُنشر وحدات بعد.';
+ if(week){
+  const cut=Date.now()-7*864e5;
+  const w=c.ls.filter(l=>new Date(l.created_at).getTime()>=cut);
+  if(w.length)return 'الحصص المنشورة هذا الأسبوع: '+w.map(l=>l.title+' ('+adate(l.created_at)+')').join('، ')+'.';
+  return c.ls.length?('لم تُنشر حصص هذا الأسبوع. آخر ما نُشر: '+c.ls[0].title+' في '+adate(c.ls[0].created_at)+'.'):'لم تُنشر حصص بعد.';
+ }
+ return c.ls.length?('عدد الحصص المنشورة في صفك: '+c.ls.length+' حصة، موزعة على '+c.us.length+' وحدة.'):'لم تُنشر حصص في صفك بعد.';
+}
+function answerList(c){
+ if(!c.ls.length)return 'لم تُنشر حصص بعد. اسألني مرة أخرى بعد أن ينشر المدرس أول حصة.';
+ const un=id=>{const x=c.us.find(u=>u.id===id);return x?x.title:''};
+ const top=c.ls.slice(0,5).map(l=>'• '+l.title+(un(l.unit_id)?' — وحدة '+un(l.unit_id):'')+' — نُشرت في '+adate(l.created_at)).join('\n');
+ return 'آخر الحصص المنشورة:\n'+top;
+}
+async function thread(env,u){
+ const r=await rest(env,u,'bot_msgs?select=role,body&order=created_at.desc&limit=6');
+ return Array.isArray(r)?r.reverse():[];
+}
+
+const scrub=t=>String(t||'').replace(/[0-9\u0660-\u0669]{7,}/g,'— للتواصل استخدم زر «تواصل مع المدرس» في أسفل الصفحة.');
 export async function onRequestPost({request,env}){
  const u=await who(request,env);if(!u)return json({error:'auth'},401);
  let q='';try{q=String((await request.json()).q||'').trim().slice(0,300)}catch(e){return json({error:'bad'},400)}
  if(q.length<2)return json({a:SAY.short});
- const qn=normWords(q),qt=tokens(qn);
+ const th=await thread(env,u);
+ const prevUser=([...th].reverse().find(m=>m.role==='user')||{}).body||'';
+ const prevBot=([...th].reverse().find(m=>m.role==='bot')||{}).body||'';
+ let qn=normWords(q),qt=tokens(qn);
+ const followWords=new Set('موضعها موضعه موضع فين واين امتى وامتى متى غيرها غيرهم تانيه تاني اكتر ليه وليه ازاي كيف هي هو طب وموضعها'.split(' '));
+ const follow=qt.length>0&&qt.length<=2&&qt.every(t=>followWords.has(t));
+ if(follow&&prevUser){qn=normWords(prevUser+' '+q);qt=tokens(qn)}
+ const ck=countKind(qn);
+ if(ck.countQ||ck.listQ||(follow&&/عدد الحصص|آخر الحصص|لم تُنشر حصص/.test(prevBot))){
+  const c=await content(env,u);
+  const a=scrub((follow&&/عدد الحصص|آخر الحصص/.test(prevBot))?answerList(c):(ck.countQ?answerCounts(c,qn,c.us):answerList(c)));
+  await save(env,u,'user',q);await save(env,u,'bot',a);
+  return json({a,via:ck.countQ?'count':'list'});
+ }
  const kb=await rest(env,u,'bot_kb?select=id,title,keywords,answer');
  const list=Array.isArray(kb)?kb:[];
+ const qc=conceptsOf(qt);
  const scored=list.map(k=>{
   const hay=normWords(k.title+' '+k.keywords),hw=hay.split(' ');
   const phrase=qn.length>=5&&(' '+hay+' ').includes(' '+qn+' ');
+  const ec=conceptsOf(hw);
   let s=0,m=0;
   for(const t of qt){
    if(hw.includes(t)){s+=w(t);m++}
    else if(t.length>=4&&hw.some(h=>ed(h,t)<=1)){s+=w(t)*.6;m+=.5}
   }
+  let cm=0;for(const c of qc){if(ec.has(c)){cm++;s+=1.6}}
   const tot=qt.reduce((a,t)=>a+w(t),0)||1;
-  return {k,s:s+(phrase?5:0),m,ratio:s/tot,phrase};
+  return {k,s:s+(phrase?5:0),m,cm,ratio:s/tot,phrase};
  }).sort((a,b)=>b.s-a.s);
  const top=scored[0];
- const sure=!!top&&(top.phrase||(top.m>=2&&top.ratio>=.45)||(top.m>=1&&top.ratio>=.7));
+ const sure=!!top&&(top.phrase||(top.cm>=2&&top.ratio>=.45)||(top.m>=2&&top.ratio>=.45)||(top.m>=1&&top.ratio>=.7)||(top.cm>=1&&top.ratio>=.6));
  await save(env,u,'user',q);
- if(sure){await save(env,u,'bot',top.k.answer);return json({a:top.k.answer,via:'kb'})}
+ if(sure){const a1=scrub(top.k.answer);await save(env,u,'bot',a1);return json({a:a1,via:'kb'})}
  const lim=await rpc(env,'fn_usage',{p_kind:'bot',p_limit:BOT_LIMIT});
  if(!lim.data){await save(env,u,'bot',SAY.limit);return json({a:SAY.limit,limit:true})}
  const cands=scored.slice(0,6).filter(x=>x.s>0).map((x,i)=>(i+1)+') '+x.k.title+': '+x.k.answer).join('\n');
  const ctx=await platform(env,u);
  const sys='أنت مساعد منصة تعليمية لمادة اللغة العربية للمرحلة الإعدادية. اجب بالعربية الفصحى فقط، بإيجاز ووضوح، دون أي لهجة عامية. اعتمد في إجابتك على ما يرد في «المعلومات» و«محتوى المنصة» فقط، ولا تضف معلومة من عندك. إن لم تجد الإجابة فيهما فاكتب في أول سطر: لا_أعرف. اختم إجابتك بسطرين: سطر يبدأ بـ PICK ثم رقم المعلومة الأنسب أو 0، وسطر يبدأ بـ CANON ثم صياغة فصيحة قصيرة للسؤال.';
- const usr='المعلومات:\n'+(cands||'(لا توجد)')+'\n\nمحتوى المنصة:\n'+(ctx||'(لا يوجد محتوى منشور بعد)')+'\n\nسؤال الطالب: '+q;
+ const hist=th.filter(m=>m.role!=='teacher').slice(-4).map(m=>(m.role==='user'?'الطالب: ':'المساعد: ')+String(m.body).slice(0,120)).join('\n');
+ const usr='آخر ما دار في المحادثة:\n'+(hist||'(لا شيء)')+'\n\nالمعلومات:\n'+(cands||'(لا توجد)')+'\n\nمحتوى المنصة:\n'+(ctx||'(لا يوجد محتوى منشور بعد)')+'\n\nسؤال الطالب: '+q;
  let resp='';try{resp=await ai(env,[{role:'system',content:sys},{role:'user',content:usr}],450)}catch(e){resp=''}
  const pick=parseInt(((resp.match(/PICK[^0-9]*(\d+)/i)||[])[1])||'0',10);
  const canon=((resp.match(/CANON[:\s]*(.+)/i)||[])[1]||'').trim().slice(0,200);
@@ -71,7 +155,7 @@ export async function onRequestPost({request,env}){
  let answer='';
  if(pick>0&&scored[pick-1])answer=scored[pick-1].k.answer;
  else if(body&&body.length>1)answer=body;
- if(answer){await save(env,u,'bot',answer);return json({a:answer,via:pick>0?'ai-pick':'ai'})}
+ if(answer){const a2=scrub(answer);await save(env,u,'bot',a2);return json({a:a2,via:pick>0?'ai-pick':'ai'})}
  const key=tokens(normWords(canon||q)).slice(0,6).sort().join(' ')||qn.slice(0,60);
  await rpc(env,'fn_ask',{p_user:u.id,p_q:q,p_key:key});
  await save(env,u,'bot',SAY.unknown);

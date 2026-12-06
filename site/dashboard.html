@@ -1,30 +1,39 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الطالب</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الرئيسية</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="shell"><div id="side"></div><main class="main">
-<div style="display:flex;justify-content:space-between;align-items:center"><h1 id="hi"></h1><button class="bell" id="bell" title="الإشعارات">🔔 <span id="nc"></span></button></div>
+<div class="dhead"><div class="duser"><span class="avatar" id="av" aria-hidden="true"></span><h1 id="hi"></h1></div><button class="bell" id="bell" title="الإشعارات" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="nc"></span></button></div>
+<div id="need" hidden></div>
 <div id="nlist" class="panel" hidden></div>
 <div class="cards4" id="stats"></div>
-<h2>الدروس</h2><div id="units"></div>
-<h2>أسئلتي</h2><div id="mine"></div>
-<h2>حسابي</h2><div class="panel"><div class="field"><label>كلمة مرور جديدة (8 أحرف على الأقل)</label><input type="password" id="np" autocomplete="new-password"></div><button class="btn btn-p btn-sm" id="npb">تغيير كلمة المرور</button></div></main></div>
+<h2>ابدأ من هنا</h2>
+<div class="cols" id="quick"></div>
+</main></div>
 <script>
 (async()=>{const p=await APP.me();if(!p)return;
 document.getElementById('side').innerHTML=APP.side(p,'home');APP.wireLogout();
-npb.onclick=async()=>{const v=np.value;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');const {error}=await sb.auth.updateUser({password:v});np.value='';APP.toast(error?'تعذر التغيير':'تم تغيير كلمة المرور')};
-hi.textContent='أهلاً، '+(p.full_name||'').split(' ')[0];
+const $=i=>document.getElementById(i);
+hi.textContent='أهلاً، '+((p.full_name||'').trim().split(/\s+/)[0]||'بك');
+const ini=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+av.textContent=ini||'ط';
+const missing=[];
+if(!p.full_name||p.full_name.trim().split(/\s+/).filter(Boolean).length<4)missing.push('الاسم بالكامل');
+if(!p.grade)missing.push('الصف');
+if(!p.phone)missing.push('رقم الهاتف');
+if(!p.governorate)missing.push('المحافظة');
+if(missing.length){const d=document.getElementById('need');d.hidden=false;
+ d.innerHTML=`<div class="panel"><h3>أكمل بياناتك</h3><p>ينقص حسابك: ${APP.esc(missing.join('، '))}.</p><a class="btn btn-p btn-sm" href="settings.html">أكمل من الإعدادات</a></div>`}
 let gq=sb.from('units').select('*, lessons(id,title,pos)').order('pos').order('created_at');
 if(p.role!=='admin'&&p.grade)gq=gq.eq('grade',p.grade);
 const [u,at,qs,ns]=await Promise.all([gq,sb.from('quiz_attempts').select('score,total').eq('user_id',p.id),
-sb.from('qa_questions').select('id,body,status,lesson_id,created_at').eq('user_id',p.id).order('created_at',{ascending:false}),
-sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20)]);
+ sb.from('qa_questions').select('id',{count:'exact',head:true}).eq('user_id',p.id),
+ sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20)]);
 const units=u.data||[],n=units.reduce((a,x)=>a+x.lessons.length,0);
-stats.innerHTML=`<div class="stat"><div class="lab">الصف</div><b>${APP.gradeName(p.grade)||'-'}</b></div><div class="stat"><div class="lab">الدروس</div><b>${n}</b></div><div class="stat"><div class="lab">اختبارات حللتها</div><b>${(at.data||[]).length}</b></div>`;
-const U=document.getElementById('units');
-U.innerHTML=units.length?units.map(x=>`<div class="panel"><h3>${APP.esc(x.title)}</h3>${x.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<a class="lesson-row" href="lesson.html?id=${l.id}"><span class="tt">${APP.esc(l.title)}</span><span>←</span></a>`).join('')||'<p class="empty">لا توجد حصص بعد.</p>'}</div>`).join(''):'<div class="empty">لم يضف المدرس دروساً بعد. ستظهر هنا قريباً.</div>';
-const Q=document.getElementById('mine');
-Q.innerHTML=(qs.data||[]).length?qs.data.map(q=>`<a class="lesson-row" href="lesson.html?id=${q.lesson_id}"><span class="tt">${APP.esc(q.body)}</span><span class="pill">${q.status==='answered'?'تم الرد':'في انتظار المدرس'}</span></a>`).join(''):'<div class="empty">لم تسأل أي سؤال بعد.</div>';
+stats.innerHTML=`<div class="stat"><div class="lab">الصف</div><b>${APP.gradeName(p.grade)||'غير محدد'}</b></div><div class="stat"><div class="lab">الحصص المتاحة</div><b>${n}</b></div><div class="stat"><div class="lab">اختبارات حللتها</div><b>${(at.data||[]).length}</b></div>`;
+document.getElementById('quick').innerHTML=`<div class="panel"><h3>الدروس</h3><p>${n} حصة في ${units.length} وحدة.</p><a class="btn btn-p btn-sm" href="lessons.html">افتح الدروس</a></div>
+<div class="panel"><h3>الأسئلة</h3><p>${qs.count||0} سؤالًا سألته، وإشعارات الإجابات.</p><a class="btn btn-g btn-sm" href="questions.html">افتح الأسئلة</a></div>
+<div class="panel"><h3>الإعدادات</h3><p>بياناتك وكلمة المرور.</p><a class="btn btn-g btn-sm" href="settings.html">افتح الإعدادات</a></div>`;
 const nl=ns.data||[],unread=nl.filter(x=>!x.read).length;nc.textContent=unread||'';
-bell.onclick=async()=>{const L=document.getElementById('nlist');L.hidden=!L.hidden;
-L.innerHTML=nl.length?nl.map(x=>`<a class="lesson-row" href="${APP.esc(x.link||'#')}"><span class="tt">${APP.esc(x.body)}</span><span>${APP.fmt(x.created_at)}</span></a>`).join(''):'<div class="empty">لا توجد إشعارات.</div>';
-if(unread){await sb.from('notifications').update({read:true}).eq('user_id',p.id).eq('read',false);nc.textContent=''}};
+bell.onclick=()=>{const L=document.getElementById('nlist');L.hidden=!L.hidden;
+ L.innerHTML=nl.length?nl.map(x=>`<div class="lesson-row"><span class="tt">${APP.esc(x.body)}</span><a class="btn btn-sm" href="${APP.esc(x.link||'dashboard.html')}">اذهب</a></div>`).join(''):'<p class="empty">لا توجد إشعارات.</p>';
+ if(unread)sb.from('notifications').update({read:true}).eq('user_id',p.id).eq('read',false).then(()=>nc.textContent='')};
 })();
 </script></body></html>

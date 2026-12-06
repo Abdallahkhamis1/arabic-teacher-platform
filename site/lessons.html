@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الدروس</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main">
+<h1>الدروس</h1><p class="note" id="gline"></p>
+<div id="units"></div>
+</main></div>
+<script>
+(async()=>{const p=await APP.me();if(!p)return;
+document.getElementById('side').innerHTML=APP.side(p,'lessons');APP.wireLogout();
+document.getElementById('gline').textContent=p.grade?('محتوى '+APP.gradeName(p.grade)):'لم يُحدَّد صفك بعد. اطلب من المدرس تحديده.';
+let q=sb.from('units').select('*, lessons(id,title,pos)').order('pos').order('created_at');
+if(p.role!=='admin'&&p.grade)q=q.eq('grade',p.grade);
+const {data:us}=await q;const units=us||[];
+document.getElementById('units').innerHTML=units.length?units.map(u=>`<div class="panel"><h3>${APP.esc(u.title)}</h3>
+${u.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<div class="lesson-row"><span class="tt">${APP.esc(l.title)}</span><a class="btn btn-g btn-sm" href="lesson.html?id=${l.id}">افتح الحصة</a></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة بعد.</p>'}</div>`).join('')
+ :'<div class="empty">لم يضف المدرس دروسًا بعد. ستظهر هنا.</div>';
+})();
+</script></body></html>

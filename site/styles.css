@@ -191,3 +191,30 @@ td .btn-sm,td button.btn{min-height:46px}
  .admin-tabs{flex-wrap:wrap;overflow:visible;gap:6px;padding-bottom:10px}
  .admin-tabs a{flex:0 0 auto;min-height:42px;padding:0 13px;font-size:.9rem}
 }
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.duser{display:flex;align-items:center;gap:12px;min-width:0}
+.duser h1{margin:0;font-size:clamp(1.15rem,5vw,1.6rem);overflow:hidden;text-overflow:ellipsis}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--b1),var(--b2));color:var(--gold2);font:700 1.05rem "Reem Kufi";box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold)}
+.bell{display:inline-flex;align-items:center;gap:6px;color:var(--b1)}
+.snav-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.snav-row .snav{min-height:42px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;color:var(--mute);margin:0}
+.snav-row .snav.on{color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));border-color:transparent}
+@media(min-width:900px){.snav-row{flex-direction:column;gap:4px}.snav-row .snav{width:100%;border-radius:14px;background:none;border:0}}
+.botback{position:fixed;inset:0;background:#2b0b18a8;backdrop-filter:blur(2px);z-index:59}
+.botbox{z-index:62}
+.botx{background:none;border:0;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;padding:0 6px}
+.bothead{display:flex;align-items:center;justify-content:space-between}
+body.botopen{overflow:hidden}
+@media(max-width:899px){.main{padding-bottom:96px}}
+@media(min-width:900px){.main{padding-bottom:110px}}
+@media(max-width:899px){
+ .side{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 2px;margin-bottom:10px}
+ .side .brand-t{display:none}
+ .side .sep{display:none}
+ .side>.snav[data-logout]{display:none}
+ .snav-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px 0 6px;padding-bottom:4px}
+ .snav-row::-webkit-scrollbar{display:none}
+ .snav-row .snav{flex:0 0 auto;min-height:44px}
+}
+@media(max-width:899px){.snav-row .snav{padding:0 11px;font-size:.86rem;min-height:42px;gap:4px}}
+body.botopen .botfab{display:none}

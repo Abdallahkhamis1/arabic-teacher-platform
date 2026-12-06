@@ -21,9 +21,13 @@ async me(needAdmin){
 bot(){
  if(document.getElementById('botfab'))return;
  const f=document.createElement('button');f.id='botfab';f.className='botfab';f.textContent='مساعد المنصة';
+ const bk=document.createElement('div');bk.className='botback';bk.hidden=true;
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
- w.innerHTML='<div class="bothead">مساعد المنصة<small>عن المنصة ومحتواها</small></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
- document.body.append(f,w);f.onclick=()=>{w.hidden=!w.hidden;if(!w.hidden)load()};
+ w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
+ document.body.append(bk,f,w);
+ const open=v=>{w.hidden=!v;bk.hidden=!v;document.body.classList.toggle('botopen',v);if(v)load()};
+ f.onclick=()=>open(w.hidden);bk.onclick=()=>open(false);
+ document.getElementById('botx').onclick=()=>open(false);
  const msgs=()=>document.getElementById('botmsgs');
  const add=(t,c)=>{const d=document.createElement('div');d.className='bm '+c;d.textContent=t;msgs().appendChild(d);msgs().scrollTop=1e6;return d};
  let done=false;
@@ -42,7 +46,10 @@ side(p,active){
  const brand=a?`<a class="brand" href="index.html"><img class="mark-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="42" height="42"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
   :`<a class="brand" href="dashboard.html"><span class="mark" aria-hidden="true">${APP.esc(ini||'ط')}</span><span class="brand-t">${APP.esc(p.full_name||'')}</span></a>`;
  return `<aside class="side">${brand}
+ <nav class="snav-row">
  <a class="snav ${active==='home'?'on':''}" href="dashboard.html">الرئيسية</a>
- ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':''}
+ ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':'<a class="snav '+(active==='lessons'?'on':'')+'" href="lessons.html">الدروس</a><a class="snav '+(active==='questions'?'on':'')+'" href="questions.html">الأسئلة</a>'}
+ <a class="snav ${active==='settings'?'on':''}" href="settings.html">الإعدادات</a>
+ </nav>
  <div class="sep"></div><a class="snav" href="#" data-logout>تسجيل الخروج</a></aside>`}
 };
