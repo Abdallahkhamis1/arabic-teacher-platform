@@ -207,16 +207,6 @@ td .btn-sm,td button.btn{min-height:46px}
 body.botopen{overflow:hidden}
 @media(max-width:899px){.main{padding-bottom:96px}}
 @media(min-width:900px){.main{padding-bottom:110px}}
-@media(max-width:899px){
- .side{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0 2px;margin-bottom:10px}
- .side .brand-t{display:none}
- .side .sep{display:none}
- .side>.snav[data-logout]{display:none}
- .snav-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px 0 6px;padding-bottom:4px}
- .snav-row::-webkit-scrollbar{display:none}
- .snav-row .snav{flex:0 0 auto;min-height:44px}
-}
-@media(max-width:899px){.snav-row .snav{padding:0 11px;font-size:.86rem;min-height:42px;gap:4px}}
 body.botopen .botfab{display:none}
 .pwab{position:fixed;inset-inline:12px;bottom:84px;z-index:58;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:12px 14px}
 .pwab .pwat{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -227,17 +217,30 @@ body.botopen .botfab{display:none}
 .strip{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:10px 0 18px;font-size:.9rem}
 .strip .btn{flex:none}
 /* mobile header + tabs: no clipping, no overlap */
+/* --- mobile header: one authoritative block --- */
 @media(max-width:899px){
  .shell{display:block}
  .side{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);
-   padding:8px 12px 6px;margin:0 0 14px;display:flex;flex-direction:column;gap:6px}
- .side .brand{display:flex;align-items:center;gap:8px;min-width:0}
- .side .brand-t{display:none}
- .side .sep{display:none}
- .side>.snav[data-logout]{display:none}
- .snav-row{display:flex;flex-wrap:nowrap;overflow:visible;gap:6px;margin:0;padding:0}
- .snav-row .snav{flex:1 1 0;min-width:0;justify-content:center;text-align:center;
-   padding:0 6px;min-height:42px;font-size:clamp(.78rem,3.4vw,.92rem);white-space:nowrap;
-   overflow:hidden;text-overflow:ellipsis;margin:0}
- .main{padding-top:4px}
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;
+  padding:12px 12px 14px;margin:0 0 18px;overflow:visible;width:auto;inset:auto}
+ .side .brand{margin:0;display:flex;align-items:center;gap:8px;min-width:0}
+ .side .brand-t,.side .sep,.side>.snav[data-logout]{display:none}
+ .snav-row{display:flex;flex-wrap:nowrap;gap:8px;margin:0;padding:0;overflow:visible}
+ .snav-row .snav{flex:1 1 0;min-width:0;margin:0;height:40px;min-height:40px;padding:0 4px;
+  display:flex;align-items:center;justify-content:center;border-radius:99px;
+  font-size:clamp(.76rem,3.3vw,.9rem);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .main{width:auto;margin:0;padding:6px 14px 96px;max-width:none}
+ .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+ .duser{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+ .duser .avatar{flex:0 0 44px;width:44px;height:44px}
+ .dmeta{min-width:0;flex:1 1 auto}
+ .dmeta h1{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dmeta .sub{margin:2px 0 0;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+.fabwrap{position:fixed;bottom:16px;left:16px;z-index:60;display:flex;align-items:flex-end;gap:6px}
+.fabwrap .botfab{position:static}
+.fabx{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font:700 14px/1 Cairo;cursor:pointer;box-shadow:var(--sh)}
+@media(max-width:899px){.duser{gap:14px}.duser .avatar{margin-inline-end:2px}}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--b1);cursor:pointer;flex:none}
+@media(max-width:899px){.dmeta h1{white-space:normal;overflow:visible;text-overflow:clip;font-size:1rem}.duser .avatar{width:40px;height:40px;flex:0 0 40px}.iconbtn,.bell{width:38px;height:38px}}
+@media(max-width:899px){.bell{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0}.bell svg{width:18px;height:18px}.iconbtn svg{width:18px;height:18px}}

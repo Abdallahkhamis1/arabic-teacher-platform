@@ -52,7 +52,12 @@ bot(){
  const bk=document.createElement('div');bk.className='botback';bk.hidden=true;
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
  w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
- document.body.append(bk,f,w);
+ const fx=document.createElement('button');fx.className='fabx';fx.setAttribute('aria-label','إخفاء زر المساعد');fx.textContent='×';
+ const fw=document.createElement('div');fw.className='fabwrap';fw.append(f,fx);
+ document.body.append(bk,fw,w);
+ APP.openBot=()=>open(true);
+ try{if(sessionStorage.getItem('ak-bot-fab')==='0')fw.hidden=true}catch(e){}
+ fx.onclick=e=>{e.stopPropagation();fw.hidden=true;try{sessionStorage.setItem('ak-bot-fab','0')}catch(e){}};
  const open=v=>{w.hidden=!v;bk.hidden=!v;document.body.classList.toggle('botopen',v);if(v)load()};
  f.onclick=()=>open(w.hidden);bk.onclick=()=>open(false);
  document.getElementById('botx').onclick=()=>open(false);
