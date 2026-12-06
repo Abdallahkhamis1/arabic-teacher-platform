@@ -28,6 +28,10 @@ const go=async()=>{const {data:{session}}=await sb.auth.getSession();if(!session
 go();
 if(APP.qp('blocked'))$('msg').innerHTML='<div class="err">هذا الحساب موقوف. تواصل مع المدرس.</div>';
 const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
+{const q=new URLSearchParams(location.search);
+ if(q.get('confirmed')||q.get('code')||(location.hash||'').includes('access_token')){
+  $('msg').innerHTML='<div class="ok">تم تأكيد بريدك الإلكتروني. سجّل الدخول بكلمة المرور الآن.</div>';
+  try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  const email=$('email').value.trim(),password=$('pw').value;let r;
  if(mode==='up'){
@@ -45,7 +49,15 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  }
  else r=await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
- if(r.error)return err(r.error.message.includes('Invalid login')?'البريد أو كلمة المرور غير صحيحة':r.error.message);
+ if(r.error){const m=String(r.error.message||'');let t;
+  if(/Invalid login/i.test(m))t='البريد أو كلمة المرور غير صحيحة.';
+  else if(/Email not confirmed/i.test(m))t='لم يُؤكَّد بريدك بعد. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.';
+  else if(/already registered|already been registered/i.test(m))t='هذا البريد مسجّل بالفعل. سجّل الدخول أو استخدم بريدًا آخر.';
+  else if(/Password should be|at least 6 characters/i.test(m))t='كلمة المرور قصيرة، اجعلها ستة أحرف على الأقل.';
+  else if(/rate limit|too many/i.test(m))t='محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول.';
+  else if(/valid email|invalid format|Unable to validate/i.test(m))t='اكتب بريدًا إلكترونيًا صحيحًا.';
+  else t='تعذّر إتمام العملية الآن، حاول بعد قليل.';
+  return err(t)}
  if(!r.data.session){$('msg').innerHTML='<div class="ok">تم إنشاء حسابك. أرسلنا رسالة إلى بريدك لتأكيد العنوان، ولا تُفتح الدروس قبل التأكيد. تحقّق من صندوق الوارد أو الرسائل غير المرغوبة.<br><button class="btn btn-sm" id="rs" style="margin-top:8px">إعادة إرسال الرسالة</button></div>';
   let wait=60;const b=$('rs');b.onclick=async()=>{if(b.disabled)return;const {error}=await sb.auth.resend({type:'signup',email});
    APP.toast(error?'تعذّر الإرسال، حاول بعد قليل':'أُرسلت الرسالة مرة أخرى');
