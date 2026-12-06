@@ -3,25 +3,24 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSess
 
 const PWA={
  deferred:null,
+ mobile:()=>matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=820,
  standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
- dismissed:()=>{try{return localStorage.getItem('ak-pwa-dismiss')==='1'}catch(e){return false}},
  hide(){const b=document.getElementById('pwab');if(b)b.remove()},
  show(){
-  if(PWA.standalone()||PWA.dismissed()||document.getElementById('pwab'))return;
+  if(!PWA.mobile()||PWA.standalone()||document.getElementById('pwab'))return;
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
-  if(!PWA.deferred&&!ios)return;
   const d=document.createElement('div');d.id='pwab';d.className='pwab';
-  d.innerHTML=`<div class="pwat"><b>نزّل المنصة كتطبيق على موبايلك</b><small>${PWA.deferred?'تفتح أسرع من شاشتك مباشرة.':'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».'}</small></div>
+  d.innerHTML=`<div class="pwat"><b>نزّل المنصة كتطبيق على موبايلك</b><small>${PWA.deferred?'افتحها من شاشتك مباشرة، أسرع وأسهل.':(ios?'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».':'افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية».')}</small></div>
    ${PWA.deferred?'<button class="btn btn-p btn-sm" id="pwai">تثبيت</button>':''}<button class="pwax" id="pwax" aria-label="إغلاق">×</button>`;
   document.body.appendChild(d);
-  document.getElementById('pwax').onclick=()=>{try{localStorage.setItem('ak-pwa-dismiss','1')}catch(e){}PWA.hide()};
+  document.getElementById('pwax').onclick=()=>PWA.hide();
   const i=document.getElementById('pwai');
-  if(i)i.onclick=async()=>{try{await PWA.deferred.prompt();await PWA.deferred.userChoice}catch(e){}PWA.deferred=null;try{localStorage.setItem('ak-pwa-dismiss','1')}catch(e){}PWA.hide()};
+  if(i)i.onclick=async()=>{try{await PWA.deferred.prompt();await PWA.deferred.userChoice}catch(e){}PWA.deferred=null;PWA.hide()};
  }
 };
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.deferred=e;setTimeout(PWA.show,1200)});
-addEventListener('load',()=>setTimeout(PWA.show,2500));
-
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.deferred=e;setTimeout(PWA.show,900)});
+addEventListener('load',()=>setTimeout(PWA.show,2000));
+addEventListener('appinstalled',()=>PWA.hide());
 const APP={
 esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
 qp:k=>new URLSearchParams(location.search).get(k),
@@ -39,8 +38,14 @@ async me(needAdmin){
  const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).single();
  if(!p){await sb.auth.signOut();location.href='login.html';return null}
  if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
- if(needAdmin&&p.role!=='admin'){location.href='dashboard.html';return null}
- p.email=ses.user.email;return p},
+ if(needAdmin&&p.role!=='admin'){location.href='lessons.html';return null}
+ p.email=ses.user.email;p.verified=!!ses.user.email_confirmed_at||p.role==='admin';return p},
+gate(p,box){
+ if(!p||p.verified)return false;
+ const d=typeof box==='string'?document.getElementById(box):box;if(!d)return true;
+ d.innerHTML='<div class="panel"><h3>أكّد بريدك أولًا</h3><p>أرسلنا رسالة إلى بريدك، ولا تُفتح الدروس والاختبارات قبل تأكيد العنوان.</p><button class="btn btn-p btn-sm" id="vgate">إعادة إرسال رسالة التأكيد</button></div>';
+ const b=document.getElementById('vgate');if(b)b.onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email:p.email});APP.toast(error?'تعذّر الإرسال، حاول بعد قليل':'أُرسلت الرسالة مرة أخرى')};
+ return true},
 bot(){
  if(document.getElementById('botfab'))return;
  const f=document.createElement('button');f.id='botfab';f.className='botfab';f.textContent='مساعد المنصة';

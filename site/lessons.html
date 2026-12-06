@@ -8,6 +8,7 @@
 <script>
 (async()=>{const p=await APP.me();if(!p)return;
 document.getElementById('side').innerHTML=APP.side(p,'lessons');APP.wireLogout();
+if(APP.gate(p,'units'))return;
 const $=i=>document.getElementById(i);
 hi.textContent='أهلاً، '+((p.full_name||'').trim().split(/\s+/)[0]||'بك');
 av.textContent=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('')||'ط';

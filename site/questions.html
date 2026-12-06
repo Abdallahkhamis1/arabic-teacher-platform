@@ -7,6 +7,7 @@
 <script>
 (async()=>{const p=await APP.me();if(!p)return;
 document.getElementById('side').innerHTML=APP.side(p,'questions');APP.wireLogout();
+if(APP.gate(p,'mine'))return;
 const [qs,ns]=await Promise.all([sb.from('qa_questions').select('id,body,status,lesson_id,created_at').eq('user_id',p.id).order('created_at',{ascending:false}),
  sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(30)]);
 document.getElementById('mine').innerHTML=(qs.data||[]).length?qs.data.map(q=>`<div class="panel"><p>${APP.esc(q.body)}</p><p class="note">${APP.fmt(q.created_at)} · ${q.status==='answered'?'تم الرد':'في انتظار المدرس'}</p><a class="btn btn-g btn-sm" href="lesson.html?id=${q.lesson_id}">افتح الحصة</a></div>`).join(''):'<div class="empty">لم تسأل أي سؤال بعد. يمكنك السؤال من داخل صفحة الحصة.</div>';

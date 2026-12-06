@@ -44,7 +44,11 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  else r=await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
  if(r.error)return err(r.error.message.includes('Invalid login')?'البريد أو كلمة المرور غير صحيحة':r.error.message);
- if(!r.data.session)return err('تم إنشاء الحساب. سجّل الدخول الآن.');
+ if(!r.data.session){$('msg').innerHTML='<div class="ok">تم إنشاء حسابك. أرسلنا رسالة إلى بريدك لتأكيد العنوان، ولا تُفتح الدروس قبل التأكيد. تحقّق من صندوق الوارد أو الرسائل غير المرغوبة.<br><button class="btn btn-sm" id="rs" style="margin-top:8px">إعادة إرسال الرسالة</button></div>';
+  let wait=60;const b=$('rs');b.onclick=async()=>{if(b.disabled)return;const {error}=await sb.auth.resend({type:'signup',email});
+   APP.toast(error?'تعذّر الإرسال، حاول بعد قليل':'أُرسلت الرسالة مرة أخرى');
+   if(!error){b.disabled=true;const t=setInterval(()=>{wait--;b.textContent='إعادة الإرسال بعد '+wait+' ثانية';if(wait<=0){clearInterval(t);b.disabled=false;b.textContent='إعادة إرسال الرسالة'}},1000)}};
+  return}
  const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',r.data.session.user.id).single();
  if(pr&&pr.blocked){await sb.auth.signOut();return err('هذا الحساب موقوف. تواصل مع المدرس.')}
  const nx=APP.qp('next');const def=(pr&&pr.role==='admin')?'admin.html':'lessons.html';

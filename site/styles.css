@@ -226,3 +226,18 @@ body.botopen .botfab{display:none}
 .dmeta{min-width:0}.dmeta .sub{color:var(--mute);font-size:.85rem;margin:2px 0 0}
 .strip{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:10px 0 18px;font-size:.9rem}
 .strip .btn{flex:none}
+/* mobile header + tabs: no clipping, no overlap */
+@media(max-width:899px){
+ .shell{display:block}
+ .side{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);
+   padding:8px 12px 6px;margin:0 0 14px;display:flex;flex-direction:column;gap:6px}
+ .side .brand{display:flex;align-items:center;gap:8px;min-width:0}
+ .side .brand-t{display:none}
+ .side .sep{display:none}
+ .side>.snav[data-logout]{display:none}
+ .snav-row{display:flex;flex-wrap:nowrap;overflow:visible;gap:6px;margin:0;padding:0}
+ .snav-row .snav{flex:1 1 0;min-width:0;justify-content:center;text-align:center;
+   padding:0 6px;min-height:42px;font-size:clamp(.78rem,3.4vw,.92rem);white-space:nowrap;
+   overflow:hidden;text-overflow:ellipsis;margin:0}
+ .main{padding-top:4px}
+}

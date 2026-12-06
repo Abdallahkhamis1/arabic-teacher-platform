@@ -10,6 +10,7 @@
 <script>
 (async()=>{const p=await APP.me();if(!p)return;const id=APP.qp('id');
 side.innerHTML=APP.side(p,'');APP.wireLogout();
+if(APP.gate(p,document.querySelector('main')))return;
 const {data:l}=await sb.from('lessons').select('*,units(title)').eq('id',id).single();
 if(!l){ti.textContent='الحصة غير موجودة';return}
 cr.textContent=(l.units?.title||'')+' / '+l.title;ti.textContent=l.title;ds.textContent=l.description||'';
