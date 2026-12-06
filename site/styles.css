@@ -223,3 +223,6 @@ body.botopen .botfab{display:none}
 .pwab b{font:800 .95rem Cairo;color:var(--b1)}
 .pwab small{color:var(--mute);font-size:.8rem;line-height:1.5}
 .pwab .pwax{background:none;border:0;font-size:1.4rem;line-height:1;color:var(--mute);cursor:pointer;padding:0 4px}
+.dmeta{min-width:0}.dmeta .sub{color:var(--mute);font-size:.85rem;margin:2px 0 0}
+.strip{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:10px 0 18px;font-size:.9rem}
+.strip .btn{flex:none}
