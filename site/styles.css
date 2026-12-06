@@ -135,3 +135,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--ivo
 .main{padding:24px 16px}.cards4{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.wrap{padding:0 18px}}
 .brand-t{white-space:nowrap}
 @media(max-width:600px){.nav-in{gap:8px}.brand{gap:8px}.mark{width:36px;height:36px;font-size:19px;border-radius:11px}.brand-t{font-size:15px}.nav-cta{gap:6px}.nav-cta .btn-g{display:none}.hero-art{min-height:270px}.art-c1{left:0}.art-c2{right:0}.side .brand{margin:0 auto 0 8px}}
+@media(max-width:560px){.grid4{grid-template-columns:1fr}}

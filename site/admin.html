@@ -24,7 +24,7 @@ document.querySelectorAll('.admin-tabs a').forEach(a=>a.onclick=e=>{e.preventDef
  if(a.dataset.t==='s')loadStudents();if(a.dataset.t==='q')loadQA()});
 const yid=s=>{const m=String(s).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(String(s).trim().length===11?String(s).trim():'')};
 
-async function loadTree(){const {data:us}=await sb.from('units').select('*,lessons(*),quizzes(id,title,lesson_id,quiz_questions(id))').order('pos').order('created_at');
+async function loadTree(){const {data:us}=await sb.from('units').select('*,lessons(*)').order('pos').order('created_at');
  const units=us||[];
  $('lu').innerHTML=units.length?units.map(u=>`<option value="${u.id}">${APP.esc(APP.gradeName(u.grade))} - ${APP.esc(u.title)}</option>`).join(''):'<option value="">أضف وحدة أولاً</option>';
  $('tree').innerHTML=units.length?units.map(u=>`<div class="panel"><h3>${APP.esc(APP.gradeName(u.grade))} · ${APP.esc(u.title)} <button class="btn btn-sm" data-du="${u.id}" style="float:left">حذف الوحدة</button></h3>
