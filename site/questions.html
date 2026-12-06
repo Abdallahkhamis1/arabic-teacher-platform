@@ -1,18 +1,37 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الأسئلة</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الأسئلة</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="shell"><div id="side"></div><main class="main">
-<div class="dhead"><h1>الأسئلة</h1><button class="iconbtn" id="botbtn" aria-label="مساعد المنصة" title="مساعد المنصة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-5.6A8 8 0 0 1 13 4a8 8 0 0 1 8 8z"/></svg></button></div>
+<div class="dhead"><div class="dname"><h1>الأسئلة</h1></div><div class="dicons"></div></div>
+<div class="panel ask"><h3>اسأل سؤالاً</h3>
+<div class="field"><label>الحصة</label><select id="ql"><option value="">سؤال عام</option></select></div>
+<textarea id="qb" maxlength="600" placeholder="اكتب سؤالك"></textarea>
+<button class="btn btn-p btn-sm" id="qsend">إرسال السؤال</button>
+<p class="note">يصل سؤالك للمدرس أولاً، وبعد رده يظهر للجميع باسمك الأول والثاني فقط.</p></div>
 <div class="panel"><h3>إشعاراتي</h3><div id="nl"></div></div>
 <h2>أسئلتي</h2><div id="mine"></div>
+<h2>أسئلة أجاب عنها المدرس</h2><div id="pub"></div>
 </main></div>
 <script>
 (async()=>{const p=await APP.me();if(!p)return;
 document.getElementById('side').innerHTML=APP.side(p,'questions');APP.wireLogout();
 if(APP.gate(p,'mine'))return;
-document.getElementById('botbtn').onclick=()=>APP.openBot&&APP.openBot();
-const [qs,ns]=await Promise.all([sb.from('qa_questions').select('id,body,status,lesson_id,created_at').eq('user_id',p.id).order('created_at',{ascending:false}),
- sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(30)]);
-document.getElementById('mine').innerHTML=(qs.data||[]).length?qs.data.map(q=>`<div class="panel"><p>${APP.esc(q.body)}</p><p class="note">${APP.fmt(q.created_at)} · ${q.status==='answered'?'تم الرد':'في انتظار المدرس'}</p><a class="btn btn-g btn-sm" href="lesson.html?id=${q.lesson_id}">افتح الحصة</a></div>`).join(''):'<div class="empty">لم تسأل أي سؤال بعد. يمكنك السؤال من داخل صفحة الحصة.</div>';
-document.getElementById('nl').innerHTML=(ns.data||[]).length?ns.data.map(x=>`<div class="lesson-row"><span class="tt">${APP.esc(x.body)}</span><a class="btn btn-sm" href="${APP.esc(x.link||'dashboard.html')}">اذهب</a></div>`).join(''):'<p class="empty">لا توجد إشعارات.</p>';
-if((ns.data||[]).some(x=>!x.read))await sb.from('notifications').update({read:true}).eq('user_id',p.id).eq('read',false);
+const $=i=>document.getElementById(i);
+let gq=sb.from('units').select('*,lessons(id,title,pos)').order('pos');
+if(p.role!=='admin'&&p.grade)gq=gq.eq('grade',p.grade);
+const u=await gq;
+$('ql').innerHTML='<option value="">سؤال عام</option>'+(u.data||[]).map(x=>`<optgroup label="${APP.esc(x.title)}">${x.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<option value="${l.id}">${APP.esc(l.title)}</option>`).join('')}</optgroup>`).join('');
+
+const load=async()=>{
+const [qs,ns,pb]=await Promise.all([sb.from('qa_questions').select('id,body,status,lesson_id,created_at').eq('user_id',p.id).order('created_at',{ascending:false}),
+ sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(30),
+ sb.from('qa_public').select('id,lesson_id,body,asker,answer,answered_at').order('answered_at',{ascending:false}).limit(20)]);
+$('mine').innerHTML=(qs.data||[]).length?qs.data.map(q=>`<div class="panel"><p>${APP.esc(q.body)}</p><p class="note">${APP.fmt(q.created_at)} · ${q.status==='answered'?'تم الرد':'في انتظار المدرس'}</p>${q.lesson_id?`<a class="btn btn-g btn-sm" href="lesson.html?id=${q.lesson_id}">افتح الحصة</a>`:''}</div>`).join(''):'<div class="empty">لم تسأل أي سؤال بعد.</div>';
+$('pub').innerHTML=(pb.data||[]).length?pb.data.map(x=>`<div class="panel"><p>${APP.esc(x.body)}</p><p class="note">${APP.esc(x.asker||'طالب')} · ${APP.fmt(x.answered_at)}</p><div class="ok">${APP.esc(x.answer||'')}</div>${x.lesson_id?`<a class="btn btn-g btn-sm" href="lesson.html?id=${x.lesson_id}">افتح الحصة</a>`:''}</div>`).join(''):'<div class="empty">لا توجد أسئلة منشورة بعد.</div>';
+$('nl').innerHTML=(ns.data||[]).length?ns.data.map(x=>`<div class="lesson-row"><span class="tt">${APP.esc(x.body)}</span><a class="btn btn-sm" href="${APP.esc(x.link||'questions.html')}">اذهب</a></div>`).join(''):'<p class="empty">لا توجد إشعارات.</p>';
+if((ns.data||[]).some(x=>!x.read))await sb.from('notifications').update({read:true}).eq('user_id',p.id).eq('read',false)};
+
+$('qsend').onclick=async()=>{const b=$('qb').value.trim();if(!b)return APP.toast('اكتب سؤالك');const btn=$('qsend');btn.disabled=true;
+ const {error}=await sb.from('qa_questions').insert({lesson_id:$('ql').value||null,user_id:p.id,body:b});btn.disabled=false;
+ if(error)return APP.toast('تعذر إرسال السؤال');$('qb').value='';APP.toast('وصل سؤالك للمدرس');load()};
+await load();
 })();
 </script></body></html>

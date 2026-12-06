@@ -237,8 +237,9 @@ body.botopen .botfab{display:none}
  .dmeta h1{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .dmeta .sub{margin:2px 0 0;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
-.fabwrap{position:fixed;bottom:16px;left:16px;z-index:60;display:flex;align-items:flex-end;gap:6px}
+.fabwrap{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:calc(16px + env(safe-area-inset-left));z-index:80;display:flex;align-items:flex-end;gap:6px}
 .fabwrap .botfab{position:static}
+.fabwrap[hidden],.botback[hidden]{display:none}
 .fabx{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--mute);font:700 14px/1 Cairo;cursor:pointer;box-shadow:var(--sh)}
 @media(max-width:899px){.duser{gap:14px}.duser .avatar{margin-inline-end:2px}}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--b1);cursor:pointer;flex:none}
@@ -253,3 +254,31 @@ body.botopen .botfab{display:none}
 }
 @media(max-width:899px){.dmeta h1{line-height:2.1;padding:3px 0 1px}.duser{align-items:center}}
 @media(max-width:899px){.dmeta h1{font-family:Cairo,"Reem Kufi",sans-serif;font-size:1.08rem;line-height:1.6;padding:4px 0 2px}}
+/* greeting as a grid: avatar | name | icons, then the status line on its own row */
+.dhead{display:grid;grid-template-columns:44px minmax(0,1fr) auto;
+ grid-template-areas:"av name icons" "sub sub sub";align-items:center;gap:6px 12px;margin:0 0 18px}
+.dhead .avatar{grid-area:av;width:44px;height:44px}
+.dname{grid-area:name;min-width:0}
+.dname h1{margin:0;font-size:1.1rem;line-height:1.6;white-space:normal;overflow:visible;text-overflow:clip}
+.dicons{grid-area:icons;display:flex;align-items:center;gap:8px}
+.dhead .sub{grid-area:sub;margin:0;color:var(--mute);font-size:.82rem;line-height:1.5;white-space:normal;overflow:visible}
+#units{margin-top:4px}
+@media(max-width:899px){
+ .dhead{grid-template-columns:40px minmax(0,1fr) auto;gap:8px 10px}
+ .dhead .avatar{width:40px;height:40px}
+ .dname h1{font-size:1.05rem;line-height:1.7}
+ .dhead .sub{font-size:.8rem}
+}
+/* one bar: tabs share the width, avatar at the trailing edge */
+@media(max-width:899px){
+ .side{flex-direction:row;align-items:center;gap:10px;padding:10px 12px}
+ .side .snav-row{flex:1 1 auto;gap:6px;min-width:0}
+ .side .snav-row .snav{flex:1 1 0;min-width:0;height:38px;min-height:38px;padding:0 2px;
+  font-size:clamp(.7rem,3vw,.86rem);border-radius:99px;display:flex;align-items:center;justify-content:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .side-av{flex:0 0 38px;width:38px;height:38px;font-size:.95rem;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--gold)}
+ .dhead{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name icons" "sub sub"}
+ .main{padding-top:2px}
+}
+
+@media(max-width:899px){.side .brand{display:flex}.side-av{display:none}}

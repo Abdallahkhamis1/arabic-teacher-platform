@@ -5,9 +5,11 @@ const PWA={
  deferred:null,
  mobile:()=>matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=820,
  standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+ seen(){try{return sessionStorage.getItem('ak-pwa')==='1'}catch(e){return false}},
  hide(){const b=document.getElementById('pwab');if(b)b.remove()},
  show(){
-  if(!PWA.mobile()||PWA.standalone()||document.getElementById('pwab'))return;
+  if(!PWA.mobile()||PWA.standalone()||PWA.seen()||document.getElementById('pwab'))return;
+  try{sessionStorage.setItem('ak-pwa','1')}catch(e){}
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
   const d=document.createElement('div');d.id='pwab';d.className='pwab';
   d.innerHTML=`<div class="pwat"><b>نزّل المنصة كتطبيق على موبايلك</b><small>${PWA.deferred?'افتحها من شاشتك مباشرة، أسرع وأسهل.':(ios?'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».':'افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية».')}</small></div>
@@ -82,6 +84,6 @@ side(p,active){
  <nav class="snav-row">
  ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':'<a class="snav '+(active==='lessons'?'on':'')+'" href="lessons.html">الدروس</a><a class="snav '+(active==='questions'?'on':'')+'" href="questions.html">الأسئلة</a>'}
  <a class="snav ${active==='settings'?'on':''}" href="settings.html">الإعدادات</a>
- </nav>
+ </nav>${a?'':`<span class="avatar side-av" id="sideav" aria-hidden="true">${APP.esc(ini||'ط')}</span>`}
  <div class="sep"></div><a class="snav" href="#" data-logout>تسجيل الخروج</a></aside>`}
 };
