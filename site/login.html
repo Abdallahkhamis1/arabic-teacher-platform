@@ -15,6 +15,12 @@ let mode='in';const $=i=>document.getElementById(i);
 function set(m){mode=m;$('nm').hidden=$('gr').hidden=m==='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');$('name').required=m!=='in'}
 $('t1').onclick=e=>{e.preventDefault();set('in')};$('t2').onclick=e=>{e.preventDefault();set('up')};
 set(APP.qp('mode')==='signup'?'up':'in');
+const go=async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return;
+ const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',session.user.id).single();
+ if(pr&&pr.blocked)return;
+ const nx=APP.qp('next');const def=(pr&&pr.role==='admin')?'admin.html':'dashboard.html';
+ location.href=(nx&&!/^(login|index)\.html/.test(nx))?nx:def};
+go();
 if(APP.qp('blocked'))$('msg').innerHTML='<div class="err">هذا الحساب موقوف. تواصل مع المدرس.</div>';
 const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
@@ -26,7 +32,9 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  if(!r.data.session)return err('تم إنشاء الحساب. سجّل الدخول الآن.');
  const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',r.data.session.user.id).single();
  if(pr&&pr.blocked){await sb.auth.signOut();return err('هذا الحساب موقوف. تواصل مع المدرس.')}
- location.href=(pr&&pr.role==='admin')?'admin.html':'dashboard.html'};
+ const nx=APP.qp('next');const def=(pr&&pr.role==='admin')?'admin.html':'dashboard.html';
+ try{localStorage.removeItem('ak-next')}catch(e){}
+ location.href=(nx&&!/^(login|index)\.html/.test(nx))?nx:def};
 $('forgot').onclick=e=>{e.preventDefault();$('msg').innerHTML='<div class="ok">نسيت كلمة المرور؟ تحدّث مع المدرس عبر «تواصل مع المدرس»، وسيُعيّن لك كلمة مرور جديدة من لوحته، ثم يمكنك تغييرها بنفسك من صفحتك.</div>'};
 if(new URLSearchParams(location.search).get('new'))set('up');
 </script></body></html>

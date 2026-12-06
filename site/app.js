@@ -1,4 +1,4 @@
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,flowType:'pkce'}});
 const APP={
 esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
 qp:k=>new URLSearchParams(location.search).get(k),
@@ -6,26 +6,42 @@ gradeName:g=>({1:'الصف الأول الإعدادي',2:'الصف الثاني
 fmt:d=>new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),
 toast(m){let t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},
 async me(needAdmin){
+ const here=location.pathname.split('/').pop()+location.search;
  const {data:{session}}=await sb.auth.getSession();
- if(!session){location.href='login.html';return null}
- const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
- if(!p||p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
+ if(!session){
+  let s2=null;try{const r=await sb.auth.refreshSession();s2=r&&r.data&&r.data.session}catch(e){}
+  if(!s2){try{localStorage.setItem('ak-next',here)}catch(e){}location.href='login.html?next='+encodeURIComponent(here);return null}
+ }
+ const {data:{session:ses}}=await sb.auth.getSession();
+ const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).single();
+ if(!p){await sb.auth.signOut();location.href='login.html';return null}
+ if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
  if(needAdmin&&p.role!=='admin'){location.href='dashboard.html';return null}
- p.email=session.user.email;return p},
+ p.email=ses.user.email;return p},
 bot(){
  if(document.getElementById('botfab'))return;
  const f=document.createElement('button');f.id='botfab';f.className='botfab';f.textContent='مساعد المنصة';
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
- w.innerHTML='<div class="bothead">مساعد المنصة<small>أسئلة إدارية فقط</small></div><div class="botmsgs" id="botmsgs"><div class="bm bot">اسألني عن مواعيد المنصة أو تنظيمها. وإن لم تكن لديّ الإجابة، فسأسأل المدرس.</div></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
- document.body.append(f,w);f.onclick=()=>{w.hidden=!w.hidden};
- const add=(t,c)=>{const d=document.createElement('div');d.className='bm '+c;d.textContent=t;botmsgs.appendChild(d);botmsgs.scrollTop=1e6;return d};
+ w.innerHTML='<div class="bothead">مساعد المنصة<small>عن المنصة ومحتواها</small></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
+ document.body.append(f,w);f.onclick=()=>{w.hidden=!w.hidden;if(!w.hidden)load()};
+ const msgs=()=>document.getElementById('botmsgs');
+ const add=(t,c)=>{const d=document.createElement('div');d.className='bm '+c;d.textContent=t;msgs().appendChild(d);msgs().scrollTop=1e6;return d};
+ let done=false;
+ const load=async()=>{if(done)return;done=true;msgs().innerHTML='';
+  try{const {data}=await sb.from('bot_msgs').select('role,body').order('created_at').limit(60);
+   if(data&&data.length){data.forEach(m=>add(m.body,m.role==='user'?'me':'bot'));return}
+  }catch(e){}
+  add('أهلًا بك. أنا مساعد المنصة. اسألني عن الحصص والملفات والاختبارات والتسجيل، وإن لم أعرف الإجابة سجّلتُ سؤالك ليعرضه المدرس ويجيب عنه.','bot')};
  const go=async()=>{const q=botq.value.trim();if(!q)return;botq.value='';add(q,'me');const th=add('...','bot');botgo.disabled=true;
   try{const {data:{session}}=await sb.auth.getSession();const r=await fetch('/api/bot',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({q})});const j=await r.json();th.textContent=j.a||'تعذّر الرد الآن، حاول لاحقًا.'}catch(e){th.textContent='تعذّر الرد الآن، حاول لاحقًا.'}botgo.disabled=false};
  botgo.onclick=go;botq.onkeydown=e=>{if(e.key==='Enter')go()}},
 wireLogout(){APP.bot();document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.href='index.html'})},
 side(p,active){
  const a=p.role==='admin';
- return `<aside class="side"><a class="brand" href="index.html"><img class="mark-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="42" height="42"><span class="brand-t">الأستاذ عبدالله خميس</span></a>
+ const ini=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+ const brand=a?`<a class="brand" href="index.html"><img class="mark-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="42" height="42"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
+  :`<a class="brand" href="dashboard.html"><span class="mark" aria-hidden="true">${APP.esc(ini||'ط')}</span><span class="brand-t">${APP.esc(p.full_name||'')}</span></a>`;
+ return `<aside class="side">${brand}
  <a class="snav ${active==='home'?'on':''}" href="dashboard.html">الرئيسية</a>
  ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':''}
  <div class="sep"></div><a class="snav" href="#" data-logout>تسجيل الخروج</a></aside>`}

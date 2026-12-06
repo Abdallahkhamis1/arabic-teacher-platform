@@ -187,3 +187,7 @@ td .btn-sm,td button.btn{min-height:46px}
 .tphoto-wrap{display:block;flex:none}
 .mark-photo{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 16%;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--gold);flex:none}
 @media(max-width:699px){.tphoto{width:120px;height:150px}}
+@media(max-width:700px){
+ .admin-tabs{flex-wrap:wrap;overflow:visible;gap:6px;padding-bottom:10px}
+ .admin-tabs a{flex:0 0 auto;min-height:42px;padding:0 13px;font-size:.9rem}
+}

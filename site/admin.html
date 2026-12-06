@@ -103,9 +103,15 @@ async function loadKB(){
  const {data:ks}=await sb.from('bot_kb').select('*').order('created_at');
  $('klist').innerHTML=(ks||[]).map(k=>`<div class="panel"><b>${APP.esc(k.title)}</b><p>${APP.esc(k.answer)}</p><p class="note">${APP.esc(k.keywords)}</p><button class="btn btn-sm" data-dk="${k.id}">حذف</button></div>`).join('')||'<div class="empty">لم تضف معلومات بعد.</div>';
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=async()=>{await sb.from('bot_kb').delete().eq('id',b.dataset.dk);loadKB()});
- const {data:us}=await sb.from('bot_unanswered').select('*').order('created_at',{ascending:false}).limit(50);
- $('unans').innerHTML=(us||[]).map(x=>`<div class="q"><p>${APP.esc(x.question)}</p><p class="note">${APP.fmt(x.created_at)}</p><button class="btn btn-sm" data-du2="${x.id}">تم</button></div>`).join('')||'<div class="empty">لا توجد أسئلة بدون إجابة.</div>';
- document.querySelectorAll('[data-du2]').forEach(b=>b.onclick=async()=>{await sb.from('bot_unanswered').delete().eq('id',b.dataset.du2);loadKB()})}
+ const {data:us}=await sb.from('bot_unanswered').select('*').eq('status','open').order('last_at',{ascending:false}).limit(50);
+ $('unans').innerHTML=(us||[]).map(x=>`<div class="panel"><b>${APP.esc(x.question)}</b><p class="note">تكرر ${x.hits||1} مرة · عدد الطلاب ${(x.askers||[]).length} · ${APP.fmt(x.last_at||x.created_at)}</p>
+ <div class="field"><label>إجابتك: تُضاف إلى معلومات المساعد وتصل إلى الطلاب</label><textarea id="ua-${x.id}"></textarea></div>
+ <div class="field"><label>صيغ أخرى للسؤال (اختياري، مفصولة بمسافة)</label><input id="uk-${x.id}"></div>
+ <button class="btn btn-p btn-sm" data-ua="${x.id}">إرسال الإجابة</button> <button class="btn btn-sm" data-du2="${x.id}">حذف</button></div>`).join('')||'<div class="empty">لا توجد أسئلة بانتظار الإجابة.</div>';
+ document.querySelectorAll('[data-ua]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ua;const an=document.querySelector('#ua-'+id).value.trim();if(!an)return APP.toast('اكتب الإجابة');
+  const kw=document.querySelector('#uk-'+id).value.trim();const {error}=await sb.rpc('fn_answer_unanswered',{p_id:id,p_answer:an,p_keywords:kw});
+  if(error)return APP.toast('تعذر الحفظ');APP.toast('أُضيفت الإجابة وأُرسلت إلى الطلاب');loadKB()});
+ document.querySelectorAll('[data-du2]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف السؤال؟'))return;await sb.from('bot_unanswered').delete().eq('id',b.dataset.du2);loadKB()})}
 $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim();if(!t||!an)return APP.toast('اكتب العنوان والإجابة');
  const {error}=await sb.from('bot_kb').insert({title:t,keywords:$('kk').value.trim(),answer:an});if(error)return APP.toast(error.message);$('kt').value='';$('kk').value='';$('ka').value='';APP.toast('تمت الإضافة');loadKB()};
 loadTree();
