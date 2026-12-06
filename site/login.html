@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="auth"><div class="auth-art"><a class="brand" href="index.html"><span class="mark">ع</span><span class="brand-t">عبدالله خميس</span></a><div><h2>أهلاً بيك في منصة أ/ عبدالله خميس</h2><p>فيديوهات وملفات واختبارات اللغة العربية للمرحلة الإعدادية، مجاناً.</p></div><span></span></div>
 <div class="auth-box"><h1 id="ttl">تسجيل الدخول</h1><div class="tabs"><a href="#" id="t1">دخول</a><a href="#" id="t2">حساب جديد</a></div>
@@ -26,4 +26,5 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  if(!r.data.session)return err('تم إنشاء الحساب. سجّل الدخول الآن.');
  location.href='dashboard.html'};
 $('forgot').onclick=e=>{e.preventDefault();$('msg').innerHTML='<div class="ok">نسيت كلمة المرور؟ كلّم المدرس عبر «تواصل مع المدرس» وهو يعيّن لك كلمة مرور جديدة من لوحته، ثم تقدر تغيّرها بنفسك من صفحتك.</div>'};
+if(new URLSearchParams(location.search).get('new'))set('up');
 </script></body></html>
