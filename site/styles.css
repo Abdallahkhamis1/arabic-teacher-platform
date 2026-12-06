@@ -282,3 +282,8 @@ body.botopen .botfab{display:none}
 }
 
 @media(max-width:899px){.side .brand{display:flex}.side-av{display:none}}
+
+.quizmode .qshell{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.qhead{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ivory,#faf6ef);padding:12px 4px;border-bottom:1px solid #b88a2e55}
+.qhead b{font:700 1.05rem "Reem Kufi";color:var(--b1)}
+.qtimer{font:800 1.05rem Cairo;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));border-radius:99px;padding:6px 14px;min-width:74px;text-align:center}

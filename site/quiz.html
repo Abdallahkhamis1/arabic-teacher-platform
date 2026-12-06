@@ -1,0 +1,38 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبار</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body class="quizmode">
+<div class="qshell">
+ <div class="qhead"><b id="qt">الاختبار</b><span class="qtimer" id="timer">--:--</span></div>
+ <div id="qbody"></div>
+</div>
+<script>
+(async()=>{const p=await APP.me();if(!p)return;const lid=APP.qp('id');
+const $=i=>document.getElementById(i);
+if(APP.gate(p,$('qbody')))return;
+const {data:l}=await sb.from('lessons').select('*,units(title)').eq('id',lid).single();
+if(!l){$('qbody').innerHTML='<div class="empty">الحصة غير موجودة.</div>';return}
+$('qt').textContent='اختبار: '+l.title;
+const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',lid);
+if(!(zs||[]).length){$('qbody').innerHTML='<div class="empty">لا يوجد اختبار لهذه الحصة.</div>';return}
+const z=zs[0];
+if(z.require_watch!==false){const {data:v}=await sb.from('lesson_views').select('id').eq('user_id',p.id).eq('lesson_id',lid).limit(1);
+ if(!(v||[]).length){location.replace('lesson.html?id='+encodeURIComponent(lid));return}}
+const {data:qs}=await sb.from('quiz_questions_public').select('*').eq('quiz_id',z.id).order('pos');
+if(!(qs||[]).length){$('qbody').innerHTML='<div class="empty">لم يضف المدرس أسئلة بعد.</div>';return}
+const lim=Math.max(1,z.time_limit_minutes||10)*60;
+const key='ak-q-'+z.id;
+let started=0;try{started=+sessionStorage.getItem(key)||0}catch(e){}
+if(!started){started=Date.now();try{sessionStorage.setItem(key,String(started))}catch(e){}}
+$('qbody').innerHTML=`<form id="qf">${qs.map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt" data-q="${q.id}" data-j="${j}"><input type="radio" name="${q.id}" value="${j}"> ${APP.esc(o)}</label>`).join('')}</div>`).join('')}<button class="btn btn-p btn-sm" id="qsend">إرسال الإجابات</button><p class="note">عند انتهاء الوقت تُرسل إجاباتك تلقائيًا.</p></form>`;
+let done=false;let iv=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const tick=()=>{const left=Math.max(0,Math.floor(lim-(Date.now()-started)/1000));$('timer').textContent=fmt(left);
+ if(left<=0&&!done){clearInterval(iv);send(true)}};
+const send=async auto=>{if(done)return;done=true;const btn=$('qsend');if(btn){btn.disabled=true;btn.textContent='جارٍ الإرسال…'}
+ const a={};qs.forEach(q=>{const c=document.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=+c.value});
+ const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a,p_started:new Date(started).toISOString()});
+ try{sessionStorage.removeItem(key)}catch(e){}
+ if(error){const m=String(error.message||'');$('qbody').innerHTML='<div class="panel"><p>'+(m.includes('timeout')?'انتهى وقت الاختبار قبل الإرسال. تواصل مع المدرس.':'تعذر إرسال الإجابات. حاول مرة أخرى.')+'</p><a class="btn btn-g btn-sm" href="lesson.html?id='+encodeURIComponent(lid)+'">رجوع إلى الحصة</a></div>';return}
+ $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${r.score} من ${r.total}</h3><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a></div>`};
+$('qf').onsubmit=e=>{e.preventDefault();send(false)};
+tick();iv=setInterval(tick,1000);
+})();
+</script></body></html>

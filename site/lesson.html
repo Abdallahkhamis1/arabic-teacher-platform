@@ -20,12 +20,21 @@ fl.innerHTML=(fs||[]).length?fs.map(f=>{const u=sb.storage.from('lesson-files').
 // quiz
 const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',id);
 if(!(zs||[]).length)qz.innerHTML='<div class="empty">لا يوجد اختبار لهذه الحصة.</div>';
-else{const z=zs[0];const {data:qs}=await sb.from('quiz_questions_public').select('*').eq('quiz_id',z.id).order('pos');
- qz.innerHTML=`<form id="qf">${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt" data-q="${q.id}" data-j="${j}"><input type="radio" name="${q.id}" value="${j}"> ${APP.esc(o)}</label>`).join('')}</div>`).join('')}<button class="btn btn-p btn-sm">إرسال الإجابات</button><div id="res"></div></form>`;
- document.getElementById('qf').onsubmit=async e=>{e.preventDefault();const a={};(qs||[]).forEach(q=>{const c=document.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=+c.value});
-  const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a});if(error)return APP.toast('تعذر الإرسال');
-  res.innerHTML=`<div class="ok">نتيجتك: ${r.score} من ${r.total}</div>`;
-  r.detail.forEach(d=>{const lb=document.querySelector(`.opt[data-q="${d.id}"][data-j="${d.correct}"]`);if(lb)lb.style.outline='2px solid #1f7a5a'})}}
+else{const z=zs[0];
+ const {data:qs}=await sb.from('quiz_questions_public').select('id').eq('quiz_id',z.id);
+ const n=(qs||[]).length;
+ const mins=z.time_limit_minutes||10;
+ qz.innerHTML=`<div class="panel"><p>${n?('الاختبار يحتوي على '+n+' أسئلة، ومدته '+mins+' دقيقة.'):'لم يضف المدرس أسئلة لهذا الاختبار بعد.'}</p>
+  <button class="btn btn-p btn-sm" id="wbtn">اتفرجت على الفيديو</button>
+  <div id="wconf" hidden style="margin-top:14px">
+   <div class="strip"><span>سيبدأ الاختبار الآن على شاشة مستقلة، ويبدأ العدّاد فورًا. لا يمكن إيقافه بعد البدء.</span></div>
+   <button class="btn btn-p btn-sm" id="wgo" style="margin-top:10px">ابدأ الاختبار</button>
+  </div></div>`;
+ if(!n)return;
+ document.getElementById('wbtn').onclick=()=>{document.getElementById('wconf').hidden=false};
+ document.getElementById('wgo').onclick=async()=>{const b=document.getElementById('wgo');b.disabled=true;
+  await sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
+  location.href='quiz.html?id='+encodeURIComponent(id)}}
 // essays
 {const {data:eps}=await sb.from('essay_prompts_public').select('*').eq('lesson_id',id);
  if((eps||[]).length){const {data:mine}=await sb.from('essay_submissions').select('*').eq('user_id',p.id).order('created_at');
