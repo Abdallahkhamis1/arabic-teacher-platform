@@ -1,0 +1,17 @@
+{
+  "name": "منصة الأستاذ عبدالله خميس — اللغة العربية للمرحلة الإعدادية",
+  "short_name": "عبدالله خميس",
+  "description": "حصص وملفات واختبارات اللغة العربية للمرحلة الإعدادية، مجانًا.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6ef",
+  "theme_color": "#6d1a36",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

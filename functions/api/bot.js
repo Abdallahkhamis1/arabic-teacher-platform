@@ -103,6 +103,31 @@ async function thread(env,u){
 }
 
 const scrub=t=>String(t||'').replace(/[0-9\u0660-\u0669]{7,}/g,'— للتواصل استخدم زر «تواصل مع المدرس» في أسفل الصفحة.');
+
+function existAsk(qn,qt){
+ const ask=/(هل يوجد|هل توجد|هل هناك|هل في|هل فيه|فيه حصه|في حصه|فيه درس|في درس|عندك حصه|عندك درس|يوجد حصه|موجود)/.test(qn)||/^هل /.test(qn);
+ if(!ask)return null;
+ const drop=new Set('هل يوجد توجد هناك في فيه عن علي موجود حصه حصص درس دروس وحده وحدات شيء ايه ماذا لدي عندك ابحث دور'.split(' '));
+ const topic=qt.filter(t=>!drop.has(t)).map(t=>t.replace(/^ال/,''));
+ return {topic};
+}
+function answerExist(c,topic,label){
+ const key=label||topic.join(' ');
+ if(!key)return 'حدّد الموضوع الذي تسأل عنه، مثل: هل توجد حصة عن اسم الفاعل؟';
+ const hit=c.ls.filter(l=>{const t=normWords(l.title);return topic.every(w=>t.includes(w))});
+ if(hit.length){
+  const un=id=>{const x=c.us.find(u=>u.id===id);return x?x.title:''};
+  const l=hit[0];
+  return 'نعم، توجد حصة بعنوان «'+l.title+'»'+(un(l.unit_id)?' في وحدة «'+un(l.unit_id)+'»':'')+'، نُشرت في '+adate(l.created_at)+'. افتحها من صفحة الدروس.';
+ }
+ const unitHit=c.us.find(u=>topic.every(w=>normWords(u.title).includes(w)));
+ if(unitHit){
+  const ls=c.ls.filter(l=>l.unit_id===unitHit.id);
+  return 'لا توجد حصة بعنوان «'+key+'»، لكن وحدة «'+unitHit.title+'» منشورة'+(ls.length?(' وفيها: '+ls.map(l=>l.title).join('، ')):' ولا حصص فيها بعد')+'.';
+ }
+ return 'لا توجد حصة منشورة عن «'+key+'» حتى الآن. يمكنك سؤالي لاحقًا، أو سؤال المدرس من صفحة الحصة.';
+}
+
 export async function onRequestPost({request,env}){
  const u=await who(request,env);if(!u)return json({error:'auth'},401);
  let q='';try{q=String((await request.json()).q||'').trim().slice(0,300)}catch(e){return json({error:'bad'},400)}
@@ -114,6 +139,14 @@ export async function onRequestPost({request,env}){
  const followWords=new Set('موضعها موضعه موضع فين واين امتى وامتى متى غيرها غيرهم تانيه تاني اكتر ليه وليه ازاي كيف هي هو طب وموضعها'.split(' '));
  const follow=qt.length>0&&qt.length<=2&&qt.every(t=>followWords.has(t));
  if(follow&&prevUser){qn=normWords(prevUser+' '+q);qt=tokens(qn)}
+ const ex=existAsk(qn,qt);
+ if(ex){
+  const c=await content(env,u);
+  const raw=String(q).replace(/[؟?،,.!:؛]+/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(هل|في|فيه|عن|على|يوجد|توجد|هناك|حصة|حصص|درس|دروس|موجود)$/.test(w));
+  const a=scrub(answerExist(c,ex.topic,raw.join(' ')));
+  await save(env,u,'user',q);await save(env,u,'bot',a);
+  return json({a,via:'exist'});
+ }
  const ck=countKind(qn);
  if(ck.countQ||ck.listQ||(follow&&/عدد الحصص|آخر الحصص|لم تُنشر حصص/.test(prevBot))){
   const c=await content(env,u);

@@ -1,18 +1,23 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="عبدالله خميس"><meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="auth"><div class="auth-art"><a class="brand" href="index.html"><span class="mark">ع</span><span class="brand-t">الأستاذ عبدالله خميس</span></a><div><h2>مرحبًا بك في منصة الأستاذ عبدالله خميس</h2><p>فيديوهات وملفات واختبارات اللغة العربية للمرحلة الإعدادية، مجاناً.</p></div><span></span></div>
 <div class="auth-box"><h1 id="ttl">تسجيل الدخول</h1><div class="tabs"><a href="#" id="t1">دخول</a><a href="#" id="t2">حساب جديد</a></div>
 <div id="msg"></div>
-<form id="f"><div class="field" id="nm" hidden><label>الاسم بالكامل</label><input id="name" autocomplete="name"></div>
-<div class="field" id="gr" hidden><label>الصف</label><select id="grade"><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div>
+<form id="f"><div id="upfields" hidden>
+<div class="field"><label>الاسم بالكامل (أربعة أجزاء)</label><input id="name" autocomplete="name" placeholder="مثال: محمد أحمد إبراهيم علي"></div>
+<div class="field"><label>رقم الهاتف</label><input id="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678"></div>
+<div class="field"><label>المحافظة</label><select id="gov"><option value="">اختر المحافظة</option></select></div>
+<div class="field"><label>الصف</label><select id="grade"><option value="">اختر الصف</option><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div></div>
 <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required dir="ltr"></div>
 <div class="field"><label>كلمة المرور</label><input id="pw" type="password" minlength="6" required dir="ltr"></div>
 <button class="btn btn-p" id="go" style="width:100%">دخول</button></form>
 <p><a href="#" id="forgot">نسيت كلمة المرور؟</a> · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a></p></div></div>
 <script>
 let mode='in';const $=i=>document.getElementById(i);
-function set(m){mode=m;$('nm').hidden=$('gr').hidden=m==='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');$('name').required=m!=='in'}
+const GOV=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
+$('gov').innerHTML='<option value="">اختر المحافظة</option>'+GOV.map(g=>`<option>${g}</option>`).join('');
+function set(m){mode=m;$('upfields').hidden=m==='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');}
 $('t1').onclick=e=>{e.preventDefault();set('in')};$('t2').onclick=e=>{e.preventDefault();set('up')};
 set(APP.qp('mode')==='signup'?'up':'in');
 const go=async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return;
@@ -25,7 +30,17 @@ if(APP.qp('blocked'))$('msg').innerHTML='<div class="err">هذا الحساب م
 const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  const email=$('email').value.trim(),password=$('pw').value;let r;
- if(mode==='up')r=await sb.auth.signUp({email,password,options:{data:{full_name:$('name').value.trim(),grade:$('grade').value}}});
+ if(mode==='up'){
+  const nm=$('name').value.trim().replace(/\s+/g,' ');
+  const parts=nm.split(' ').filter(Boolean);
+  if(parts.length<4)return $('go').disabled=false,err('اكتب الاسم بالكامل بأربعة أجزاء على الأقل، مثل: محمد أحمد إبراهيم علي.');
+  if(!/^[\u0621-\u064A\u064B-\u0652\s]+$/.test(nm))return $('go').disabled=false,err('اكتب الاسم بحروف عربية فقط، دون أرقام أو حروف إنجليزية.');
+  const ph=$('phone').value.trim();
+  if(!/^01[0125][0-9]{8}$/.test(ph))return $('go').disabled=false,err('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  if(!$('gov').value)return $('go').disabled=false,err('اختر المحافظة.');
+  if(!$('grade').value)return $('go').disabled=false,err('اختر الصف.');
+  r=await sb.auth.signUp({email,password,options:{data:{full_name:nm,phone:ph,governorate:$('gov').value,grade:$('grade').value}}});
+ }
  else r=await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
  if(r.error)return err(r.error.message.includes('Invalid login')?'البريد أو كلمة المرور غير صحيحة':r.error.message);

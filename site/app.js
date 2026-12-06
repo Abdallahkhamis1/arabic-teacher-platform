@@ -1,4 +1,27 @@
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})}catch(e){}}
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,flowType:'pkce'}});
+
+const PWA={
+ deferred:null,
+ standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+ dismissed:()=>{try{return localStorage.getItem('ak-pwa-dismiss')==='1'}catch(e){return false}},
+ hide(){const b=document.getElementById('pwab');if(b)b.remove()},
+ show(){
+  if(PWA.standalone()||PWA.dismissed()||document.getElementById('pwab'))return;
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(!PWA.deferred&&!ios)return;
+  const d=document.createElement('div');d.id='pwab';d.className='pwab';
+  d.innerHTML=`<div class="pwat"><b>نزّل المنصة كتطبيق على موبايلك</b><small>${PWA.deferred?'تفتح أسرع من شاشتك مباشرة.':'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».'}</small></div>
+   ${PWA.deferred?'<button class="btn btn-p btn-sm" id="pwai">تثبيت</button>':''}<button class="pwax" id="pwax" aria-label="إغلاق">×</button>`;
+  document.body.appendChild(d);
+  document.getElementById('pwax').onclick=()=>{try{localStorage.setItem('ak-pwa-dismiss','1')}catch(e){}PWA.hide()};
+  const i=document.getElementById('pwai');
+  if(i)i.onclick=async()=>{try{await PWA.deferred.prompt();await PWA.deferred.userChoice}catch(e){}PWA.deferred=null;try{localStorage.setItem('ak-pwa-dismiss','1')}catch(e){}PWA.hide()};
+ }
+};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.deferred=e;setTimeout(PWA.show,1200)});
+addEventListener('load',()=>setTimeout(PWA.show,2500));
+
 const APP={
 esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
 qp:k=>new URLSearchParams(location.search).get(k),
