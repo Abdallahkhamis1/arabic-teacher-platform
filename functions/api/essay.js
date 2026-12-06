@@ -1,6 +1,9 @@
 import {json,who,rpc,ai} from './_lib.js';
 const ESSAY_LIMIT=80;
-export async function onRequestPost({request,env}){
+export async function onRequestPost(ctx){
+  try{return await handle(ctx)}catch(e){return json({error:'exception',detail:String((e&&e.message)||e).slice(0,300)},500)}
+}
+async function handle({request,env}){
   const u=await who(request,env);if(!u)return json({error:'auth'},401);
   let b;try{b=await request.json()}catch(e){return json({error:'bad'},400)}
   const answer=String(b.answer||'').trim().slice(0,1500);
