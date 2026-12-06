@@ -17,7 +17,7 @@ if(p.role!=='admin'&&p.grade)gq=gq.eq('grade',p.grade);
 const [u,at,ns]=await Promise.all([gq,sb.from('quiz_attempts').select('score,total').eq('user_id',p.id),
  sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20)]);
 const units=u.data||[],n=units.reduce((a,x)=>a+x.lessons.length,0);
-sub.textContent=[APP.gradeName(p.grade)||'الصف غير محدد',n+' حصة',(at.data||[]).length+' اختبار'].join(' · ');
+sub.textContent=[(APP.gradeName(p.grade)||'الصف غير محدد').replace('الصف ',''),n+' حصة',(at.data||[]).length+' اختبار'].join(' · ');
 const miss=[];
 if(!p.full_name||p.full_name.trim().split(/\s+/).filter(Boolean).length<4)miss.push('الاسم الرباعي');
 if(!p.grade)miss.push('الصف');

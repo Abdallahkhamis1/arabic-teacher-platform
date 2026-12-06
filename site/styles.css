@@ -244,3 +244,12 @@ body.botopen .botfab{display:none}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--b1);cursor:pointer;flex:none}
 @media(max-width:899px){.dmeta h1{white-space:normal;overflow:visible;text-overflow:clip;font-size:1rem}.duser .avatar{width:40px;height:40px;flex:0 0 40px}.iconbtn,.bell{width:38px;height:38px}}
 @media(max-width:899px){.bell{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0}.bell svg{width:18px;height:18px}.iconbtn svg{width:18px;height:18px}}
+@media(max-width:899px){
+ .dmeta{overflow:visible}
+ .dmeta h1{margin:0;font-size:1rem;line-height:1.75;padding-block:2px;white-space:normal;overflow:visible;text-overflow:clip}
+ .dmeta .sub{margin:0;font-size:.78rem;line-height:1.5;white-space:normal;overflow:visible;text-overflow:clip}
+ .bell{width:38px;height:38px;min-width:38px;min-height:38px;padding:0}
+ .bell svg{width:20px;height:20px;stroke-width:1.8}
+}
+@media(max-width:899px){.dmeta h1{line-height:2.1;padding:3px 0 1px}.duser{align-items:center}}
+@media(max-width:899px){.dmeta h1{font-family:Cairo,"Reem Kufi",sans-serif;font-size:1.08rem;line-height:1.6;padding:4px 0 2px}}
