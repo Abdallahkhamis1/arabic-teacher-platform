@@ -31,7 +31,7 @@ else{const z=zs[0];
    <button class="btn btn-p btn-sm" id="wgo" style="margin-top:10px">ابدأ الاختبار</button>
   </div></div>`;
  if(!n)return;
- document.getElementById('wbtn').onclick=()=>{document.getElementById('wconf').hidden=false};
+ document.getElementById('wbtn').onclick=()=>{const w=document.getElementById('wconf');w.hidden=false;setTimeout(()=>w.scrollIntoView({block:'center',behavior:'smooth'}),60)};
  document.getElementById('wgo').onclick=async()=>{const b=document.getElementById('wgo');b.disabled=true;
   await sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
   location.href='quiz.html?id='+encodeURIComponent(id)}}
