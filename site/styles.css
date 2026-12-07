@@ -291,3 +291,7 @@ body.botopen .botfab{display:none}
 .avrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .avrow .avatar{flex:none}
 .avrow input[type=file]{flex:1;min-width:150px}
+
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:0 auto 18px}
+.gtabs a{padding:9px 4px;font-size:14px}
+@media(max-width:430px){.gtabs a{font-size:12px;padding:8px 2px}}
