@@ -295,3 +295,10 @@ body.botopen .botfab{display:none}
 .gtabs{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:0 auto 18px}
 .gtabs a{padding:9px 4px;font-size:14px}
 @media(max-width:430px){.gtabs a{font-size:12px;padding:8px 2px}}
+
+.uhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pcount{font-size:13px;color:var(--mute);font-weight:700}
+.pbar{height:8px;border-radius:99px;background:#eadfce;overflow:hidden;margin:8px 0 12px}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(135deg,var(--b1),var(--b2))}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #b88a2e55;background:#fffdf9}
+.done{color:#2f7d4f;font-weight:800}

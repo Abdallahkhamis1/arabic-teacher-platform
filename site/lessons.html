@@ -14,8 +14,11 @@ hi.textContent='أهلاً، '+((p.full_name||'').trim().split(/\s+/)[0]||'بك'
 const ini=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('')||'ط';const sa=document.getElementById('sideav');if(sa)sa.textContent=ini;
 let gq=sb.from('units').select('*, lessons(id,title,pos)').order('pos').order('created_at');
 if(p.role!=='admin'&&p.grade)gq=gq.eq('grade',p.grade);
-const [u,at,ns]=await Promise.all([gq,sb.from('quiz_attempts').select('score,total').eq('user_id',p.id),
- sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20)]);
+const [u,at,ns,dn,rs]=await Promise.all([gq,sb.from('quiz_attempts').select('score,total').eq('user_id',p.id),
+ sb.from('notifications').select('*').eq('user_id',p.id).order('created_at',{ascending:false}).limit(20),
+ sb.from('lesson_done').select('lesson_id').eq('user_id',p.id),
+ sb.rpc('my_resume')]);
+const doneSet=new Set((dn.data||[]).map(x=>x.lesson_id));
 const units=u.data||[],n=units.reduce((a,x)=>a+x.lessons.length,0);
 sub.textContent=[(APP.gradeName(p.grade)||'الصف غير محدد').replace('الصف ',''),n+' حصة',(at.data||[]).length+' اختبار'].join(' · ');
 const miss=[];
@@ -26,9 +29,13 @@ if(!p.guardian_phone)miss.push('رقم ولي الأمر');
 if(!p.governorate)miss.push('المحافظة');
 if(miss.length){const d=$('need');d.hidden=false;
  d.innerHTML=`<div class="strip"><span>ينقص حسابك: ${APP.esc(miss.join('، '))}</span><a class="btn btn-p btn-sm" href="settings.html">أكمل</a></div>`}
-$('units').innerHTML=units.length?units.map(x=>`<div class="panel"><h3>${APP.esc(x.title)}</h3>
-${x.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<div class="lesson-row"><span class="tt">${APP.esc(l.title)}</span><a class="btn btn-g btn-sm" href="lesson.html?id=${l.id}">افتح الحصة</a></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة بعد.</p>'}</div>`).join('')
- :'<div class="empty">لم يضف المدرس دروسًا بعد. ستظهر هنا.</div>';
+const rz=rs&&rs.data;
+const resume=(rz&&rz.lesson_id&&!doneSet.has(rz.lesson_id))?`<div class="panel resume"><div><b>كمّل من حيث وقفت</b><p class="note">${APP.esc(rz.unit||'')} · ${APP.esc(rz.title||'')}</p></div><a class="btn btn-p btn-sm" href="lesson.html?id=${rz.lesson_id}">أكمل الحصة</a></div>`:'';
+$('units').innerHTML=(resume||'')+(units.length?units.map(x=>{const ls=x.lessons.slice().sort((a,b)=>a.pos-b.pos);const d=ls.filter(l=>doneSet.has(l.id)).length;const pc=ls.length?Math.round(d*100/ls.length):0;
+ return `<div class="panel"><div class="uhead"><h3>${APP.esc(x.title)}</h3><span class="pcount">${d} من ${ls.length}</span></div>
+ <div class="pbar"><i style="width:${pc}%"></i></div>
+ ${ls.map(l=>`<div class="lesson-row"><span class="tt">${doneSet.has(l.id)?'<span class="done">✓</span> ':''}${APP.esc(l.title)}</span><a class="btn btn-g btn-sm" href="lesson.html?id=${l.id}">افتح الحصة</a></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة بعد.</p>'}</div>`}).join('')
+ :'<div class="empty">لم يضف المدرس دروسًا بعد. ستظهر هنا.</div>');
 const nl=ns.data||[],unread=nl.filter(x=>!x.read).length;nc.textContent=unread||'';
 bell.onclick=()=>{const L=$('nlist');L.hidden=!L.hidden;
  L.innerHTML=nl.length?nl.map(x=>`<div class="lesson-row"><span class="tt">${APP.esc(x.body)}</span><a class="btn btn-sm" href="${APP.esc(x.link||'lessons.html')}">اذهب</a></div>`).join(''):'<p class="empty">لا توجد إشعارات.</p>';
