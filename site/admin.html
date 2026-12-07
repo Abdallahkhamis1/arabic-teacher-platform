@@ -53,7 +53,7 @@ async function filesPanel(lid){const box=$('ex-'+lid);const {data:fs}=await sb.f
  <div class="pbar"><i style="width:${pc}%"></i></div>
  <p class="note">المساحة المستخدمة: ${mb(used)} ميجابايت من 1024 ميجابايت (${pc}%).</p>
  ${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><span class="note">${f.size_bytes?mb(f.size_bytes)+' ميجابايت':''}</span><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
- <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf"><p class="note" id="pfs">لم يُختر ملف بعد.</p></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
+ <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf" class="filein"><label class="btn btn-sm" for="pf">اختيار ملف</label><p class="note" id="pfs">لم يُختر ملف بعد.</p></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
  box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid)});
  const pf=box.querySelector('#pf');
  pf.onchange=()=>{const f=pf.files[0];box.querySelector('#pfs').textContent=f?('حجم الملف: '+mb(f.size)+' ميجابايت. ستكون المساحة بعد الرفع '+mb(used+f.size)+' ميجابايت من 1024.'):'لم يُختر ملف بعد.'};
