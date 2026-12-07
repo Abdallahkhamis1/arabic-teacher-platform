@@ -27,7 +27,7 @@ if(!p.grade)miss.push('الصف');
 if(!p.phone)miss.push('رقم الهاتف');
 if(!p.guardian_phone)miss.push('رقم ولي الأمر');
 if(!p.governorate)miss.push('المحافظة');
-if(miss.length){const d=$('need');d.hidden=false;
+if(p.role!=='admin'&&miss.length){const d=$('need');d.hidden=false;
  d.innerHTML=`<div class="strip"><span>ينقص حسابك: ${APP.esc(miss.join('، '))}</span><a class="btn btn-p btn-sm" href="settings.html">أكمل</a></div>`}
 const rz=rs&&rs.data;
 const resume=(rz&&rz.lesson_id&&!doneSet.has(rz.lesson_id))?`<div class="panel resume"><div><b>كمّل من حيث وقفت</b><p class="note">${APP.esc(rz.unit||'')} · ${APP.esc(rz.title||'')}</p></div><a class="btn btn-p btn-sm" href="lesson.html?id=${rz.lesson_id}">أكمل الحصة</a></div>`:'';

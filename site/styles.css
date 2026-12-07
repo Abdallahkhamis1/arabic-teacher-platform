@@ -317,3 +317,14 @@ body.botopen .botfab{display:none}
 
 .filein{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .field .filebtn{display:inline-block;width:auto;max-width:100%;padding:10px 22px;margin:4px 0;cursor:pointer}
+
+/* --- declutter pass (preview): lighter mobile bar, slim install strip --- */
+@media(max-width:899px){
+ .side .snav-row .snav{background:none;border:0;height:34px;min-height:34px;color:var(--mute)}
+ .side .snav-row .snav.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff}
+ .pwab{padding:8px 12px;border-radius:14px;bottom:74px;gap:8px}
+ .pwab .pwat{flex-direction:row;align-items:center;gap:8px}
+ .pwab small{display:none}
+ .pwab b{font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pwab .btn{min-height:34px;padding:0 14px;font-size:.85rem}
+}
