@@ -31,7 +31,13 @@ const send=async auto=>{if(done)return;done=true;const btn=$('qsend');if(btn){bt
  const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a,p_started:new Date(started).toISOString()});
  try{sessionStorage.removeItem(key)}catch(e){}
  if(error){const m=String(error.message||'');$('qbody').innerHTML='<div class="panel"><p>'+(m.includes('timeout')?'انتهى وقت الاختبار قبل الإرسال. تواصل مع المدرس.':'تعذر إرسال الإجابات. حاول مرة أخرى.')+'</p><a class="btn btn-g btn-sm" href="lesson.html?id='+encodeURIComponent(lid)+'">رجوع إلى الحصة</a></div>';return}
- $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${r.score} من ${r.total}</h3><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a></div>`};
+ const det=(r&&r.detail)||[];
+ $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${r.score} من ${r.total}</h3><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
+ ${det.length?`<div class="corr">${det.map((d,i)=>`<div class="q ${d.ok?'qok':'qbad'}"><b>${i+1}. ${APP.esc(d.q||'')}</b>
+  <p class="note">إجابتك: ${d.chosen==null?'لم تُجب':APP.esc((d.options||[])[d.chosen]||'')}</p>
+  ${d.ok?'':'<p class="note">الإجابة الصحيحة: '+APP.esc((d.options||[])[d.correct]||'')+'</p>'}
+  ${d.explain?'<div class="explain">'+APP.esc(d.explain)+'</div>':''}</div>`).join('')}</div>`:''}
+ <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a><a class="btn btn-g btn-sm" href="results.html">كل نتائجي</a></div></div>`};
 $('qf').onsubmit=e=>{e.preventDefault();send(false)};
 tick();iv=setInterval(tick,1000);
 })();

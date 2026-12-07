@@ -302,3 +302,15 @@ body.botopen .botfab{display:none}
 .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(135deg,var(--b1),var(--b2))}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #b88a2e55;background:#fffdf9}
 .done{color:#2f7d4f;font-weight:800}
+
+.corr{margin:14px 0}
+.qok{border-color:#2f7d4f66}
+.qbad{border-color:#a3332766}
+.explain{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f6efe3;border:1px solid #b88a2e44;font-size:14px;line-height:1.7}
+.res-table{display:flex;flex-direction:column;gap:2px}
+.res-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px dashed #b88a2e33}
+.res-row:last-child{border-bottom:0}
+.res-row .rt{display:flex;flex-direction:column;gap:2px}
+.score{font-weight:800;font-size:15px}
+.score.good{color:#2f7d4f}
+.score.low{color:#a33327}

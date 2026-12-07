@@ -68,21 +68,27 @@ async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.fr
  <div class="field"><label>مدة الاختبار (بالدقائق)</label><input id="zlim" type="number" min="1" max="120" value="${z.time_limit_minutes||10}"></div>
  <div class="field"><label><input type="checkbox" id="zreq" ${z.require_watch===false?'':'checked'}> يجب أن يشاهد الطالب الفيديو قبل الاختبار</label></div>
  <button class="btn btn-p btn-sm" id="zsave">حفظ الإعدادات</button></div>
- <div class="panel"><h3>أسئلة الاختبار</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b><p class="note">الإجابة الصحيحة: ${APP.esc(q.options[q.correct_index])}</p><button class="btn btn-sm" data-dq="${q.id}">حذف السؤال</button></div>`).join('')||'<p class="empty">لا توجد أسئلة بعد.</p>'}
+ <div class="panel"><h3>أسئلة الاختبار</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b><p class="note">الإجابة الصحيحة: ${APP.esc(q.options[q.correct_index])}</p>
+ <div class="field"><label>شرح الإجابة (يظهر للطالب بعد التصحيح)</label><textarea data-ex="${q.id}">${APP.esc(q.explain||'')}</textarea></div>
+ <button class="btn btn-p btn-sm" data-sx="${q.id}">حفظ الشرح</button> <button class="btn btn-sm" data-dq="${q.id}">حذف السؤال</button></div>`).join('')||'<p class="empty">لا توجد أسئلة بعد.</p>'}
  <div class="field"><label>السؤال</label><input id="nq"></div>
  <div class="field"><label>الاختيار ١</label><input id="o0"></div><div class="field"><label>الاختيار ٢</label><input id="o1"></div>
  <div class="field"><label>الاختيار ٣ (اختياري)</label><input id="o2"></div><div class="field"><label>الاختيار ٤ (اختياري)</label><input id="o3"></div>
  <div class="field"><label>رقم الإجابة الصحيحة</label><select id="ci"><option value="0">١</option><option value="1">٢</option><option value="2">٣</option><option value="3">٤</option></select></div>
+ <div class="field"><label>شرح الإجابة (اختياري، يظهر للطالب بعد التصحيح)</label><textarea id="nx"></textarea></div>
  <button class="btn btn-p btn-sm" id="qa2">إضافة السؤال</button></div>`;
  box.querySelector('#zsave').onclick=async()=>{const lim=Math.max(1,Math.min(120,+box.querySelector('#zlim').value||10));
   const req=box.querySelector('#zreq').checked;
   const {error}=await sb.from('quizzes').update({time_limit_minutes:lim,require_watch:req}).eq('id',z.id);
   if(error)return APP.toast(error.message);APP.toast('تم حفظ إعدادات الاختبار')};
  box.querySelectorAll('[data-dq]').forEach(b=>b.onclick=async()=>{await sb.from('quiz_questions').delete().eq('id',b.dataset.dq);quizPanel(lid)});
+ box.querySelectorAll('[data-sx]').forEach(b=>b.onclick=async()=>{const v=(box.querySelector('[data-ex="'+b.dataset.sx+'"]').value||'').trim();
+  const {error}=await sb.from('quiz_questions').update({explain:v||null}).eq('id',b.dataset.sx);
+  APP.toast(error?'تعذّر الحفظ':'تم حفظ الشرح');quizPanel(lid)});
  box.querySelector('#qa2').onclick=async()=>{const opts=[0,1,2,3].map(i=>box.querySelector('#o'+i).value.trim()).filter(Boolean);
  const ci=+box.querySelector('#ci').value;if(!box.querySelector('#nq').value.trim()||opts.length<2)return APP.toast('اكتب السؤال واختيارين على الأقل');
  if(ci>=opts.length)return APP.toast('رقم الإجابة الصحيحة أكبر من عدد الاختيارات');
- const {error}=await sb.from('quiz_questions').insert({quiz_id:z.id,q:box.querySelector('#nq').value.trim(),options:opts,correct_index:ci,pos:(qs||[]).length});
+ const {error}=await sb.from('quiz_questions').insert({quiz_id:z.id,q:box.querySelector('#nq').value.trim(),options:opts,correct_index:ci,explain:(box.querySelector('#nx').value||'').trim()||null,pos:(qs||[]).length});
  if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid)}}
 
 async function loadStudents(){const {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});

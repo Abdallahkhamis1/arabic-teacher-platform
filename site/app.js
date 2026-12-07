@@ -88,7 +88,7 @@ side(p,active){
   :`<a class="brand" href="lessons.html"><span class="mark" aria-hidden="true"${avst}>${APP.esc(ini||'ط')}</span><span class="brand-t">${APP.esc(p.full_name||'')}</span></a>`;
  return `<aside class="side">${brand}
  <nav class="snav-row">
- ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':'<a class="snav '+(active==='lessons'?'on':'')+'" href="lessons.html">الدروس</a><a class="snav '+(active==='questions'?'on':'')+'" href="questions.html">الأسئلة</a>'}
+ ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':'<a class="snav '+(active==='lessons'?'on':'')+'" href="lessons.html">الدروس</a><a class="snav '+(active==='questions'?'on':'')+'" href="questions.html">الأسئلة</a><a class="snav '+(active==='results'?'on':'')+'" href="results.html">نتائجي</a>'}
  <a class="snav ${active==='settings'?'on':''}" href="settings.html">الإعدادات</a>
  </nav>${a?'':`<span class="avatar side-av" id="sideav" aria-hidden="true"${avst}>${APP.esc(ini||'ط')}</span>`}
  <div class="sep"></div><a class="snav" href="#" data-logout>تسجيل الخروج</a></aside>`}

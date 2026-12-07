@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نتائجي</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main">
+<div class="dhead"><div class="dname"><h1>نتائجي</h1></div></div>
+<p class="sub" id="sub"></p>
+<div id="list"></div>
+</main></div>
+<script>
+(async()=>{const p=await APP.me();if(!p)return;
+document.getElementById('side').innerHTML=APP.side(p,'results');APP.wireLogout();
+if(APP.gate(p,'list'))return;
+const $=i=>document.getElementById(i);
+const {data,error}=await sb.from('quiz_attempts').select('score,total,duration_seconds,created_at,quizzes(title,lessons(title))').eq('user_id',p.id).order('created_at',{ascending:false}).limit(100);
+if(error){$('list').innerHTML='<div class="empty">تعذّر تحميل النتائج الآن.</div>';return}
+const rows=data||[];
+$('sub').textContent=rows.length?(rows.length+' نتيجة'):'';
+if(!rows.length){$('list').innerHTML='<div class="empty">لم تحل أي اختبار بعد. افتح حصة وحل اختبارها، وستظهر نتيجتك هنا.</div>';return}
+$('list').innerHTML='<div class="panel"><div class="res-table">'+rows.map(r=>{
+ const t=(r.quizzes&&r.quizzes.lessons&&r.quizzes.lessons.title)||(r.quizzes&&r.quizzes.title)||'اختبار';
+ const pc=r.total?Math.round(r.score*100/r.total):0;
+ return `<div class="res-row"><div class="rt"><b>${APP.esc(t)}</b><span class="note">${APP.fmt(r.created_at)}${r.duration_seconds?(' · '+Math.round(r.duration_seconds/60)+' دقيقة'):''}</span></div>
+ <div class="rs"><span class="score ${pc>=50?'good':'low'}">${r.score} من ${r.total}</span></div></div>`}).join('')+'</div></div>';
+})();
+</script></body></html>
