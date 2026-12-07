@@ -44,21 +44,33 @@ $('lb').onclick=async()=>{if(!$('lu').value)return APP.toast('أضف وحدة أ
  const {error}=await sb.from('lessons').insert({unit_id:$('lu').value,title:$('lt').value.trim(),youtube_id:yid($('ly').value)||null,description:$('ld').value.trim()||null});
  if(error)return APP.toast(error.message);$('lt').value='';$('ly').value='';$('ld').value='';APP.toast('تمت إضافة الحصة');loadTree()};
 
+const GB=1073741824,MB=1048576,STORAGE_LIMIT=GB,STORAGE_SAFE=GB*95/100;
+const mb=n=>Math.round(n/MB*10)/10;
+async function storageUsed(){const {data}=await sb.from('lesson_files').select('size_bytes');return (data||[]).reduce((a,x)=>a+(+x.size_bytes||0),0)}
 async function filesPanel(lid){const box=$('ex-'+lid);const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',lid);
- box.innerHTML=`<div class="panel"><h3>ملفات الحصة</h3>${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
- <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf"></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
+ const used=await storageUsed();const pc=Math.min(100,Math.round(used*100/STORAGE_LIMIT));
+ box.innerHTML=`<div class="panel"><h3>ملفات الحصة</h3>
+ <div class="pbar"><i style="width:${pc}%"></i></div>
+ <p class="note">المساحة المستخدمة: ${mb(used)} ميجابايت من 1024 ميجابايت (${pc}%).</p>
+ ${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><span class="note">${f.size_bytes?mb(f.size_bytes)+' ميجابايت':''}</span><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
+ <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf"><p class="note" id="pfs">لم يُختر ملف بعد.</p></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
  box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid)});
- box.querySelector('#pu').onclick=async()=>{const f=box.querySelector('#pf').files[0];if(!f)return APP.toast('اختر ملفاً');
+ const pf=box.querySelector('#pf');
+ pf.onchange=()=>{const f=pf.files[0];box.querySelector('#pfs').textContent=f?('حجم الملف: '+mb(f.size)+' ميجابايت. ستكون المساحة بعد الرفع '+mb(used+f.size)+' ميجابايت من 1024.'):'لم يُختر ملف بعد.'};
+ box.querySelector('#pu').onclick=async()=>{const f=pf.files[0];if(!f)return APP.toast('اختر ملفًا أولًا');
  const btn=box.querySelector('#pu');
- if(f.size>50*1024*1024)return APP.toast('حجم الملف أكبر من 50 ميجابايت. اضغط الملف أو قسّمه ثم ارفعه.');
+ if(f.size>50*MB)return APP.toast('حجم الملف '+mb(f.size)+' ميجابايت، والحد الأقصى للملف الواحد 50 ميجابايت. اضغط الملف أو قسّمه ثم ارفعه.');
+ if(used+f.size>STORAGE_SAFE)return APP.toast('لا توجد مساحة كافية: المستخدم '+mb(used)+' ميجابايت من 1024، وحجم الملف '+mb(f.size)+' ميجابايت. احذف ملفات قديمة أو ارفع ملفًا أصغر.');
  const path=lid+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
  btn.disabled=true;btn.textContent='جارٍ الرفع…';
  const {error}=await sb.storage.from('lesson-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
  btn.disabled=false;btn.textContent='رفع';
- if(error)return APP.toast('تعذر رفع الملف: '+error.message);
- const {error:e2}=await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path});
- if(e2)return APP.toast('تم رفع الملف لكن تعذر إضافته للحصة: '+e2.message);
- APP.toast('تم رفع الملف');filesPanel(lid)}}
+ if(error){const m=String(error.message||'');
+  if(/exceeded|quota|too large|413|Payload/i.test(m))return APP.toast('تعذّر الرفع: المساحة المتاحة لا تكفي. المستخدم '+mb(used)+' ميجابايت من 1024، وحجم الملف '+mb(f.size)+' ميجابايت. احذف ملفات قديمة ثم أعد المحاولة.');
+  return APP.toast('تعذّر رفع الملف. تحقّق من الاتصال ثم أعد المحاولة.')}
+ const {error:e2}=await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path,size_bytes:f.size});
+ if(e2)return APP.toast('تم رفع الملف لكن تعذّر إضافته إلى الحصة. أعد المحاولة.');
+ APP.toast('تم رفع الملف: '+mb(f.size)+' ميجابايت');filesPanel(lid)}}
 
 async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',lid);
  let z=zs&&zs[0];
