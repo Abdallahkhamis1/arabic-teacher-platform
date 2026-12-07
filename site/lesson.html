@@ -17,8 +17,8 @@ cr.textContent=(l.units?.title||'')+' / '+l.title;ti.textContent=l.title;ds.text
 sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
 {const {data:dn1}=await sb.from('lesson_done').select('id').eq('user_id',p.id).eq('lesson_id',id).maybeSingle();
  const paint=on=>{const box=document.getElementById('donebar');
-  if(on){box.innerHTML='<span class="ok">✓ خلصت هذه الحصة</span>';return}
-  box.innerHTML='<button class="btn btn-g btn-sm" id="dnb">خلصت الحصة</button>';
+  if(on){box.innerHTML='<span class="ok">✓ أنهيت هذه الحصة</span>';return}
+  box.innerHTML='<button class="btn btn-g btn-sm" id="dnb">أنهيت الحصة</button>';
   document.getElementById('dnb').onclick=async()=>{const b=document.getElementById('dnb');b.disabled=true;
    const {error}=await sb.from('lesson_done').insert({user_id:p.id,lesson_id:id});
    b.disabled=false;if(error)return APP.toast('تعذّر الحفظ، حاول مرة أخرى');
@@ -51,7 +51,7 @@ else{const z=zs[0];
   essays.innerHTML='<h2>سؤال مقالي</h2>'+eps.map(x=>`<div class="panel"><b>${APP.esc(x.prompt)}</b>${(mine||[]).filter(s=>s.prompt_id===x.id).map(s=>`<div class="ok" style="margin-top:12px">${s.ai_score===null?'إجابتك وصلت وفي انتظار تصحيح المدرس':'درجتك: '+s.ai_score+' من '+x.max_score}${s.ai_note?'<br><small>'+APP.esc(s.ai_note)+'</small>':''}</div>`).join('')}
   <div class="field" style="margin-top:12px"><textarea id="ea-${x.id}" maxlength="1500" placeholder="اكتب إجابتك هنا"></textarea></div><button class="btn btn-p btn-sm" data-es="${x.id}">إرسال الإجابة</button></div>`).join('');
   document.querySelectorAll('[data-es]').forEach(b=>b.onclick=async()=>{const t=document.getElementById('ea-'+b.dataset.es).value.trim();if(t.length<3)return APP.toast('اكتب إجابتك أولاً');
-   b.disabled=true;b.textContent='جاري التصحيح...';const {data:{session}}=await sb.auth.getSession();
+   b.disabled=true;b.textContent='جارٍ التصحيح…';const {data:{session}}=await sb.auth.getSession();
    const r=await fetch('/api/essay',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({prompt_id:b.dataset.es,answer:t})});
    if(!r.ok){b.disabled=false;b.textContent='إرسال الإجابة';return APP.toast('تعذر الإرسال، حاول مرة أخرى')}
    APP.toast('تم استلام إجابتك');location.reload()})}}
