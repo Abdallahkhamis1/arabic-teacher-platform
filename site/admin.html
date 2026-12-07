@@ -56,8 +56,11 @@ async function filesPanel(lid){const box=$('ex-'+lid);const {data:fs}=await sb.f
  <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf" class="filein"><label class="btn btn-sm filebtn" for="pf">اختيار ملف</label><p class="note" id="pfs">لم يُختر ملف بعد.</p></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
  box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid)});
  const pf=box.querySelector('#pf');
- const showPick=()=>{const f=pf.files[0];box.querySelector('#pfs').textContent=f?('حجم الملف: '+mb(f.size)+' ميجابايت. ستكون المساحة بعد الرفع '+mb(used+f.size)+' ميجابايت من 1024.'):'لم يُختر ملف بعد.'};
- pf.onchange=()=>{showPick();setTimeout(showPick,200)};
+ const showPick=()=>{const f=pf.files[0];const el=box.querySelector('#pfs');
+  if(!f){el.textContent='لم يُختر ملف بعد.';return false}
+  if(!f.size){el.textContent='جارٍ قراءة الملف…';return false}
+  el.textContent='حجم الملف: '+mb(f.size)+' ميجابايت. ستكون المساحة بعد الرفع '+mb(used+f.size)+' ميجابايت من 1024.';return true};
+ pf.onchange=()=>{if(showPick())return;let n=0;const t=setInterval(()=>{n++;if(showPick()||n>15)clearInterval(t)},200)};
  box.querySelector('#pu').onclick=async()=>{const f=pf.files[0];if(!f)return APP.toast('اختر ملفًا أولًا');
  const btn=box.querySelector('#pu');
  if(f.size>50*MB)return APP.toast('حجم الملف '+mb(f.size)+' ميجابايت، والحد الأقصى للملف الواحد 50 ميجابايت. اضغط الملف أو قسّمه ثم ارفعه.');

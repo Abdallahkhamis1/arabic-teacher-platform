@@ -316,4 +316,4 @@ body.botopen .botfab{display:none}
 .score.low{color:#a33327}
 
 .filein{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.filebtn{display:inline-block;width:auto;padding:10px 22px;margin:4px 0}
+.field .filebtn{display:inline-block;width:auto;max-width:100%;padding:10px 22px;margin:4px 0;cursor:pointer}
