@@ -17,7 +17,7 @@ if(!rows.length){$('list').innerHTML='<div class="empty">لم تحل أي اخت
 $('list').innerHTML='<div class="panel"><div class="res-table">'+rows.map(r=>{
  const t=(r.quizzes&&r.quizzes.lessons&&r.quizzes.lessons.title)||(r.quizzes&&r.quizzes.title)||'اختبار';
  const pc=r.total?Math.round(r.score*100/r.total):0;
- return `<div class="res-row"><div class="rt"><b>${APP.esc(t)}</b><span class="note">${APP.fmt(r.created_at)}${r.duration_seconds?(' · '+Math.round(r.duration_seconds/60)+' دقيقة'):''}</span></div>
+ return `<div class="res-row"><div class="rt"><b>${APP.esc(t)}</b><span class="note">${APP.fmt(r.created_at)}${r.duration_seconds?(' · '+(r.duration_seconds<60?'أقل من دقيقة':Math.round(r.duration_seconds/60)+' دقيقة')):''}</span></div>
  <div class="rs"><span class="score ${pc>=50?'good':'low'}">${r.score} من ${r.total}</span></div></div>`}).join('')+'</div></div>';
 })();
 </script></body></html>
