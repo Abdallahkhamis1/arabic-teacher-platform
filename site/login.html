@@ -6,10 +6,11 @@
 <div id="msg"></div>
 <form id="f"><div id="upfields" hidden>
 <div class="field"><label>الاسم بالكامل (أربعة أجزاء)</label><input id="name" autocomplete="name" placeholder="مثال: محمد أحمد إبراهيم علي"></div>
+<div class="field"><label>اسم المستخدم</label><input id="uname" dir="ltr" autocomplete="username" placeholder="مثال: mohamed.ali"><p class="note">من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا، والنقطة والشرطة السفلية مسموحتان. تدخل به المنصة.</p></div>
 <div class="field"><label>رقم الهاتف</label><input id="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678"></div>
 <div class="field"><label>رقم هاتف ولي الأمر</label><input id="gphone" dir="ltr" inputmode="tel"></div><div class="field"><label>المحافظة</label><select id="gov"><option value="">اختر المحافظة</option></select></div>
 <div class="field"><label>الصف</label><select id="grade"><option value="">اختر الصف</option><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div></div>
-<div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required dir="ltr"></div>
+<div class="field" id="identf"><label>اسم المستخدم أو رقم الموبايل</label><input id="ident" dir="ltr" autocomplete="username" placeholder="اسم المستخدم أو 01012345678"></div>
 <div class="field"><label>كلمة المرور</label><input id="pw" type="password" minlength="6" required dir="ltr"></div>
 <button class="btn btn-p" id="go" style="width:100%">دخول</button></form>
 <p><a href="#" id="forgot">نسيت كلمة المرور؟</a> · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a></p></div></div>
@@ -17,7 +18,7 @@
 let mode='in';const $=i=>document.getElementById(i);
 const GOV=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 $('gov').innerHTML='<option value="">اختر المحافظة</option>'+GOV.map(g=>`<option>${g}</option>`).join('');
-function set(m){mode=m;$('upfields').hidden=m==='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');}
+function set(m){mode=m;$('upfields').hidden=m==='in';$('identf').hidden=m!=='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');}
 $('t1').onclick=e=>{e.preventDefault();set('in')};$('t2').onclick=e=>{e.preventDefault();set('up')};
 set(APP.qp('mode')==='signup'?'up':'in');
 const go=async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return;
@@ -32,37 +33,53 @@ const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
  if(q.get('confirmed')||q.get('code')||(location.hash||'').includes('access_token')){
   $('msg').innerHTML='<div class="ok">تم تأكيد بريدك الإلكتروني. سجّل الدخول بكلمة المرور الآن.</div>';
   try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+const authErr=m=>{m=String(m||'');let t;
+ if(/Invalid login/i.test(m))t='اسم المستخدم أو كلمة المرور غير صحيحة.';
+ else if(/Email not confirmed/i.test(m))t='لم يُفعَّل الحساب بعد. تواصل مع المدرس.';
+ else if(/already registered|already been registered/i.test(m))t='هذا الحساب مسجّل بالفعل. سجّل الدخول أو استخدم اسم مستخدم آخر.';
+ else if(/Password should be|at least 6 characters/i.test(m))t='كلمة المرور قصيرة، اجعلها ستة أحرف على الأقل.';
+ else if(/rate limit|too many/i.test(m))t='محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول.';
+ else if(/valid email|invalid format|Unable to validate/i.test(m))t='تعذّر إنشاء الحساب بهذه البيانات. راجع البيانات وحاول مرة أخرى.';
+ else t='تعذّر إتمام العملية الآن، حاول بعد قليل.';
+ return t};
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
- const email=$('email').value.trim(),password=$('pw').value;let r;
+ const password=$('pw').value;let r;
  if(mode==='up'){
   const nm=$('name').value.trim().replace(/\s+/g,' ');
   const parts=nm.split(' ').filter(Boolean);
-  if(parts.length<4)return $('go').disabled=false,err('اكتب الاسم بالكامل بأربعة أجزاء على الأقل، مثل: محمد أحمد إبراهيم علي.');
-  if(!/^[\u0621-\u064A\u064B-\u0652\s]+$/.test(nm))return $('go').disabled=false,err('اكتب الاسم بحروف عربية فقط، دون أرقام أو حروف إنجليزية.');
+  const bail=m=>{$('go').disabled=false;err(m)};
+  if(parts.length<4)return bail('اكتب الاسم بالكامل بأربعة أجزاء على الأقل، مثل: محمد أحمد إبراهيم علي.');
+  if(!/[\u0621-\u064A\u064B-\u0652\s]+/.test(nm)||/[A-Za-z0-9]/.test(nm))return bail('اكتب الاسم بحروف عربية فقط، دون أرقام أو حروف إنجليزية.');
+  const uname=$('uname').value.trim().toLowerCase();
+  if(!/^[a-z0-9._]{3,20}$/.test(uname))return bail('اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا، ويمكن استخدام النقطة والشرطة السفلية.');
   const ph=$('phone').value.trim();
-  if(!/^01[0125][0-9]{8}$/.test(ph))return $('go').disabled=false,err('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  if(!/^01[0125][0-9]{8}$/.test(ph))return bail('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
   const gp=$('gphone').value.trim();
-  if(!/^01[0125][0-9]{8}$/.test(gp))return $('go').disabled=false,err('رقم هاتف ولي الأمر مطلوب، ويكون رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
-  if(!$('gov').value)return $('go').disabled=false,err('اختر المحافظة.');
-  if(!$('grade').value)return $('go').disabled=false,err('اختر الصف.');
-  r=await sb.auth.signUp({email,password,options:{data:{full_name:nm,phone:ph,governorate:$('gov').value,grade:$('grade').value,guardian_phone:$('gphone').value}}});
+  if(!/^01[0125][0-9]{8}$/.test(gp))return bail('رقم هاتف ولي الأمر مطلوب، ويكون رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  if(!$('gov').value)return bail('اختر المحافظة.');
+  if(!$('grade').value)return bail('اختر الصف.');
+  const av=await sb.rpc('username_available',{p_username:uname});
+  if(av.error)return bail('تعذّر التحقق من اسم المستخدم الآن، حاول بعد قليل.');
+  if(av.data===false)return bail('اسم المستخدم محجوز، اختر اسمًا آخر.');
+  r=await sb.auth.signUp({email:ph+'@students.local',password,options:{data:{full_name:nm,username:uname,phone:ph,governorate:$('gov').value,grade:$('grade').value,guardian_phone:gp}}});
+  if(r.error)return bail(authErr(r.error.message));
+  if(!r.data.session)return bail('تم إنشاء الحساب، لكنه يحتاج تفعيلًا من المدرس. تواصل معه عبر زر «تواصل مع المدرس».');
+  const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',r.data.session.user.id).single();
+  try{localStorage.removeItem('ak-next')}catch(e){}
+  return location.href=(pr&&pr.role==='admin')?'admin.html':'lessons.html';
  }
- else r=await sb.auth.signInWithPassword({email,password});
+ const ident=$('ident').value.trim();
+ if(!ident)return $('go').disabled=false,err('اكتب اسم المستخدم أو رقم الموبايل.');
+ let email=ident;
+ if(ident.indexOf('@')<0){
+  const {data,error}=await sb.rpc('login_email',{p_ident:ident});
+  if(error)return $('go').disabled=false,err('تعذّر تسجيل الدخول الآن، حاول بعد قليل.');
+  if(!data)return $('go').disabled=false,err('لا يوجد حساب بهذا الاسم أو الرقم. تأكد من الكتابة، أو أنشئ حسابًا جديدًا.');
+  email=data;
+ }
+ r=await sb.auth.signInWithPassword({email,password});
  $('go').disabled=false;
- if(r.error){const m=String(r.error.message||'');let t;
-  if(/Invalid login/i.test(m))t='البريد أو كلمة المرور غير صحيحة.';
-  else if(/Email not confirmed/i.test(m))t='لم يُؤكَّد بريدك بعد. افتح رسالة التأكيد في بريدك ثم سجّل الدخول.';
-  else if(/already registered|already been registered/i.test(m))t='هذا البريد مسجّل بالفعل. سجّل الدخول أو استخدم بريدًا آخر.';
-  else if(/Password should be|at least 6 characters/i.test(m))t='كلمة المرور قصيرة، اجعلها ستة أحرف على الأقل.';
-  else if(/rate limit|too many/i.test(m))t='محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول.';
-  else if(/valid email|invalid format|Unable to validate/i.test(m))t='اكتب بريدًا إلكترونيًا صحيحًا.';
-  else t='تعذّر إتمام العملية الآن، حاول بعد قليل.';
-  return err(t)}
- if(!r.data.session){$('msg').innerHTML='<div class="ok">تم إنشاء حسابك. أرسلنا رسالة إلى بريدك لتأكيد العنوان، ولا تُفتح الدروس قبل التأكيد. تحقّق من صندوق الوارد أو الرسائل غير المرغوبة.<br><button class="btn btn-sm" id="rs" style="margin-top:8px">إعادة إرسال الرسالة</button></div>';
-  let wait=60;const b=$('rs');b.onclick=async()=>{if(b.disabled)return;const {error}=await sb.auth.resend({type:'signup',email});
-   APP.toast(error?'تعذّر الإرسال، حاول بعد قليل':'أُرسلت الرسالة مرة أخرى');
-   if(!error){b.disabled=true;const t=setInterval(()=>{wait--;b.textContent='إعادة الإرسال بعد '+wait+' ثانية';if(wait<=0){clearInterval(t);b.disabled=false;b.textContent='إعادة إرسال الرسالة'}},1000)}};
-  return}
+ if(r.error)return err(authErr(r.error.message));
  const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',r.data.session.user.id).single();
  if(pr&&pr.blocked){await sb.auth.signOut();return err('هذا الحساب موقوف. تواصل مع المدرس.')}
  const nx=APP.qp('next');const def=(pr&&pr.role==='admin')?'admin.html':'lessons.html';
