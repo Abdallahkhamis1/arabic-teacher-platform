@@ -32,8 +32,8 @@ async function loadPath(){
   ((u.lessons||[]).length?(u.lessons||[]).map(l=>{const locked=!!l.requires_lesson_id;
    return '<div class="lesson-row" style="flex-wrap:wrap;align-items:flex-start"><span class="tt" style="flex:1;min-width:180px"><b>'+esc(l.title)+'</b> <span class="tag '+(locked?'warn':'mute')+'">'+(locked?'مقفولة':'مفتوحة')+'</span><br><small class="note">'+(l.questions||0)+' سؤال'+(locked?' · تتطلب: '+esc(l.requires_title||'')+(l.prereq_quiz_title?' · اختبار «'+esc(l.prereq_quiz_title)+'»':' · إنهاء الدرس'):'')+'</small></span>'+
    '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-g btn-sm" data-cond="'+l.id+'">إعداد الشروط</button><button class="btn btn-p btn-sm" data-addq="'+l.id+'">إضافة سؤال</button></span>'+
-   '<div id="cd-'+l.id+'" hidden style="width:100%;margin-top:10px;border-top:1px dashed #e3d3b7;padding-top:10px">'+condForm(l,u)+'</div>'+
-   '<div id="aq-'+l.id+'" hidden style="width:100%;margin-top:10px;border-top:1px dashed #e3d3b7;padding-top:10px">'+addQForm(l)+'</div></div>'}).join('')
+   '<div id="cd-'+l.id+'" hidden style="width:100%;margin-top:10px;border-top:1px dashed #ead5aa;padding-top:10px">'+condForm(l,u)+'</div>'+
+   '<div id="aq-'+l.id+'" hidden style="width:100%;margin-top:10px;border-top:1px dashed #ead5aa;padding-top:10px">'+addQForm(l)+'</div></div>'}).join('')
    :'<p class="empty">لا توجد حصص في هذه الوحدة.</p>')+'</div>').join('');
  wire();
 }

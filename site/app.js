@@ -114,9 +114,9 @@ side(p,active){
  const grp=(t,html)=>html?`<span class="side-lbl">${t}</span><nav class="snav-row">${html}</nav>`:'';
  let main='',edu='',more='';
  if(a){
-  main=item('admin.html','لوحة التحكم',ICO.dash,'admin');
-  edu=item('admin.html#content','إدارة المحتوى',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','إدارة الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','الأسئلة',ICO.ask,'qa')+item('admin.html#stats','الإحصائيات',ICO.chart,'stats');
-  more=item('settings.html','الإعدادات',ICO.gear,'settings');
+  main=item('admin.html','نظرة عامة',ICO.dash,'admin');
+  edu=item('admin.html#content','الحصص والدروس',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','رسائل الطلاب',ICO.ask,'qa')+item('admin.html#stats','التقارير والتحليلات',ICO.chart,'stats');
+  more=item('settings.html','إعدادات المنصة',ICO.gear,'settings');
  }else if(par){
   main=item('parent.html','لوحة التحكم',ICO.home,'parent');
   edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults').replace('</a>','<b class="cnt" data-cnt="kids" hidden></b></a>')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress');
