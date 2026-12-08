@@ -297,7 +297,9 @@ function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Mat
  if(v>=3&&v<=10)return{num:arNum(v),label:p.few};
  return{num:arNum(v),label:p.many};}
 /* كارت إحصاء: الرقم في b والكلمة في span اللي جنبه، بعدّ عربي صحيح */
-function statCard(el,n,kind){if(!el)return;const s=arStat(n,kind);el.textContent=s.num;const lb=el.nextElementSibling;if(lb)lb.textContent=s.label}
+function statCard(el,n,kind){if(!el)return;const s=arStat(n,kind);const lb=el.nextElementSibling;
+ if(s.num){el.textContent=s.num;if(lb)lb.textContent=s.label}
+ else{el.textContent=s.label;if(lb)lb.textContent=''}}
 try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;A.stat=statCard;window.APP=A}}catch(e){}
 
 /* حد النجاح في مكان واحد — أي عرض لدرجة يستخدم الدالة دي */
