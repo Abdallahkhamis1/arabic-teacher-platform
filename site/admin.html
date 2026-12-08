@@ -78,7 +78,7 @@ function showView(v){
  const ov=v==='ov';aBanner.hidden=!ov;document.querySelector('.stats').hidden=!ov;
  vt.hidden=ov;vt.textContent=TITLE[v]||'';
  const key=v==='ov'?'':Object.keys(HASH).find(k=>HASH[k]===v);
- document.querySelectorAll('#side .snav').forEach(x=>{const h=(x.getAttribute('href')||'').split('#')[1]||'';x.classList.toggle('on',h===(key||''))});
+ /* الحالة النشطة في القائمة الجانبية بتتحدد من APP.side حسب الصفحة نفسها */
  document.querySelectorAll('#dashTabs button').forEach(x=>x.classList.toggle('on',x.dataset.h===(key||'')));
  if(v==='s')loadStudents();if(v==='r')loadResults();if(v==='v')loadWatch();if(v==='q')loadQA();if(v==='e')loadEssay();if(v==='b')loadKB();if(v==='m')loadBroadcast();if(v==='p'&&window.loadPathAdmin)window.loadPathAdmin();
 }
