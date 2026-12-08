@@ -120,7 +120,7 @@ bot(){
  const f=document.createElement('button');f.id='botfab';f.className='botfab';f.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';f.setAttribute('aria-label','مساعد المنصة');f.title='مساعد المنصة';
  const bk=document.createElement('div');bk.className='botback';bk.hidden=true;
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
- w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
+ w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botsug" id="botsug"><button type="button">درجاتي</button><button type="button">مستواي</button><button type="button">الحصص النازلة</button><button type="button">شفتها ولا لأ</button></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
  const fx=document.createElement('button');fx.className='fabx';fx.setAttribute('aria-label','إخفاء مساعد المنصة');fx.textContent='×';
  const fw=document.createElement('div');fw.className='fabwrap';fw.append(f,fx);{let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+6&&y>80)fw.classList.add('away');else if(y<ly-6||y<80)fw.classList.remove('away');ly=y},{passive:true})}
  fx.onclick=e=>{e.stopPropagation();fw.hidden=true;try{localStorage.setItem('ak-bot-fab','0')}catch(x){}};
@@ -141,6 +141,7 @@ bot(){
   add('أهلًا بك. أنا مساعد المنصة. اسألني عن المنصة والتسجيل والصفوف والتواصل مع المدرس، وسأجيبك بما لديّ.','bot')};
  const go=async()=>{const q=botq.value.trim();if(!q)return;botq.value='';add(q,'me');const th=add('...','bot');botgo.disabled=true;
   try{const {data:{session}}=await sb.auth.getSession();const hd={'Content-Type':'application/json'};if(session)hd.Authorization='Bearer '+session.access_token;const r=await fetch('/api/bot',{method:'POST',headers:hd,body:JSON.stringify({q})});const j=await r.json();th.textContent=j.a||'تعذّر الرد الآن، حاول لاحقًا.'}catch(e){th.textContent='تعذّر الرد الآن، حاول لاحقًا.'}botgo.disabled=false};
+ document.querySelectorAll('#botsug button').forEach(b=>b.onclick=()=>{if(botgo.disabled)return;botq.value=b.textContent;go()});
  botgo.onclick=go;botq.onkeydown=e=>{if(e.key==='Enter')go()}},
 wireLogout(){APP.bot();document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async e=>{e.preventDefault();b.disabled=true;try{await sb.auth.signOut()}catch(err){}location.href='login.html'})},
 side(p,active){
@@ -280,7 +281,8 @@ const AR_PL={
  messages:{one:'رسالة واحدة',two:'رسالتان',few:'رسائل',many:'رسالة',plain:'رسالة'},
  attempts:{one:'محاولة واحدة',two:'محاولتان',few:'محاولات',many:'محاولة',plain:'محاولة'},
  questions:{one:'سؤال واحد',two:'سؤالان',few:'أسئلة',many:'سؤالًا',plain:'سؤال'},
- views:{one:'مشاهدة واحدة',two:'مشاهدتان',few:'مشاهدات',many:'مشاهدة',plain:'مشاهدة'}
+ views:{one:'مشاهدة واحدة',two:'مشاهدتان',few:'مشاهدات',many:'مشاهدة',plain:'مشاهدة'},
+ files:{one:'ملف واحد',two:'ملفان',few:'ملفات',many:'ملفًا',plain:'ملف'}
 };
 function arCount(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Math.round(+n||0));
  if(v===1)return p.one; if(v===2)return p.two;
@@ -289,11 +291,14 @@ function arCount(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Ma
  return arNum(v)+' '+p.plain;}
 /* لبطاقات الإحصاء: رقم + كلمة بعدّ صحيح (الواحد والاثنان في الكلمة نفسها) */
 function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Math.round(+n||0));
+ if(v===0)return{num:'',label:'لا '+p.few};
  if(v===1)return{num:'',label:p.one};
  if(v===2)return{num:'',label:p.two};
  if(v>=3&&v<=10)return{num:arNum(v),label:p.few};
  return{num:arNum(v),label:p.many};}
-try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;window.APP=A}}catch(e){}
+/* كارت إحصاء: الرقم في b والكلمة في span اللي جنبه، بعدّ عربي صحيح */
+function statCard(el,n,kind){if(!el)return;const s=arStat(n,kind);el.textContent=s.num;const lb=el.nextElementSibling;if(lb)lb.textContent=s.label}
+try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;A.stat=statCard;window.APP=A}}catch(e){}
 
 /* حد النجاح في مكان واحد — أي عرض لدرجة يستخدم الدالة دي */
 const AK_PASS=50;

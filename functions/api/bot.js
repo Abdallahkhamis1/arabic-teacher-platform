@@ -32,6 +32,96 @@ add('TIME','امتى متى موعد مواعيد وقت تنزل ينزل نز�
 const conceptsOf=tokens=>{const set=new Set();for(const t of tokens){const c=CONCEPT[t]||CONCEPT[t.replace(/^ال/,'')];if(c)set.add(c)}return set};
 
 const w=t=>t.length>=4?1.5:1.1;
+// ===== إجابات من بيانات الحساب نفسه (درجات، مستوى، حصص، مشاهدة، اختبارات قادمة) =====
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+const PASS=50, pctOf=(s,t)=>t>0?Math.round(s*100/t):0, passLabel=p=>p>=PASS?'ناجح':'دون النجاح';
+const NONE='مفيش بيانات لسه.';
+async function srv(env,u,path,body){
+ const r=await fetch(env.SB_URL+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+u.token,apikey:env.SB_ANON,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ return r.json().catch(()=>null);
+}
+async function whoami(env,u){const r=await srv(env,u,'profiles?select=id,role,grade,full_name&id=eq.'+u.id);return Array.isArray(r)?r[0]:null}
+const rowOf=r=>({score:+r.score||0,total:+r.total||0,at:r.created_at,quiz:(r.quizzes&&r.quizzes.title)||'',lesson:(r.quizzes&&r.quizzes.lessons&&r.quizzes.lessons.title)||(r.quizzes&&r.quizzes.title)||'اختبار',quiz_id:r.quiz_id});
+function gradesText(rows){
+ if(!rows.length)return NONE+' ما فيش أي اختبار محلول على حسابك لحد الآن.';
+ return 'درجاتك في الاختبارات:\n'+rows.slice(0,10).map(r=>'• '+r.lesson+(r.quiz&&r.quiz!==r.lesson?' — '+r.quiz:'')+' — '+AR(r.score)+' من '+AR(r.total)+' — '+passLabel(pctOf(r.score,r.total))).join('\n');
+}
+function levelText(rows){
+ if(!rows.length)return NONE+' محتاج تحل اختبار واحد على الأقل عشان أحسب مستواك.';
+ const s=rows.reduce((a,r)=>a+r.score,0),t=rows.reduce((a,r)=>a+r.total,0);
+ return 'مستواك: '+AR(s)+' من '+AR(t)+' في '+AR(rows.length)+' اختبار. متوسط درجتك '+AR(Math.round(s/rows.length))+' من '+AR(Math.round(t/rows.length))+'، والحالة '+passLabel(pctOf(s,t))+'.';
+}
+function lessonsText(ls){
+ if(!ls.length)return NONE+' ما فيش حصص منشورة لصفك لحد الآن.';
+ return 'الحصص اللي نزلت ('+AR(ls.length)+'):\n'+ls.slice(0,10).map(l=>'• '+l.title+(l.units&&l.units.title?' — '+l.units.title:'')).join('\n');
+}
+function watchText(wa){
+ if(!wa.length)return NONE+' ما فيش حصص منشورة لصفك لحد الآن.';
+ const c={};wa.forEach(x=>{const k=x.status==='none'?'pending':x.status;c[k]=(c[k]||0)+1});
+ const seen=wa.length-(c.pending||0);
+ const lines=wa.filter(x=>x.status!=='ontime').slice(0,6).map(x=>'• '+x.title+' — '+(x.status==='none'?'لم تُشاهد بعد':(x.status==='late'?'متأخر':'متراكم')));
+ return 'شفت '+AR(seen)+' من '+AR(wa.length)+' حصة.'+(lines.length?'\nمحتاج تراجع:\n'+lines.join('\n'):' كل الحصص مشاهدة في ميعادها.');
+}
+function upcomingText(up){
+ if(!up.length)return 'ما فيش اختبارات جاية مفتوحة لك دلوقتي.';
+ return 'الاختبارات الجاية:\n'+up.slice(0,8).map(z=>'• '+((z.lessons&&z.lessons.title)||z.title)).join('\n');
+}
+async function dataAnswer(env,u,qn){
+ const has=re=>re.test(qn);
+ const gQ=/(درجاتي|درجاتى|درجات|درجتي|نتايجي|نتائجي|نتيجه|نتايج|نتيجة|اختباراتي|امتحاناتي)/.test(qn);
+ const lQ=/(مستواي|مستوايا|مستواى|متوسطي|مستوي|مستوى)/.test(qn);
+ const wQ=/(شفت|شاهدت|اتفرجت|حضرت|مشاهده|مشاهدة|فايتني|فاتتني)/.test(qn);
+ const uQ=/(الجايه|الجايه|جايه|جاية|فاضل|لم احل|لسه ماحل|ماحل)/.test(qn);
+ const sQ=/(الحصص|حصص|الدروس|دروس)/.test(qn)&&/(نزلت|نازله|نازلة|موجوده|موجودة|ايه|اي|ماذا|كل)/.test(qn);
+ if(!(gQ||lQ||wQ||uQ||sQ))return null;
+ const me=await whoami(env,u);if(!me)return null;
+ if(me.role==='student'){
+  const raw=await srv(env,u,'quiz_attempts?select=score,total,created_at,quiz_id,quizzes(title,lessons(title))&user_id=eq.'+me.id+'&order=created_at.desc&limit=20');
+  const rows=Array.isArray(raw)?raw.map(rowOf):[];
+  if(lQ)return levelText(rows);
+  if(gQ)return gradesText(rows);
+  if(wQ){const wa=await srv(env,u,'rpc/parent_lesson_activity',{p_child:me.id});return watchText(Array.isArray(wa)?wa:[])}
+  const ls=await srv(env,u,'lessons?select=title,created_at,units(title,grade)&units.grade=eq.'+me.grade+'&order=created_at.desc&limit=20');
+  if(sQ)return lessonsText(Array.isArray(ls)?ls:[]);
+  if(uQ){
+   const zs=await srv(env,u,'quizzes?select=id,title,lessons(title,units(grade))&lessons.units.grade=eq.'+me.grade);
+   const done=new Set(rows.map(r=>r.quiz_id));
+   return upcomingText((Array.isArray(zs)?zs:[]).filter(z=>!done.has(z.id)));
+  }
+  return null;
+ }
+ if(me.role==='parent'){
+  const ov=await srv(env,u,'rpc/parent_overview',{});
+  const kids=(ov&&ov.children)||[];
+  if(!kids.length)return NONE+' ما فيش طالب مرتبط برقمك. اتأكد إن ابنك كتب رقمك في خانة «رقم هاتف ولي الأمر».';
+  const k=kids[0];
+  if(lQ)return 'مستوى '+k.name+': '+AR(k.score_sum||0)+' من '+AR(k.total_sum||0)+' في '+AR(k.attempts_total||0)+' اختبار.';
+  if(gQ){
+   const rs=(k.results||[]).slice(0,8);
+   return rs.length?('درجات '+k.name+':\n'+rs.map(r=>'• '+(r.lesson||r.title)+' — '+AR(r.score)+' من '+AR(r.total)+' — '+passLabel(pctOf(+r.score||0,+r.total||0))).join('\n')):(NONE+' ما حلّش أي اختبار بعد.');
+  }
+  if(wQ){
+   const w=k.watch||{};const c=w.counts||w;
+   const on=+((c&&c.ontime)||0),late=+((c&&c.late)||0),back=+((c&&c.backlog)||0),pend=+((c&&c.pending)||0);
+   return 'مشاهدة '+k.name+': في ميعادها '+AR(on)+'، متأخر '+AR(late)+'، متراكم '+AR(back)+'، لم تُشاهد بعد '+AR(pend)+'.';
+  }
+  if(sQ){const un=k.units||[];return un.length?('حصص '+k.name+' حسب الوحدة:\n'+un.map(x=>'• '+x.title+' — '+AR(x.done)+' من '+AR(x.total)).join('\n')):NONE}
+  if(uQ){const up=k.upcoming||[];return up.length?('الاختبارات الجاية لـ'+k.name+':\n'+up.map(z=>'• '+(z.lesson||z.title)).join('\n')):'ما فيش اختبارات جاية مفتوحة دلوقتي.'}
+  return null;
+ }
+ // المعلم: ملخص كل الطلاب
+ const ps=await srv(env,u,'profiles?select=id,full_name&role=eq.student&order=full_name');
+ const att=await srv(env,u,'quiz_attempts?select=user_id,score,total');
+ const A=Array.isArray(att)?att:[];
+ if(gQ||lQ){
+  const list=(Array.isArray(ps)?ps:[]).map(p=>{const rs=A.filter(a=>a.user_id===p.id);const s=rs.reduce((x,a)=>x+(+a.score||0),0),t=rs.reduce((x,a)=>x+(+a.total||0),0);
+   return {name:p.full_name||'طالب',n:rs.length,s,t}});
+  if(!list.length)return NONE+' ما فيش طلاب مسجلين.';
+  return (lQ?'مستوى الطلاب:\n':'درجات الطلاب:\n')+list.map(x=>'• '+x.name+' — '+(x.n?(AR(x.s)+' من '+AR(x.t)):'—')).join('\n');
+ }
+ return null;
+}
+
 
 async function save(env,u,role,body){
  try{await fetch(env.SB_URL+'/rest/v1/bot_msgs',{method:'POST',headers:{Authorization:'Bearer '+u.token,apikey:env.SB_ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({user_id:u.id,role,body})})}catch(e){}
@@ -200,6 +290,8 @@ export async function onRequestPost({request,env}){
   await save(env,u,'user',q);await save(env,u,'bot',a);
   return json({a,via:ck.countQ?'count':'list'});
  }
+ const da=await dataAnswer(env,u,qn);
+ if(da){await save(env,u,'user',q);await save(env,u,'bot',da);return json({a:da,via:'data'})}
  const kb=await rest(env,u,'bot_kb?select=id,title,keywords,answer');
  const list=Array.isArray(kb)?kb:[];
  const qc=conceptsOf(qt);

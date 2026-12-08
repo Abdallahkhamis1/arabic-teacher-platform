@@ -295,11 +295,11 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
    sb.from('qa_questions').select('id,status')
   ]);
   const students=(ps.data||[]).filter(x=>x.role==='student');
-  aS1.textContent=APP.arNum(students.length);aS2.textContent=APP.arNum((us.data||[]).length);
-  aS3.textContent=APP.arNum((at.data||[]).length);
+  APP.stat(aS1,students.length,'students');APP.stat(aS2,(us.data||[]).length,'units');
+  APP.stat(aS3,(at.data||[]).length,'attempts');
   const pend=(qa.data||[]).filter(x=>x.status!=='answered').length;
-  aS4.textContent=pend;
-  aSub.textContent=pend?('لديك '+pend+' سؤالًا من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
+  APP.stat(aS4,pend,'questions');
+  aSub.textContent=pend?('لديك '+APP.arCount(pend,'questions')+' من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
   const rawName=((window.__p&&window.__p.full_name)||'').trim();
   const nm=rawName.replace(/^\s*(أ\/|الأستاذ|الاستاذ|أ\.)\s*/,'').trim();
   if(nm)aHi.textContent='أهلًا بك، أ/ '+nm+' ';

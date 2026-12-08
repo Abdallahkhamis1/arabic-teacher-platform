@@ -66,7 +66,7 @@ const pct=lessonCount?Math.round(doneSet.size*100/lessonCount):0;
 heroRing.style.setProperty('--p',pct);heroRing.querySelector('.rv b').textContent=pct+'%';
 heroRing.querySelector('.rv small').textContent=pct>=85?'ممتاز':pct>=70?'جيد جدًا':pct>=50?'جيد':pct>0?'بداية':'لم تبدأ';
 heroSub.textContent=lessonCount?('أنجزت '+pct+'% من المنهج — '+doneSet.size+' من '+lessonCount+' حصة.'):'لم يضف المدرس حصصًا لصفك بعد.';
-$('stDone').textContent=doneSet.size;$('stQuiz').textContent=attempts.length;$('stFiles').textContent=(fz.data||[]).length;
+APP.stat($('stDone'),doneSet.size,'lessons');APP.stat($('stQuiz'),attempts.length,'quizzes');APP.stat($('stFiles'),(fz.data||[]).length,'files');
 const quizList=qz.data||[],takenIds=new Set(attempts.map(a=>a.quiz_id));
 const pending=quizList.filter(q=>!takenIds.has(q.id)).slice(0,4);
 $('upcoming').innerHTML=pending.length?pending.map(q=>{const ls=(q.lessons||{});const done=doneSet.has(q.lesson_id);
