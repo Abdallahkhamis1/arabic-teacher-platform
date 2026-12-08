@@ -1,6 +1,6 @@
 /* ===== منصة أ/ عبد الله خميس — طبقة التصميم الجديدة (v2) ===== */
-body{background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif}
-h1,h2,h3,.brand-t{font-family:Cairo,system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body)}
+h1,h2,h3,.brand-t{font-family:var(--font-body)}
 a{color:inherit}
 
 /* ---------- شل اللوحات: سايدبار يمين 260px ---------- */
@@ -474,7 +474,7 @@ body{font-size:16.5px;line-height:1.75}
   text-decoration:underline;text-decoration-color:var(--gold,var(--gold));
   text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-skip-ink:none}
 /* خط العناوين: Cairo لضمان ظهور همزة القطع (Cairo كان يفصل الهمزة) */
-.hero2 h1,.hero2 h1 em,h1,h2,h3,.brand-t,.auth-card h1,.banner h2{font-family:Cairo,system-ui,sans-serif!important}
+.hero2 h1,.hero2 h1 em,h1,h2,h3,.brand-t,.auth-card h1,.banner h2{font-family:var(--font-body)!important}
 .hero2 h1 em{font-style:normal}
 em{font-style:normal}
 

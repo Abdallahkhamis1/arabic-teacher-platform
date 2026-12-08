@@ -30,6 +30,6 @@
   --radius:16px; --radius-lg:24px;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.5,.5,1);
   /* الخطوط */
-  --font-body:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"IBM Plex Sans Arabic",Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-head:"Reem Kufi",Cairo,system-ui,sans-serif;
 }
