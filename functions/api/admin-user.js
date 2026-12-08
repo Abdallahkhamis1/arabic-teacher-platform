@@ -5,6 +5,13 @@ export async function onRequestPost({request,env}){
   const u=await who(request,env);
   if(!u||u.role!=='admin')return json({error:'forbidden',message:'غير مسموح.'},403);
   let b={};try{b=await request.json()}catch(e){}
+  if(b.op==='approve'){
+    const id=String(b.id||'');if(!/^[0-9a-f-]{36}$/.test(id))return json({message:'طلب غير صحيح.'},400);
+    const pr=(await fetch(env.SB_URL+'/rest/v1/profiles?select=role,pending&id=eq.'+id,{headers:H(env)}).then(r=>r.json()))[0];
+    if(!pr||pr.role!=='student')return json({message:'الحساب غير موجود.'},404);
+    const u=await fetch(env.SB_URL+'/rest/v1/profiles?id=eq.'+id,{method:'PATCH',headers:H(env,{Prefer:'return=minimal'}),body:JSON.stringify({pending:false})});
+    return u.ok?json({ok:true}):json({message:'تعذّر التفعيل.'},400);
+  }
   if(b.op==='delete'){
     const id=String(b.id||'');if(!/^[0-9a-f-]{36}$/.test(id)||id===u.id)return json({message:'غير مسموح.'},400);
     const pr=(await fetch(env.SB_URL+'/rest/v1/profiles?select=role&id=eq.'+id,{headers:H(env)}).then(r=>r.json()))[0];

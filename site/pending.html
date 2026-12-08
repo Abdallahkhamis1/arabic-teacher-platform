@@ -1,0 +1,58 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حسابك قيد المراجعة | منصة أ/ عبد الله خميس</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="theme.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#faf6ef"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/ عبد الله خميس">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><link rel="stylesheet" href="motion.css"><script src="motion.js" defer></script>
+<style>
+ body{background:var(--bg)}
+ .wrap{min-height:100svh;display:grid;place-items:center;padding:24px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);max-width:520px;width:100%;padding:28px}
+ .badge{display:inline-flex;align-items:center;gap:8px;background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:8px 14px;font:700 12.5px Cairo,system-ui,sans-serif}
+ h1{font-family:var(--font-head);font-size:23px;color:var(--deep);margin:16px 0 8px;line-height:1.6}
+ p{color:var(--mute);font-size:13.5px;line-height:2;margin:0 0 12px}
+ .rows{display:grid;gap:8px;margin:18px 0}
+ .row{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12.5px;background:#fffdf9}
+ .row b{color:var(--deep)}
+ .row span{color:var(--mute)}
+ .acts{display:grid;gap:10px;margin-top:8px}
+ .primary{border:0;border-radius:14px;background:var(--wine);color:#fff;padding:14px;font:700 13.5px Cairo,system-ui,sans-serif;cursor:pointer}
+ .ghost{border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:14px;padding:13px;font:700 13px Cairo,system-ui,sans-serif;cursor:pointer}
+ .note{background:#fffaf0;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--mute);font-size:12px;line-height:2;margin-top:6px}
+</style></head><body>
+<div class="wrap"><div class="card">
+ <span class="badge">⏳ قيد المراجعة</span>
+ <h1 id="ttl">حسابك في انتظار تفعيل المدرس</h1>
+ <p>المدرس بيراجع الحسابات الجديدة ويفعّلها. أول ما يتفعّل حسابك هتقدر تدخل الحصص والملفات والاختبارات.</p>
+ <div class="rows" id="rows"></div>
+ <div class="acts">
+  <button class="primary" id="chk" type="button">تحديث الحالة</button>
+  <button class="ghost" id="out" type="button">تسجيل الخروج</button>
+ </div>
+ <div class="note" id="note">لو استنيت وقت طويل، كلّم المدرس على تليجرام من صفحة الدعم.</div>
+</div></div>
+<script>
+const $=i=>document.getElementById(i);
+const row=(k,v)=>'<div class="row"><b>'+APP.esc(k)+'</b><span>'+APP.esc(v)+'</span></div>';
+(async()=>{
+ let p=null;
+ try{p=await APP.me()}catch(e){}
+ if(!p)return;
+ if(!p.pending){location.replace(APP.home(p));return}
+ const rows=[];
+ if(p.full_name)rows.push(row('الاسم',p.full_name));
+ if(p.phone)rows.push(row('رقم الموبايل',APP.arNum(p.phone)));
+ const g=APP.gradeName(p.grade);if(g)rows.push(row('الصف',g));
+ $('rows').innerHTML=rows.join('');
+ $('ttl').textContent='أهلًا '+(String(p.full_name||'').split(/\s+/)[0]||'')+'، حسابك في انتظار التفعيل';
+ $('chk').addEventListener('click',async()=>{
+  $('chk').textContent='جارٍ التحقق…';
+  try{
+   const {data,error}=await sb.from('profiles').select('pending').eq('id',p.id).single();
+   if(!error&&data&&data.pending===false){location.replace(APP.home({role:'student'}));return}
+  }catch(e){}
+  $('chk').textContent='تحديث الحالة';
+  APP.toast('الحساب لسه قيد المراجعة.');
+ });
+ $('out').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){};location.href='login.html'});
+})();
+</script>
+</body></html>

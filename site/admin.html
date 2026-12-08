@@ -38,6 +38,7 @@
 <div class="field"><label>إلزام الطالب بتأكيد رقمه عبر تليجرام قبل دخول المنصة</label><select id="tgGate"><option value="off">متوقف</option><option value="on">مفعّل</option></select></div>
 <div class="field"><label>عند عدم تطابق الرقم المشارَك مع المسجّل</label><select id="tgMis"><option value="block">منع التفعيل وطلب مراجعة</option><option value="allow">سماح بالتفعيل مع تنبيه للمدرس</option></select></div>
 <div id="tgRev"></div></div>
+<div class="panel" id="pendPanel" hidden><h3>طلبات حساب جديدة <span class="tag" id="pendCount"></span></h3><p class="note">دي حسابات سجّلت نفسها من صفحة «إنشاء حساب»، ومستنية تفعيلك. لحد ما تفعّلها صاحبها بيشوف صفحة «قيد المراجعة» بس، ومايشوفش أي حصة أو اختبار.</p><div id="pendList"></div></div>
 <div class="panel" id="addAcc"><h3>إضافة حساب طالب</h3>
 <div class="field"><label>اسم الطالب</label><input id="na_n" autocomplete="off"></div>
 <div class="field"><label>رقم الموبايل</label><input id="na_p" dir="ltr" inputmode="tel"></div>
@@ -239,7 +240,14 @@ async function quizPanel(lid,boxId){const box=$(boxId||('ex-'+lid));const {data:
  const {error}=await sb.from('quiz_questions').insert({quiz_id:z.id,q:box.querySelector('#nq').value.trim(),options:opts,correct_index:ci,explain:(box.querySelector('#nx').value||'').trim()||null,pos:(qs||[]).length});
  if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid,boxId)}}
 
-async function loadStudents(){let {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});const {data:tls}=await sb.from('telegram_links').select('student_id,verified_at,active,chat_id');const TL={},UL={};(tls||[]).forEach(t=>{if(t.verified_at&&t.active){UL[t.student_id]=1;if(t.chat_id)TL[t.student_id]=1}});loadTg(ps||[],TL);const par=(ps||[]).filter(x=>x.role==='parent');const all=ps||[];ps=all.filter(x=>x.role==='student');$('parPanel').hidden=!par.length;$('pt').innerHTML=par.map(x=>`<tr><td>${APP.esc(x.full_name||'ولي أمر')}</td><td dir="ltr">${APP.esc(x.phone||'')}</td><td>${APP.esc(all.filter(s=>s.role==='student'&&s.guardian_phone===x.phone).map(s=>s.full_name).join('، ')||'—')}</td><td>${x.blocked?'موقوف':'نشط'}</td></tr>`).join('');
+async function loadStudents(){let {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});const {data:tls}=await sb.from('telegram_links').select('student_id,verified_at,active,chat_id');const TL={},UL={};(tls||[]).forEach(t=>{if(t.verified_at&&t.active){UL[t.student_id]=1;if(t.chat_id)TL[t.student_id]=1}});loadTg(ps||[],TL);const par=(ps||[]).filter(x=>x.role==='parent');const all=ps||[];ps=all.filter(x=>x.role==='student');$('parPanel').hidden=!par.length;
+ const pend=(all||[]).filter(x=>x.role==='student'&&x.pending);
+ const pp=document.getElementById('pendPanel');
+ if(pp){pp.hidden=!pend.length;
+  const pc=document.getElementById('pendCount');if(pc)pc.textContent=pend.length?APP.arCount(pend.length,'students'):'';
+  const pl=document.getElementById('pendList');
+  if(pl)pl.innerHTML=pend.length?pend.map(x=>`<div class="row-item"><span class="avatar">${APP.esc(APP.initials(x.full_name))}</span><div class="ri-b"><b>${APP.esc(x.full_name||'طالب')}</b><small>${APP.esc(APP.gradeName(x.grade)||'—')} · <span dir="ltr">${APP.arNum(x.phone||'')}</span> · ${APP.fmt(x.created_at)}</small></div><span><button class="btn btn-p btn-sm" data-ap="${x.id}">تفعيل</button> <button class="btn btn-sm" data-xa="${x.id}">حذف</button></span></div>`).join(''):'';
+ }$('pt').innerHTML=par.map(x=>`<tr><td>${APP.esc(x.full_name||'ولي أمر')}</td><td dir="ltr">${APP.esc(x.phone||'')}</td><td>${APP.esc(all.filter(s=>s.role==='student'&&s.guardian_phone===x.phone).map(s=>s.full_name).join('، ')||'—')}</td><td>${x.blocked?'موقوف':'نشط'}</td></tr>`).join('');
  $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.phone||'')}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
  <td>${x.role==='admin'?'مدرس':(x.role==='parent'?'ولي أمر · ':'')+(x.blocked?'موقوف':'نشط')}</td><td>${x.role==='student'?(TL[x.id]?'<span class="badge green">مفعّل</span>':(UL[x.id]?'<span class="badge">مفتوح يدويًا</span>':'<span class="badge">غير مفعّل</span>')):''}</td>
@@ -391,7 +399,8 @@ document.getElementById('na_b').onclick=async()=>{const b=document.getElementByI
  const r=await authFn('/api/admin-user',{op:'create',full_name:g('na_n'),phone:g('na_p'),guardian_phone:g('na_g'),grade:g('na_gr'),password:g('na_pw')});
  b.disabled=false;if(!r.ok)return APP.toast(r.j.message||'تعذّر إنشاء الحساب');
  ['na_n','na_p','na_g','na_pw'].forEach(i=>document.getElementById(i).value='');APP.toast('تم إنشاء حساب الطالب');loadStudents()};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-xa]');if(!b)return;
+document.addEventListener('click',async e=>{const ap=e.target.closest('[data-ap]');if(ap){ap.disabled=true;const r=await authFn('/api/admin-user',{op:'approve',id:ap.dataset.ap});APP.toast(r.ok?'تم تفعيل الحساب':(r.j.message||'تعذّر التفعيل'));ap.disabled=false;if(r.ok)loadStudents();return}
+ const b=e.target.closest('[data-xa]');if(!b)return;
  if(!(await APP.modal({title:'حذف الحساب',text:'سيُحذف الحساب نهائيًا مع كل نتائجه ومشاهداته. لا يمكن التراجع.',okText:'حذف نهائي',danger:true})))return;
  const r=await authFn('/api/admin-user',{op:'delete',id:b.dataset.xa});APP.toast(r.ok?'تم حذف الحساب':(r.j.message||'تعذّر الحذف'));if(r.ok)loadStudents()});
 async function loadResults(){const {data}=await sb.from('quiz_attempts').select('id,score,total,created_at,user_id,quizzes(title),profiles(full_name)').order('created_at',{ascending:false}).limit(200);
