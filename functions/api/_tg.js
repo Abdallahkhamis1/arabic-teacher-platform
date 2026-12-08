@@ -43,6 +43,7 @@ export async function sweep(env){
    dbj(env,'quizzes?select=id,title,lesson_id,created_at'),
    dbj(env,'lesson_activity?select=student_id,lesson_id&limit=100000')]);
   const P=new Map(profs.map(p=>[p.id,p]));const seen=new Set(acts.map(a=>a.student_id+'|'+a.lesson_id));
+  const QM=new Map();for(const q of quizzes){const a=QM.get(q.lesson_id)||[];a.push(q);QM.set(q.lesson_id,a)}
   const LM=new Map(lessons.map(l=>[l.id,l]));
   const now=Date.now(),H=36e5;let sent=0;
   for(const lk of links){
@@ -54,7 +55,11 @@ export async function sweep(env){
       if(t>vt){
         const old=mine.filter(o=>new Date(o.created_at).getTime()<t&&!seen.has(p.id+'|'+o.id));
         if(old.length)sent+=await sendOnce(env,st,'lesson:'+l.id,['publish','backlog'],'backlog',l,lurl(old[0].id),n,null);
-        else sent+=await sendOnce(env,st,'lesson:'+l.id,['publish'],'publish',l,lurl(l.id),n);
+        else{
+          sent+=await sendOnce(env,st,'lesson:'+l.id,['publish'],'publish',l,lurl(l.id),n);
+          // امتحان أُضيف والحصة مسودة: يُعلن بعد إشعار الحصة، ونفس جدول المنع يمنع تكراره
+          for(const q of (QM.get(l.id)||[]))sent+=await sendOnce(env,st,'quiz:'+q.id,['publish'],'quiz',l,qurl(l.id),n);
+        }
       }
       if(watched())continue;
       const age=now-t;const olderUnseen=mine.some(o=>new Date(o.created_at).getTime()<t&&!seen.has(p.id+'|'+o.id));
