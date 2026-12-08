@@ -65,9 +65,9 @@ async me(needAdmin){
  if(!p){await sb.auth.signOut();location.href='login.html';return null}
  if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
  if(needAdmin&&p.role!=='admin'){location.href=APP.home(p);return null}
- const page=(location.pathname.split('/').pop()||'index.html').replace(/^$/,'index.html');
- if(p.role==='parent'&&page!=='parent.html'){location.href='parent.html';return null}
- if(p.role!=='parent'&&page==='parent.html'){location.href=APP.home(p);return null}
+ const page=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
+ if(p.role==='parent'&&page!=='parent'){location.href='parent.html';return null}
+ if(p.role!=='parent'&&page==='parent'){location.href=APP.home(p);return null}
  p.email=ses.user.email;p.verified=!!ses.user.email_confirmed_at||p.role==='admin';return p},
 gate(p,box){
  if(!p||p.verified)return false;
