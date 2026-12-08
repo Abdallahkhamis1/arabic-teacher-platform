@@ -97,3 +97,19 @@ begin
 end $$;
 revoke all on function public.tg_pick(text,text,int) from public, anon, authenticated;
 grant execute on function public.tg_pick(text,text,int) to service_role;
+-- الحصة التي ينشئها المعالج تبقى بلا إشعار تليجرام حتى يؤكد المعلم النشر في الخطوة الأخيرة
+alter table public.lessons add column if not exists tg_hold boolean not null default false;
+create or replace function public.tg_ping_row() returns trigger language plpgsql security definer set search_path=public as $$
+begin perform public.tg_ping(); return null; end $$;
+
+-- (نسخة نهائية)
+create or replace function public.tg_ping_row() returns trigger language plpgsql security definer set search_path=public as $$
+declare k text;
+begin
+ select v into k from public.tg_private where tg_private.k='run_key';
+ if k is not null then perform net.http_post(url:='https://abdallahkhamis.pages.dev/api/tg-run',headers:=jsonb_build_object('Content-Type','application/json','x-run-key',k),body:='{}'::jsonb); end if;
+ return null;
+end $$;
+alter table public.lessons add column if not exists tg_hold boolean not null default false;
+drop trigger if exists tg_ping_unhold on public.lessons;
+create trigger tg_ping_unhold after update of tg_hold on public.lessons for each row when (old.tg_hold and not new.tg_hold) execute function public.tg_ping_row();

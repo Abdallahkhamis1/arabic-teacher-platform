@@ -17,12 +17,14 @@
 <div class="field"><label>الصف</label><select id="ug"><option value="1">الأول الإعدادي</option><option value="2">الثاني الإعدادي</option><option value="3">الثالث الإعدادي</option></select></div>
 <div class="field"><label>اسم الوحدة</label><input id="ut" placeholder="مثال: الوحدة الأولى - نحو"></div>
 <button class="btn btn-p btn-sm" id="ub">إضافة الوحدة</button></div>
-<div class="panel"><h3>إضافة حصة</h3>
+<div class="panel" id="wzPanel"><h3>إضافة حصة <small id="wzStep" class="muted"></small></h3>
+<div id="wz1">
 <div class="field"><label>الوحدة</label><select id="lu"></select></div>
 <div class="field"><label>اسم الحصة</label><input id="lt"></div>
 <div class="field"><label>رابط فيديو يوتيوب</label><input id="ly" dir="ltr" placeholder="https://youtu.be/..."></div>
 <div class="field"><label>وصف مختصر (اختياري)</label><textarea id="ld"></textarea></div>
-<button class="btn btn-p btn-sm" id="lb">إضافة الحصة</button></div></div>
+<button class="btn btn-p btn-sm" id="lb">التالي: الملفات</button></div>
+<div id="wzx" hidden></div></div></div>
 <div id="tree"></div></section>
 <section id="ts" hidden><div class="panel" id="tgPanel"><h3>إشعارات تليجرام</h3><p id="tgStat" class="muted"></p>
 <div class="field"><label>إلى</label><select id="tgTo"></select></div>
@@ -80,9 +82,47 @@ function wire(){document.querySelectorAll('[data-du]').forEach(b=>b.onclick=asyn
 $('ub').onclick=async()=>{if(!$('ut').value.trim())return APP.toast('اكتب اسم الوحدة');
  const {error}=await sb.from('units').insert({grade:+$('ug').value,title:$('ut').value.trim()});
  if(error)return APP.toast(error.message);$('ut').value='';APP.toast('تمت إضافة الوحدة');loadTree()};
+
+// معالج إضافة الحصة: كل خطوة تُحفظ وحدها، ويُستأنف من حيث توقف المعلم
+const WZ={lid:null,step:1,
+ save(){try{localStorage.setItem('ak-wiz',JSON.stringify({lid:WZ.lid,step:WZ.step}))}catch(e){}},
+ clear(){WZ.lid=null;WZ.step=1;try{localStorage.removeItem('ak-wiz')}catch(e){}},
+ async go(n){WZ.step=n;WZ.save();await WZ.render()},
+ async info(){const [l,f,z,pq]=await Promise.all([sb.from('lessons').select('id,title,unit_id,youtube_id,description,pos,created_at,units(title,grade)').eq('id',WZ.lid).single(),sb.from('lesson_files').select('id').eq('lesson_id',WZ.lid),sb.from('quizzes').select('id').eq('lesson_id',WZ.lid),sb.rpc('admin_path_tree')]);
+  let qn=0;const zid=z.data&&z.data[0]&&z.data[0].id;if(zid){const c=await sb.from('quiz_questions').select('id').eq('quiz_id',zid);qn=(c.data||[]).length}
+  let req=null;(pq.data||[]).forEach(u=>(u.lessons||[]).forEach(x=>{if(x.id===WZ.lid&&x.requires_lesson_id)req=x.requires_lesson_id}));
+  return {l:l.data,files:(f.data||[]).length,questions:qn,quizId:zid,req}},
+ async prev(){const {data}=await sb.from('lessons').select('id,title,created_at').eq('unit_id',(await WZ.info()).l.unit_id).order('created_at');const ls=data||[];const i=ls.findIndex(x=>x.id===WZ.lid);return i>0?ls[i-1]:null},
+ nav(back,skip,next,nextLabel){return `<div class="wz-nav" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${back?'<button class="btn btn-sm" data-wz="back">رجوع</button>':''}${skip?'<button class="btn btn-sm" data-wz="skip">تخطّي</button>':''}<button class="btn btn-p btn-sm" data-wz="next">${nextLabel||'التالي'}</button></div>`},
+ async render(){const x=$('wzx'),s1=$('wz1');$('wzStep').textContent=WZ.lid?'· الخطوة '+WZ.step+' من 5':'';
+  if(!WZ.lid||WZ.step===1){s1.hidden=false;x.hidden=true;return}
+  s1.hidden=true;x.hidden=false;const lid=WZ.lid;
+  const wire=(back,next,skip)=>{x.querySelectorAll('[data-wz]').forEach(b=>b.onclick=()=>{const k=b.dataset.wz;if(k==='back')back();else if(k==='skip')skip?skip():next();else next()})};
+  if(WZ.step===2){x.innerHTML='<h4>هل تريد إضافة ملفات؟</h4><p class="note">ارفع ملفات PDF أو غيرها للطلاب، أو تخطَّ هذه الخطوة.</p><div id="ex-'+lid+'"></div>'+WZ.nav(true,true,true);
+   await filesPanel(lid);wire(()=>WZ.go(1),()=>WZ.go(3))}
+  else if(WZ.step===3){x.innerHTML='<h4>هل تريد إضافة أسئلة الامتحان؟</h4><p class="note">أضف أسئلة اختبار الحصة، أو تخطَّ هذه الخطوة.</p><div id="ex-'+lid+'"></div>'+WZ.nav(true,true,true);
+   await quizPanel(lid);wire(()=>WZ.go(2),()=>WZ.go(4))}
+  else if(WZ.step===4){const pv=await WZ.prev();const inf=await WZ.info();
+   let body;if(!pv)body='<p class="note">لا توجد حصة سابقة في هذه الوحدة، فلا حاجة لهذه الخطوة.</p>';
+   else{const {data:pz}=await sb.from('quizzes').select('id').eq('lesson_id',pv.id);const pqz=pz&&pz[0];
+    body=pqz?`<h4>هل تربطها بامتحان الحصة السابقة؟</h4><p class="note">الحصة السابقة: «${APP.esc(pv.title)}». إن اخترت «نعم» فلن يفتح الطالب هذه الحصة قبل اجتياز امتحان تلك الحصة.</p><div class="field"><select id="wzReq"><option value="">لا، تبقى الحصة مفتوحة</option><option value="1" ${inf.req?'selected':''}>نعم، اربطها بامتحان «${APP.esc(pv.title)}»</option></select></div>`:`<p class="note">الحصة السابقة «${APP.esc(pv.title)}» ليس لها امتحان بعد، فلا يمكن الربط الآن.</p>`;
+    WZ.pv=pv;WZ.pq=pqz&&pqz.id}
+   x.innerHTML=body+WZ.nav(true,true,true);
+   const save=async()=>{const sel=$('wzReq');if(sel){const r=sel.value?await sb.rpc('admin_set_prereq',{p_lesson:lid,p_requires:WZ.pv.id,p_quiz:WZ.pq}):await sb.rpc('admin_clear_prereq',{p_lesson:lid});if(r.error)return APP.toast('تعذّر حفظ الربط')}WZ.go(5)};
+   wire(()=>WZ.go(3),save,()=>WZ.go(5))}
+  else{const i=await WZ.info();const pv=i.req?await WZ.prev():null;
+   x.innerHTML=`<h4>تأكيد نهائي</h4><div class="card" style="margin:8px 0"><div class="row-item"><div class="ri-b"><b>${APP.esc(i.l.title)}</b><small>${APP.esc(i.l.units?APP.gradeName(i.l.units.grade)+' · '+i.l.units.title:'')}</small></div></div>
+   <ul style="line-height:2;margin:8px 0"><li>الفيديو: ${i.l.youtube_id?'مضاف':'غير مضاف'}</li><li>الوصف: ${i.l.description?'مضاف':'غير مضاف'}</li><li>الملفات: ${i.files}</li><li>أسئلة الامتحان: ${i.questions}</li><li>الربط بامتحان الحصة السابقة: ${i.req?'نعم':'لا'}</li></ul></div>
+   <p class="note">عند التأكيد يصل إشعار الحصة إلى الطلاب المفعّلين على تليجرام.</p>`+WZ.nav(true,false,true,'تأكيد ونشر الحصة');
+   wire(()=>WZ.go(4),async()=>{const {error}=await sb.from('lessons').update({tg_hold:false}).eq('id',lid);if(error)return APP.toast('تعذّر النشر');APP.toast('تم نشر الحصة');WZ.clear();$('lt').value='';$('ly').value='';$('ld').value='';await WZ.render();loadTree()})}
+ }};
 $('lb').onclick=async()=>{if(!$('lu').value)return APP.toast('أضف وحدة أولاً');if(!$('lt').value.trim())return APP.toast('اكتب اسم الحصة');
- const {error}=await sb.from('lessons').insert({unit_id:$('lu').value,title:$('lt').value.trim(),youtube_id:yid($('ly').value)||null,description:$('ld').value.trim()||null});
- if(error)return APP.toast(error.message);$('lt').value='';$('ly').value='';$('ld').value='';APP.toast('تمت إضافة الحصة');loadTree()};
+ const row={unit_id:$('lu').value,title:$('lt').value.trim(),youtube_id:yid($('ly').value)||null,description:$('ld').value.trim()||null};
+ let r;if(WZ.lid)r=await sb.from('lessons').update(row).eq('id',WZ.lid).select('id').single();else r=await sb.from('lessons').insert({...row,tg_hold:true}).select('id').single();
+ if(r.error)return APP.toast(r.error.message);WZ.lid=r.data.id;APP.toast('تم حفظ بيانات الحصة');loadTree();WZ.go(2)};
+(async()=>{try{const s=JSON.parse(localStorage.getItem('ak-wiz')||'null');if(s&&s.lid){const {data}=await sb.from('lessons').select('id,title,unit_id,youtube_id,description,tg_hold').eq('id',s.lid).maybeSingle();
+ if(data&&data.tg_hold){WZ.lid=data.id;WZ.step=s.step||2;$('lt').value=data.title||'';$('ly').value=data.youtube_id?('https://youtu.be/'+data.youtube_id):'';$('ld').value=data.description||'';
+  const t=setInterval(()=>{if($('lu').options.length){$('lu').value=data.unit_id;clearInterval(t)}},200);setTimeout(()=>clearInterval(t),4000);WZ.render()}else localStorage.removeItem('ak-wiz')}}catch(e){}})();
 
 const GB=1073741824,MB=1048576,STORAGE_LIMIT=GB,STORAGE_SAFE=GB*95/100;
 const mb=n=>Math.round(n/MB*10)/10;
