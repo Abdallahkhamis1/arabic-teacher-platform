@@ -458,3 +458,13 @@ body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
 }
 /* شريط تثبيت التطبيق: مش عايم فوق المحتوى */
 .pwab{left:12px;right:12px;bottom:12px;border-radius:16px;box-shadow:0 6px 18px rgba(74,21,38,.12)}
+/* شارة الإشعار: صغيرة وثابتة الحجم */
+.iconbtn{position:relative}
+.iconbtn .badge-n,.iconbtn #nc,.iconbtn #ncA,.iconbtn #ncS{position:absolute!important;top:-4px!important;inset-inline-end:-4px!important;
+  min-width:16px!important;width:16px!important;height:16px!important;padding:0!important;font-size:10px!important;
+  line-height:16px!important;border-radius:50%!important;background:#d33a3a!important;color:#fff!important;display:grid;place-items:center;box-shadow:none}
+.iconbtn .badge-n[hidden],.iconbtn #nc[hidden],.iconbtn #ncA[hidden],.iconbtn #ncS[hidden]{display:none!important}
+/* كبسولة البروفايل: بدون طفح نص */
+.pill-user{max-width:calc(100% - 56px);min-width:0}
+.pill-user .pu-txt,.pill-user>div{min-width:0;overflow:hidden}
+.pill-user b,.pill-user small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
