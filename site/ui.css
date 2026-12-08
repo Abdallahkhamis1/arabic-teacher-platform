@@ -3,7 +3,7 @@
   --primary:#142541;--primary-hover:#1d3558;--primary-dark:#0e1a30;
   --bg:#f5f1e9;--bg-card:#fff;--gold:#bd9454;--gold-light:#f4ead6;
   --text:#202d42;--text-muted:#8790a0;--border:#e9e3d8;
-  --shadow:0 10px 30px rgba(20,37,65,.08);--shadow-lg:0 20px 50px rgba(20,37,65,.14);
+  --shadow:0 8px 28px #182b4510;--shadow-lg:0 20px 50px rgba(20,37,65,.14);
   --radius:16px;--radius-lg:24px;
   --b1:#142541;--b2:#1d3558;--gold2:#ead5aa;
 }
@@ -577,3 +577,10 @@ body.dark table th{background:#1b2c4a;color:#9aa6bb}body.dark table td{border-co
 body.dark .btn-g{background:#1b2c4a;color:#e8ecf3;border-color:#243552}
 body.dark .pill-user{background:#16253f;border-color:#243552}
 body.dark .mtitle{color:#ead5aa}
+.mburger,.mtheme{color:var(--navy)!important}
+body.dark .mburger,body.dark .mtheme{color:#ead5aa!important}
+input[type=checkbox],input[type=radio]{width:20px!important;height:20px;min-height:0!important;padding:0;accent-color:var(--gold);vertical-align:middle;margin-inline-start:8px}
+td input,td select{min-width:150px;padding:8px 10px;min-height:40px}
+td .btn,td .btn-sm{min-height:38px!important;height:auto;padding:6px 14px!important;font-size:.82rem!important;margin:2px}
+td{vertical-align:middle}
+.tbl-wrap{overflow-x:auto}
