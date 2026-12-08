@@ -121,7 +121,7 @@ side(p,active){
  if(a){
   main=item('admin.html','نظرة عامة',ICO.dash,'admin');
   edu=item('admin.html#content','الحصص والدروس',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','رسائل الطلاب',ICO.ask,'qa')+item('admin.html#results','نتائج الطلاب',ICO.chart,'results')+item('admin.html#watch','متابعة المشاهدة',ICO.book,'watch')+item('admin.html#prereq','شروط فتح الحصص',ICO.quiz,'prereq')+item('admin.html#bot','معرفة المساعد',ICO.ask,'bot');
-  more=item('settings.html','إعدادات المنصة',ICO.gear,'settings');
+  more=item('admin.html#broadcast','نشر رسالة',ICO.ask,'broadcast')+item('settings.html','إعدادات المنصة',ICO.gear,'settings');
  }else if(par){
   main=item('parent.html','لوحة التحكم',ICO.home,'parent');
   edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults').replace('</a>','<b class="cnt" data-cnt="kids" hidden></b></a>')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress')+item('parent.html#watch','متابعة المشاهدة',ICO.quiz,'pwatch');

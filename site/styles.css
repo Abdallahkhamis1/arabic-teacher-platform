@@ -366,3 +366,9 @@ body.akm-open{overflow:hidden}
 /* أزرار رأس الوحدة في سطر واحد مرتب */
 .u-acts{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle;margin-inline-start:8px}
 .u-acts .btn{min-height:38px;padding:8px 14px;font-size:.9rem}
+
+/* معاينة فقاعة تليجرام في صفحة نشر الرسالة */
+.bc-prev{background:#0e1a30;border-radius:16px;padding:16px 14px;margin:0 0 16px;display:flex;justify-content:flex-end;background-image:radial-gradient(#ffffff12 1px,transparent 1.2px);background-size:18px 18px}
+.bc-bubble{background:linear-gradient(135deg,#d7b777,#b48949);color:#142541;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:86%;font-weight:600;line-height:1.8;font-size:.95rem;white-space:pre-wrap;word-break:break-word;box-shadow:0 6px 16px #00000033}
+.bc-bubble small{display:block;margin-top:4px;font-size:.7rem;color:#14254199;text-align:left;font-weight:600}
+.bc-fails{margin-top:12px}

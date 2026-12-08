@@ -50,21 +50,35 @@
 <section id="tq" hidden><div id="qa"></div></section>
 <section id="te" hidden><p class="note" id="essayCtx"></p><div class="panel"><h3>إضافة سؤال مقالي</h3><div class="field"><label>الحصة</label><select id="el"></select></div><div class="field"><label>السؤال</label><textarea id="ep"></textarea></div><div class="field"><label>الإجابة المرجعية (لا تظهر للطلاب)</label><textarea id="er"></textarea></div><div class="field"><label>الدرجة الكاملة</label><input id="em" type="number" value="10" min="1" max="100"></div><button class="btn btn-p btn-sm" id="eb">إضافة السؤال</button><p class="note">يصحح الذكاء الاصطناعي إجابة الطالب مقارنة بالإجابة المرجعية، وتظهر الدرجة والملاحظة للطالب فورًا. يمكنك تعديل أي درجة من القائمة بالأسفل.</p></div><div id="elist"></div></section>
 <section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">يجيب المساعد الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
+<section id="tm" hidden>
+<div class="panel"><h3>نشر رسالة للطلاب</h3>
+<div class="field"><label>نص الرسالة</label><textarea id="bcTx" maxlength="1000" placeholder="اكتب رسالتك للطلاب..."></textarea><p class="note" id="bcCnt">0 / 1000</p></div>
+<div class="field"><label>المستهدفون</label><select id="bcType"><option value="all">كل الطلاب المفعّلين</option><option value="unit">طلاب وحدة معينة</option><option value="student">طالب واحد</option></select></div>
+<div class="field" id="bcUnitWrap" hidden><label>الوحدة</label><select id="bcUnit"></select></div>
+<div class="field" id="bcStuWrap" hidden><label>الطالب</label><select id="bcStu"></select></div>
+<p class="note" id="bcCount">—</p>
+<p class="note">المعاينة كما ستظهر في تليجرام:</p>
+<div class="bc-prev"><div class="bc-bubble"><span id="bcPrev">اكتب الرسالة لتظهر هنا</span><small id="bcTime"></small></div></div>
+<button class="btn btn-p" id="bcSend">إرسال الرسالة</button>
+</div>
+<div class="panel"><h3>نتيجة الإرسال</h3><div id="bcResult"><p class="empty">لم تُرسل رسالة في هذه الجلسة بعد.</p></div></div>
+<div class="panel"><h3>الرسائل السابقة</h3><div id="bcHist"><p class="empty">جارٍ التحميل…</p></div></div>
+</section>
 </main></div>
 <script>
 (async()=>{const p=await APP.me(true);if(!p)return;window.__p=p;side.innerHTML=APP.side(p,'admin');APP.wireLogout();
 const $=i=>document.getElementById(i);
-const VIEWS={p:['tp'],ov:['to'],c:['tc'],s:['ts'],q:['tq'],r:['tr2'],v:['tv2'],b:['tb'],e:['te']};
-const HASH={prereq:'p','':'ov',content:'c',students:'s',qa:'q',results:'r',watch:'v',bot:'b'};
-const TITLE={p:'شروط فتح الحصص',c:'الحصص والدروس',s:'الطلاب وحساباتهم',q:'رسائل الطلاب',r:'نتائج الطلاب',v:'متابعة المشاهدة',b:'معرفة المساعد',e:'الأسئلة المقالية'};
-const ALL=['tp','to','tc','ts','tq','tr2','tv2','tb','te'];
+const VIEWS={p:['tp'],ov:['to'],c:['tc'],s:['ts'],q:['tq'],r:['tr2'],v:['tv2'],b:['tb'],e:['te'],m:['tm']};
+const HASH={prereq:'p','':'ov',content:'c',students:'s',qa:'q',results:'r',watch:'v',bot:'b',broadcast:'m'};
+const TITLE={p:'شروط فتح الحصص',c:'الحصص والدروس',s:'الطلاب وحساباتهم',q:'رسائل الطلاب',r:'نتائج الطلاب',v:'متابعة المشاهدة',b:'معرفة المساعد',e:'الأسئلة المقالية',m:'نشر رسالة'};
+const ALL=['tp','to','tc','ts','tq','tr2','tv2','tb','te','tm'];
 function showView(v){
  ALL.forEach(id=>{const e=document.getElementById(id);if(e)e.hidden=!(VIEWS[v]||[]).includes(id)});
  const ov=v==='ov';aBanner.hidden=!ov;document.querySelector('.stats').hidden=!ov;
  vt.hidden=ov;vt.textContent=TITLE[v]||'';
  const key=v==='ov'?'':Object.keys(HASH).find(k=>HASH[k]===v);
  document.querySelectorAll('#side .snav').forEach(x=>{const h=(x.getAttribute('href')||'').split('#')[1]||'';x.classList.toggle('on',h===(key||''))});
- if(v==='s')loadStudents();if(v==='r')loadResults();if(v==='v')loadWatch();if(v==='q')loadQA();if(v==='e')loadEssay();if(v==='b')loadKB();if(v==='p'&&window.loadPathAdmin)window.loadPathAdmin();
+ if(v==='s')loadStudents();if(v==='r')loadResults();if(v==='v')loadWatch();if(v==='q')loadQA();if(v==='e')loadEssay();if(v==='b')loadKB();if(v==='m')loadBroadcast();if(v==='p'&&window.loadPathAdmin)window.loadPathAdmin();
 }
 const route=()=>showView(HASH[(location.hash||'').slice(1)]||'ov');
 window.addEventListener('hashchange',route);
@@ -296,6 +310,63 @@ document.addEventListener('click',function(e){
   document.getElementById('essayCtx').textContent='الأسئلة المقالية تُضاف داخل اختبار الحصة، وتُصحَّح آليًا أو يدويًا من هنا.';
  showView('e');
 });
+// نشر رسالة للطلاب على تليجرام
+function bcLabel(x){if(x.target_type==='student')return 'طالب واحد';if(x.target_type==='unit')return 'طلاب وحدة';return 'كل الطلاب المفعّلين'}
+function bcLinked(){const d=window.__bc||{ls:[]};const L={};d.ls.forEach(l=>{if(l.verified_at&&l.active&&l.chat_id)L[l.student_id]=1});return L}
+function bcRecipients(){
+ const d=window.__bc||{ps:[],us:[]};const L=bcLinked();
+ let P=d.ps.filter(p=>L[p.id]&&!p.blocked);
+ const t=$('bcType').value;
+ if(t==='unit'){const u=d.us.find(x=>x.id===$('bcUnit').value);P=u?P.filter(p=>p.grade===u.grade):[]}
+ if(t==='student')P=P.filter(p=>p.id===$('bcStu').value);
+ return P}
+function bcCount(){const n=bcRecipients().length;$('bcCount').textContent=n?('سيصل إلى '+n+' طالبًا على تليجرام'):'لا يوجد طالب مفعّل مطابق لهذا الاختيار.';return n}
+async function loadBroadcast(){
+ const [ps,ls,us,h]=await Promise.all([
+  sb.from('profiles').select('id,full_name,grade,blocked').eq('role','student').order('full_name'),
+  sb.from('telegram_links').select('student_id,verified_at,active,chat_id'),
+  sb.from('units').select('id,title,grade').order('pos'),
+  sb.from('tg_broadcast').select('*').order('created_at',{ascending:false}).limit(20)]);
+ window.__bc={ps:(ps.data||[]),ls:(ls.data||[]),us:(us.data||[])};
+ const L=bcLinked();
+ $('bcUnit').innerHTML=(window.__bc.us.length?window.__bc.us.map(u=>`<option value="${u.id}">${APP.esc(APP.gradeName(u.grade)+' · '+u.title)}</option>`).join(''):'<option value="">لا توجد وحدات</option>');
+ const st=window.__bc.ps.filter(p=>L[p.id]&&!p.blocked);
+ $('bcStu').innerHTML=(st.length?st.map(p=>`<option value="${p.id}">${APP.esc(p.full_name)}</option>`).join(''):'<option value="">لا يوجد طالب مفعّل</option>');
+ bcCount();
+ const rows=(h.data||[]);
+ $('bcHist').innerHTML=rows.length?rows.map(x=>`<div class="row-item"><div class="ri-b"><b>${APP.esc((x.text||'').slice(0,90))}</b><small>${APP.esc(bcLabel(x))} · ${APP.fmt(x.created_at)} · وصل ${x.sent||0} من ${x.recipients||0}${x.failed?(' · فشل '+x.failed):''}</small></div></div>`).join(''):'<p class="empty">لا توجد رسائل سابقة.</p>';
+}
+$('bcTx').addEventListener('input',()=>{
+ const t=$('bcTx').value;
+ $('bcCnt').textContent=t.length+' / 1000';
+ $('bcPrev').textContent=t.trim()||'اكتب الرسالة لتظهر هنا';
+ const d=new Date();$('bcTime').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+});
+$('bcType').addEventListener('change',()=>{
+ const t=$('bcType').value;
+ $('bcUnitWrap').hidden=t!=='unit';$('bcStuWrap').hidden=t!=='student';bcCount();
+});
+$('bcUnit').addEventListener('change',bcCount);
+$('bcStu').addEventListener('change',bcCount);
+$('bcSend').onclick=async()=>{
+ const text=$('bcTx').value.trim();
+ if(text.length<2)return APP.toast('اكتب نص الرسالة أولًا');
+ const n=bcCount();
+ if(!n)return APP.toast('لا يوجد مستلم مطابق');
+ const type=$('bcType').value;
+ const target=type==='unit'?$('bcUnit').value:(type==='student'?$('bcStu').value:null);
+ if(!(await APP.modal({title:'تأكيد الإرسال',text:'ستُرسل الرسالة الآن إلى '+n+' طالبًا على تليجرام. لا يمكن التراجع بعد الإرسال.',okText:'إرسال'})))return;
+ const b=$('bcSend');b.disabled=true;b.textContent='جارٍ الإرسال…';
+ const r=await authFn('/api/tg-send',{text,target_type:type,target_id:target});
+ b.disabled=false;b.textContent='إرسال الرسالة';
+ if(!r.ok){$('bcResult').innerHTML='<p class="empty">'+APP.esc((r.j&&r.j.message)||'تعذّر الإرسال')+'</p>';return APP.toast((r.j&&r.j.message)||'تعذّر الإرسال')}
+ const j=r.j;
+ $('bcResult').innerHTML='<div class="row-item"><div class="ri-b"><b>وصل '+j.sent+' من '+j.total+'</b><small>'+(j.failed?('فشل '+j.failed):'كل الرسائل وصلت')+'</small></div></div>'
+  +((j.fails&&j.fails.length)?('<div class="bc-fails"><b>لم تُسلَّم إلى:</b>'+j.fails.map(f=>'<div class="row-item"><div class="ri-b"><b>'+APP.esc(f.name)+'</b><small>'+APP.esc(f.reason)+'</small></div></div>').join('')+'</div>'):'');
+ APP.toast('وصلت الرسالة إلى '+j.sent+' من '+j.total);
+ $('bcTx').value='';$('bcCnt').textContent='0 / 1000';$('bcPrev').textContent='اكتب الرسالة لتظهر هنا';
+ loadBroadcast();
+};
 loadTree();route();
 
 
