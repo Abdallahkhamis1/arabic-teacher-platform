@@ -1,13 +1,28 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تأكيد رقم الهاتف</title><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"></head><body>
-<main class="main" style="max-width:520px;margin:40px auto;padding:0 16px">
-<div class="panel" style="text-align:center">
-<h1 style="font-size:1.4rem">تأكيد رقم الهاتف</h1>
-<p>لحماية حسابك وإرسال الحصص والاختبارات والتذكيرات إليك، يلزم تأكيد رقم هاتفك عبر بوت تليجرام الخاص بالمنصة.</p>
-<ol style="text-align:right;line-height:2"><li>اضغط الزر أدناه لفتح البوت.</li><li>اضغط «ابدأ» ثم «مشاركة رقم هاتفي للتأكيد».</li><li>ارجع إلى هذه الصفحة واضغط «تحقّقت من التفعيل».</li></ol>
-<p id="st" class="muted"></p>
-<p><a id="go" class="btn btn-p" target="_blank" rel="noopener">تأكيد رقم الهاتف وتفعيل إشعارات تليجرام</a></p>
-<p><button class="btn" id="chk">تحقّقت من التفعيل</button></p>
-<p><a href="#" id="out">تسجيل الخروج</a></p>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تأكيد رقم الهاتف</title><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css">
+<style>
+.tg-wrap{max-width:520px;margin:28px auto;padding:0 16px}
+.tg-card{text-align:center;padding:24px 18px 20px}
+.tg-card h1{font-size:1.35rem;line-height:1.5;margin:0 0 14px}
+.tg-lead{margin:0 0 16px;line-height:1.9;font-size:1rem;color:var(--mute,#8790a0)}
+.tg-steps{text-align:right;margin:0 0 18px;padding-inline-start:22px;line-height:2;font-size:1rem}
+.tg-steps li{margin-bottom:10px}
+.tg-steps li:last-child{margin-bottom:0}
+.tg-note{margin:0 0 12px;line-height:1.8;font-size:.95rem;color:#a8762f}
+.tg-note:empty{display:none}
+.tg-btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:52px;padding:14px 18px;border-radius:99px;font-weight:800;line-height:1.6;text-align:center;white-space:normal}
+.tg-go{margin:0 0 12px}
+.tg-chk{margin:0 0 14px;background:#f3eee4;color:var(--b1,#142541);border:1.5px solid var(--b1,#142541)}
+.tg-out{display:inline-block;margin-top:4px;color:var(--mute,#8790a0);font-size:.95rem}
+</style></head><body>
+<main class="main tg-wrap">
+<div class="panel tg-card">
+<h1>تأكيد رقم الهاتف</h1>
+<p class="tg-lead">لحماية حسابك وإرسال الحصص والاختبارات والتذكيرات إليك، يلزم تأكيد رقم هاتفك عبر بوت تليجرام الخاص بالمنصة.</p>
+<ol class="tg-steps"><li>اضغط الزر أدناه لفتح البوت.</li><li>اضغط «ابدأ» ثم «مشاركة رقم هاتفي للتأكيد».</li><li>ارجع إلى هذه الصفحة واضغط «تحقّقت من التفعيل».</li></ol>
+<p id="st" class="tg-note"></p>
+<a id="go" class="btn btn-p tg-btn tg-go" target="_blank" rel="noopener">تأكيد رقم الهاتف وتفعيل إشعارات تليجرام</a>
+<button class="btn tg-btn tg-chk" id="chk">تحقّقت من التفعيل</button>
+<a href="#" id="out" class="tg-out">تسجيل الخروج</a>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script><script src="app.js"></script>

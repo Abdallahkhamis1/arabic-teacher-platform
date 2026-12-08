@@ -583,3 +583,7 @@ a.soc[href]{cursor:pointer}
 .site-foot a{color:#ead5aa}
 .site-foot .sf-links{font-size:.9rem;margin-bottom:10px}
 .site-foot .sf-c{font-size:.8rem;opacity:.7}
+
+/* اسم المعلم في كارت البروفايل: مساحة أوسع وخط أصغر حتى لا يُقطع */
+.pill-user b{max-width:210px;font-size:.86rem}
+@media(max-width:420px){.pill-user b{max-width:180px;font-size:.8rem}}

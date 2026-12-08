@@ -77,7 +77,7 @@ async function loadTree(){const {data:us}=await sb.from('units').select('*,lesso
  $('lu').innerHTML=units.length?units.map(u=>`<option value="${u.id}">${APP.esc(APP.gradeName(u.grade))} - ${APP.esc(u.title)}</option>`).join(''):'<option value="">أضف وحدة أولاً</option>';
  if(keep&&[...$('lu').options].some(o=>o.value===keep))$('lu').value=keep;
  $('tree').innerHTML=units.length?units.map(u=>`<div class="panel"><h3>${APP.esc(APP.gradeName(u.grade))} · ${APP.esc(u.title)} <button class="btn btn-sm" data-du="${u.id}" style="float:left">حذف الوحدة</button> <button class="btn btn-g btn-sm" data-eu="${u.id}" data-t="${APP.esc(u.title)}" style="float:left">تعديل</button> <button class="btn btn-p btn-sm" data-nl="${u.id}" style="float:left">+ حصة</button></h3>
- ${u.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<div class="lesson-row"><span class="tt">${APP.esc(l.title)}${l.tg_hold?' <span class="tag warn">مسودة · مخفية عن الطلاب</span>':''}</span><span class="actions"><button class="btn btn-g btn-sm" data-lfopen="${l.id}">${l.tg_hold?'فتح المسودة':'تعديل'}</button><button class="btn btn-g btn-sm" data-qz="${l.id}">اختبار</button> <button class="btn btn-g btn-sm" data-fl="${l.id}">ملفات</button> <button class="btn btn-g btn-sm" data-el="${l.id}" data-t="${APP.esc(l.title)}" data-y="${APP.esc(l.youtube_id||'')}">تعديل</button> <button class="btn btn-sm" data-dl="${l.id}">حذف</button></span></div><div id="ex-${l.id}"></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة.</p>'}</div>`).join('')
+ ${u.lessons.sort((a,b)=>a.pos-b.pos).map(l=>`<div class="lesson-row"><span class="tt">${APP.esc(l.title)}${l.tg_hold?' <span class="tag warn">مسودة · مخفية عن الطلاب</span>':''}</span><span class="actions"><button class="btn btn-g btn-sm" data-lfopen="${l.id}">${l.tg_hold?'فتح المسودة':'تعديل الحصة'}</button><button class="btn btn-g btn-sm" data-qz="${l.id}">تعديل الامتحان</button> <button class="btn btn-g btn-sm" data-fl="${l.id}">ملفات</button> <button class="btn btn-sm" data-dl="${l.id}">حذف</button></span></div><div id="ex-${l.id}"></div>`).join('')||'<p class="empty">لا توجد حصص في هذه الوحدة.</p>'}</div>`).join('')
  :'<div class="empty">لا توجد وحدات بعد. ابدأ بإضافة أول وحدة من النموذج أعلاه.</div>';
  wire()}
 function wire(){document.querySelectorAll('[data-lfopen]').forEach(b=>b.onclick=async()=>{const {data}=await sb.from('lessons').select('id,title,unit_id,youtube_id,description,tg_hold').eq('id',b.dataset.lfopen).single();if(!data)return;LF.fill(data);$('wzPanel').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -282,9 +282,10 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
   const pend=(qa.data||[]).filter(x=>x.status!=='answered').length;
   aS4.textContent=pend;
   aSub.textContent=pend?('لديك '+pend+' سؤالًا من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
-  const nm=((window.__p&&window.__p.full_name)||'').trim();
+  const rawName=((window.__p&&window.__p.full_name)||'').trim();
+  const nm=rawName.replace(/^\s*(أ\/|الأستاذ|الاستاذ|أ\.)\s*/,'').trim();
   if(nm)aHi.textContent='أهلًا بك، أ/ '+nm+' ';
-  if(window.__p){aav.textContent=APP.initials(window.__p.full_name);aname.textContent=window.__p.full_name||'أ/ عبد الله'}
+  if(window.__p){aav.textContent=APP.initials(nm||rawName);aname.textContent=nm?('أ/ '+nm):'أ/ عبد الله'}
   const newest=students.slice(0,5);
   const box=document.getElementById('newestStudents');
   if(box)box.innerHTML=newest.length?newest.map(x=>`<div class="row-item"><span class="avatar">${APP.esc(APP.initials(x.full_name))}</span><div class="ri-b"><b>${APP.esc(x.full_name||'طالب')}</b><small>${APP.esc(APP.gradeName(x.grade)||'—')} · ${APP.fmt(x.created_at)}</small></div><span class="tag ${x.blocked?'mute':''}">${x.blocked?'موقوف':'نشط'}</span></div>`).join(''):'<div class="empty-state">لا يوجد طلاب بعد.</div>';
@@ -331,9 +332,6 @@ async function loadWatch(){const {data:ps}=await sb.from('profiles').select('id,
  document.getElementById('vlist').innerHTML=ls.length?'<div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>الحالة</th><th>نزلت</th><th>أول فتح</th><th>تنزيلات</th></tr></thead><tbody>'+ls.map(x=>`<tr><td>${APP.esc(x.title)}</td><td>${L[x.status]||''}</td><td>${APP.fmt(x.released_at)}</td><td>${x.first_opened_at?APP.fmt(x.first_opened_at):'لم يُشاهد بعد'}</td><td>${+x.download_count||0}</td></tr>`).join('')+'</tbody></table></div>':''}
 
 document.addEventListener('click',async e=>{
- const l=e.target.closest('[data-el]');if(l){const t=await APP.modal({title:'تعديل الحصة',text:'عنوان الحصة الظاهر للطلاب.',label:'عنوان الحصة',input:true,value:l.dataset.t,okText:'التالي'});if(t===null)return;const y=await APP.modal({title:'رابط الفيديو',text:'رابط أو رمز فيديو يوتيوب، واتركه فارغًا لو الحصة بدون فيديو.',label:'الرابط أو الرمز',input:true,optional:true,value:l.dataset.y||'',okText:'حفظ'});if(y===null)return;
-  const m=String(y).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);const id=m?m[1]:(/^[\w-]{11}$/.test(y.trim())?y.trim():null);
-  const {error}=await sb.from('lessons').update({title:t.trim()||l.dataset.t,youtube_id:id}).eq('id',l.dataset.el);APP.toast(error?'تعذّر الحفظ':'تم تعديل الحصة');if(!error)loadTree()}
  const u=e.target.closest('[data-eu]');if(u){const t=await APP.modal({title:'تعديل الوحدة',text:'اسم الوحدة الظاهر للطلاب.',label:'اسم الوحدة',input:true,value:u.dataset.t,okText:'حفظ'});if(!t)return;const {error}=await sb.from('units').update({title:t.trim()}).eq('id',u.dataset.eu);APP.toast(error?'تعذّر الحفظ':'تم تعديل الوحدة');if(!error)loadTree()}});
 })();
 </script><script src="path-admin.js"></script></body></html>
