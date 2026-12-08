@@ -5,16 +5,16 @@ const PWA={
  deferred:null,
  mobile:()=>matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=820,
  standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
- seen(){try{return sessionStorage.getItem('ak-pwa')==='1'}catch(e){return false}},
+ seen(){try{return localStorage.getItem('ak-pwa')==='1'}catch(e){return false}},
  hide(){const b=document.getElementById('pwab');if(b)b.remove()},
  show(){
   if(!PWA.mobile()||PWA.standalone()||PWA.seen()||document.getElementById('pwab'))return;
-  try{sessionStorage.setItem('ak-pwa','1')}catch(e){}
+  try{localStorage.setItem('ak-pwa','1')}catch(e){}
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
   const d=document.createElement('div');d.id='pwab';d.className='pwab';
   d.innerHTML=`<div class="pwat"><b>نزّل المنصة كتطبيق على موبايلك</b><small>${PWA.deferred?'افتحها من شاشتك مباشرة، أسرع وأسهل.':(ios?'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».':'افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية».')}</small></div>
    ${PWA.deferred?'<button class="btn btn-p btn-sm" id="pwai">تثبيت</button>':''}<button class="pwax" id="pwax" aria-label="إغلاق">×</button>`;
-  document.body.appendChild(d);
+  document.body.appendChild(d);setTimeout(()=>{try{d.remove()}catch(e){}},9000);
   document.getElementById('pwax').onclick=()=>PWA.hide();
   const i=document.getElementById('pwai');
   if(i)i.onclick=async()=>{try{await PWA.deferred.prompt();await PWA.deferred.userChoice}catch(e){}PWA.deferred=null;PWA.hide()};
@@ -115,11 +115,11 @@ side(p,active){
  let main='',edu='',more='';
  if(a){
   main=item('admin.html','لوحة التحكم',ICO.dash,'admin');
-  edu=item('admin.html#content','إدارة المحتوى',ICO.book,'content')+item('admin.html#students','إدارة الطلاب',ICO.users,'students')+item('admin.html#qa','الأسئلة',ICO.ask,'qa')+item('admin.html#stats','الإحصائيات',ICO.chart,'stats');
+  edu=item('admin.html#content','إدارة المحتوى',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','إدارة الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','الأسئلة',ICO.ask,'qa')+item('admin.html#stats','الإحصائيات',ICO.chart,'stats');
   more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else if(par){
   main=item('parent.html','لوحة التحكم',ICO.home,'parent');
-  edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress');
+  edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults').replace('</a>','<b class="cnt" data-cnt="kids" hidden></b></a>')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress');
   more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else{
   main=item('lessons.html','لوحة التحكم',ICO.home,'lessons');
@@ -145,5 +145,15 @@ wireShell(){
  if(sc)sc.onclick=close;
  document.querySelectorAll('.side .snav, .side .brand').forEach(el=>el.addEventListener('click',close));
  if(th)th.onclick=()=>{const d=document.body.classList.toggle('dark');try{localStorage.setItem('ak-theme',d?'dark':'light')}catch(e){}};
- try{if(localStorage.getItem('ak-theme')==='dark')document.body.classList.add('dark')}catch(e){}}
+ try{if(localStorage.getItem('ak-theme')==='dark')document.body.classList.add('dark')}catch(e){}
+ const put=(k,n)=>{const el=document.querySelector('[data-cnt="'+k+'"]');if(!el)return;if(!n||n<1){el.hidden=true;return}el.textContent=n;el.hidden=false};
+ (async()=>{try{
+   if(document.querySelector('[data-cnt="students"]')){
+     const r1=await sb.from('profiles').select('id',{count:'exact',head:true}).neq('role','admin');
+     const r2=await sb.from('lessons').select('id',{count:'exact',head:true});
+     put('students',r1.count);put('lessons',r2.count);
+   }else if(document.querySelector('[data-cnt="kids"]')){
+     const r=await sb.rpc('parent_overview');
+     const n=(r.data&&r.data.children)?r.data.children.length:0;put('kids',n);
+   }}catch(e){}})()}
 };

@@ -441,3 +441,20 @@ body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
   .auth{padding:18px 14px 28px}
   .auth-art{display:none}
 }
+
+/* دراور: مسافات متوازنة + براند بمسافة كافية */
+.side .brand{gap:12px}
+.side .brand .brand-t{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;
+  background:#f0e6d8;color:#6d1a36;font-size:.74rem;font-weight:800;margin-inline-start:auto}
+.side .cnt[hidden]{display:none}
+@media(max-width:991px){
+  .side{padding:14px 0 18px}
+  .side .brand{padding:0 16px 12px;margin-bottom:4px}
+  .side .side-lbl{padding:12px 20px 4px}
+  .side .snav-row{padding:0 10px 2px}
+  .side .sep{min-height:6px;margin:6px 16px}
+  .side-prof{padding:12px 16px 4px;margin-top:0}
+}
+/* شريط تثبيت التطبيق: مش عايم فوق المحتوى */
+.pwab{left:12px;right:12px;bottom:12px;border-radius:16px;box-shadow:0 6px 18px rgba(74,21,38,.12)}
