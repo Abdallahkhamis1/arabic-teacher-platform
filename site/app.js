@@ -101,6 +101,7 @@ async me(needAdmin){
  const [{data:p},sv]=await Promise.all([sb.from('profiles').select('*').eq('id',ses.user.id).single(),sb.rpc('session_valid')]);
  if(sv&&sv.data===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1';return null}
  if(!p){await sb.auth.signOut();location.href='login.html';return null}
+ if(p.full_name)p.full_name=akNameFix(p.full_name);
  if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
  if(p.role!=='admin'){const chk=async()=>{const {data:ok}=await sb.rpc('session_valid');if(ok===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1'}};if(!window.__sv)window.__sv=setInterval(chk,40000)}
  if(needAdmin&&p.role!=='admin'){location.href=APP.home(p);return null}
@@ -151,7 +152,7 @@ side(p,active){
  const avst=avu?' data-avp="'+APP.esc(avu)+'"':'';
  setTimeout(()=>APP.hydrateAvatars(),0);
  const logo=a?`<a class="brand" href="admin.html"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">أ/ عبد الله خميس</span></a>`
-  :`<a class="brand" href="${APP.home(p)}"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">${APP.esc((p.full_name||'').trim().split(/\s+/)[0]||'المنصة')}</span></a>`;
+  :`<a class="brand" href="${APP.home(p)}"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">${APP.esc((APP.name(p.full_name||'')||'').split(/\s+/)[0]||'المنصة')}</span></a>`;
  const item=(href,label,icon,key)=>`<a class="snav ${active===key?'on':''}" href="${href}">${icon}<span>${label}</span></a>`;
  const grp=(t,html)=>html?`<span class="side-lbl">${t}</span><nav class="snav-row">${html}</nav>`:'';
  let main='',edu='',more='';
@@ -170,7 +171,7 @@ side(p,active){
  }
  const T={admin:'لوحة التحكم',lessons:'لوحة التحكم',parent:'بوابة ولي الأمر',results:(a?'نتائج الطلاب':(par?'نتائج الابن':'نتائجي')),progress:'تطور المستوى',watch:'متابعة المشاهدة',questions:'رسائل الطلاب',settings:'الإعدادات'};
  const title=T[active]||'لوحة التحكم';
- const prof=`<div class="side-prof"><span class="avatar"${avst}>${APP.esc(ini)}</span><div class="sp-b"><b>${APP.esc(p.full_name||'')}</b><small>${a?'معلم اللغة العربية':(par?'ولي أمر':'طالب')}</small></div></div>`;
+ const prof=`<div class="side-prof"><span class="avatar"${avst}>${APP.esc(ini)}</span><div class="sp-b"><b>${APP.esc(APP.name(p.full_name||''))}</b><small>${a?'معلم اللغة العربية':(par?'ولي أمر':'طالب')}</small></div></div>`;
  setTimeout(()=>APP.wireShell(),0);
  return `<div class="mbar"><button class="mburger" id="mburger" aria-label="القائمة" aria-expanded="false">${ICO.menu}</button><b class="mtitle">${title}</b><span class="mspacer" aria-hidden="true"></span></div>
  <div class="mscrim" id="mscrim" hidden></div>
@@ -397,4 +398,31 @@ try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.ofTotal=akOfTotal}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
  A.enhanceSelects=enhance;
+})();
+
+/* ===== اسم المعلم: «أ/» بس، والاسم «عبد الله» كلمتين — حارس على مستوى الصفحة ===== */
+const akNameFix=v=>String(v==null?'':v)
+  .replace(/الأستاذة|الأستاذ|الاستاذة|الاستاذ/g,'أ/')
+  .replace(/أ\.\s*/g,'أ/ ')
+  .replace(/أ\/\s*/g,'أ/ ')
+  .replace(/عبدالله/g,'عبد الله')
+  .replace(/\s{2,}/g,' ').trim();
+function akTextFix(root){
+  if(!root||!document.createTreeWalker)return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
+  while((n=w.nextNode())){
+    var p=n.parentNode;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))continue;
+    var t=n.nodeValue;
+    if(t&&(t.indexOf('الأستاذ')>-1||t.indexOf('الاستاذ')>-1||t.indexOf('عبدالله')>-1||t.indexOf('أ/')>-1||t.indexOf('أ.')>-1)){
+      var v=akNameFix(t);
+      if(v!==t)n.nodeValue=v;
+    }
+  }
+}
+try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.name=akNameFix;A.nameFix=akTextFix;window.APP=A}}catch(e){}
+(function(){
+  function run(){try{akTextFix(document.body)}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  var raf=0;
+  try{new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(function(){raf=0;run()})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
 })();
