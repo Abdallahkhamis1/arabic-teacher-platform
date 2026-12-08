@@ -160,6 +160,38 @@ wireShell(){
    }}catch(e){}})()}
 };
 
+// نافذة منبثقة بهوية المنصة تحل مكان alert/prompt/confirm
+// تُرجع نص الإدخال، أو null عند الإلغاء، وtrue/false في نوافذ التأكيد
+APP.modal=function(o){
+ o=o||{};
+ return new Promise(function(resolve){
+  var prev=document.activeElement;
+  var ov=document.createElement('div');ov.className='akm-ov';
+  var card=document.createElement('div');card.className='akm'+(o.danger?' danger':'');
+  card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',o.title||'');
+  var inp=o.input?'<div class="field"><label for="akmIn">'+APP.esc(o.label||'')+'</label><input id="akmIn" type="'+APP.esc(o.type||'text')+'" value="'+APP.esc(o.value||'')+'" placeholder="'+APP.esc(o.placeholder||'')+'"'+(o.maxlength?' maxlength="'+o.maxlength+'"':'')+' autocomplete="off"></div><p class="akm-err" id="akmErr" hidden></p>':'';
+  card.innerHTML='<div class="akm-head"><h4>'+APP.esc(o.title||'')+'</h4></div><div class="akm-body">'+(o.text?'<p>'+APP.esc(o.text)+'</p>':'')+inp+'</div><div class="akm-foot">'+(o.cancel===false?'':'<button class="btn" id="akmNo" type="button">'+APP.esc(o.cancelText||'إلغاء')+'</button>')+'<button class="btn '+(o.danger?'btn-d':'btn-p')+'" id="akmYes" type="button">'+APP.esc(o.okText||'حسنًا')+'</button></div>';
+  ov.appendChild(card);document.body.appendChild(ov);document.body.classList.add('akm-open');
+  var field=document.getElementById('akmIn'),err=document.getElementById('akmErr'),closed=false;
+  function close(v){if(closed)return;closed=true;document.removeEventListener('keydown',key);document.body.classList.remove('akm-open');ov.remove();try{prev&&prev.focus&&prev.focus()}catch(e){}resolve(v)}
+  function fail(t){if(err){err.textContent=t;err.hidden=false}if(field){field.focus();field.select()}}
+  function yes(){
+   if(field){var v=field.value.trim();
+    if(!o.optional&&!v)return fail(o.requiredText||'هذا الحقل مطلوب');
+    if(o.minlength&&v.length<o.minlength)return fail(o.minText||('أقل من '+o.minlength+' حروف'));
+    if(o.validate){var m=o.validate(v);if(m)return fail(m)}
+    return close(v)}
+   close(true)}
+  function no(){close(o.input?null:false)}
+  function key(e){if(e.key==='Escape'){e.preventDefault();no()}else if(e.key==='Enter'&&field&&document.activeElement===field){e.preventDefault();yes()}}
+  document.getElementById('akmYes').onclick=yes;
+  var nb=document.getElementById('akmNo');if(nb)nb.onclick=no;
+  ov.onclick=function(e){if(e.target===ov)no()};
+  document.addEventListener('keydown',key);
+  setTimeout(function(){if(field){field.focus();field.select()}else{var y=document.getElementById('akmYes');y&&y.focus()}},40);
+ });
+};
+
 /* إخفاء الأقسام الفارغة: القسم يظهر فقط لو فيه بيانات حقيقية */
 (function(){
  const MAIN=['qbody','root','list'];

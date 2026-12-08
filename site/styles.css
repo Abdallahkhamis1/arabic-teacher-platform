@@ -333,3 +333,18 @@ body.botopen .botfab{display:none}
 .fabwrap.away{transform:translateY(90px);opacity:0;pointer-events:none}
 .fabwrap .botfab{width:52px;height:52px;min-height:52px;padding:0;display:grid;place-items:center;border-radius:50%}
 .fabwrap .fabx{position:absolute;top:-6px;right:-6px;width:20px;height:20px;font-size:12px;display:grid;place-items:center;padding:0}
+
+/* نافذة منبثقة بهوية المنصة */
+.akm-ov{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:#142541b0;backdrop-filter:blur(3px)}
+.akm{width:min(430px,100%);background:var(--card);border:1px solid #bd945466;border-radius:22px;box-shadow:0 26px 60px #14254155;overflow:hidden;animation:akmIn .28s var(--ease)}
+@keyframes akmIn{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.akm-head{background:linear-gradient(135deg,var(--b1),var(--b2));color:#f5f1e9;padding:15px 20px}
+.akm-head h4{margin:0;color:#f5f1e9;font-size:1.05rem;font-weight:800}
+.akm-body{padding:18px 20px 2px}
+.akm-body p{margin:0 0 14px;line-height:1.85;color:var(--ink)}
+.akm-foot{display:flex;gap:10px;padding:8px 20px 18px}
+.akm-foot .btn{flex:1;min-height:44px;padding:10px 16px}
+.akm-err{color:#b3261e;font-size:.86rem;margin:8px 2px 0}
+.btn-d{color:#fff;background:linear-gradient(135deg,#8c1f2b,#b3261e);border-color:#8c1f2b;box-shadow:0 10px 24px #8c1f2b33}
+body.akm-open{overflow:hidden}
+@media(max-width:420px){.akm-foot{gap:8px}.akm-foot .btn{padding:10px 8px;font-size:.95rem}}
