@@ -1,36 +1,30 @@
-/* ===== منصة أ/ عبد الله خميس — الهوية البصرية (المصدر الوحيد للألوان والخطوط) =====
-   هوية «مصر القديمة»: حجر جيري دافئ + أزرق لازوردي + ذهب فرعوني + طيني محروق.
-   خلفيات فاتحة فقط. تبديل الهوية = تعديل هذا الملف وحده. */
+/* ===== منصة أ/ عبد الله خميس — الهوية البصرية (المصدر الوحيد للألوان والخطوط) ===== */
 :root{
-  /* العلامة */
-  --wine:#1f4e79;      /* الأزرق المصري (اللازورد) — الأساسي */
-  --wine2:#2a6c9e;     /* أزرق أفتح للتدرجات */
-  --deep:#16324a;      /* أزرق غامق للعناوين والنصوص القوية */
-  --gold:#b5772a;      /* الذهب/المغرة */
-  --gold2:#dfc07a;     /* ذهبي فاتح */
-  --gold-soft:#f6e9ce; /* خلفية ذهبية هادئة */
-  --gold-ink:#8a5a16;  /* نص ذهبي قابل للقراءة */
-  --clay:#a8542f;      /* الطيني المحروق (لمسة ثالثة) */
-  --bg:#fbf6ea;        /* الحجر الجيري الدافئ (خلفية الصفحات) */
-  --card:#fffdf7;      /* خلفية الكروت */
-  --line:#e3d8c3;      /* الحدود */
-  --ink:#241f1a;       /* النص الأساسي */
-  --mute:#6b6257;      /* النص الثانوي */
+  /* العلامة: عنابي + ذهبي + عاجي */
+  --wine:#6d1a36;      /* العنابي الأساسي */
+  --wine2:#9a2b4f;     /* عنابي أفتح للتدرجات */
+  --deep:#4d1026;      /* العنابي الغامق (العناوين والنصوص القوية) */
+  --gold:#b88a2e;      /* الذهبي */
+  --gold2:#e0bd6a;     /* الذهبي الفاتح */
+  --gold-soft:#f4e6ce; /* خلفية ذهبية هادئة */
+  --gold-ink:#8a5a12;  /* نص ذهبي قابل للقراءة */
+  --bg:#faf6ef;        /* العاجي (خلفية الصفحات) */
+  --card:#fffdf9;      /* خلفية الكروت */
+  --line:#e8dcc6;      /* الحدود */
+  --ink:#2a1a20;       /* النص الأساسي */
+  --mute:#6e5a60;      /* النص الثانوي */
   /* أسماء متوافقة مع بقية الملفات */
   --b1:var(--wine); --b2:var(--wine2); --b0:var(--deep);
   --primary:var(--wine); --primary-hover:var(--wine2); --primary-dark:var(--deep);
   --bg-card:var(--card); --gold-light:var(--gold-soft);
   --text:var(--ink); --text-muted:var(--mute); --muted:var(--mute); --border:var(--line);
   --navy:var(--wine); --navy2:var(--wine2); --cream:var(--bg); --paper:var(--card);
-  --green:#2f6b4f; --red:#9c3b34; --gold-l:var(--gold2); --blue:var(--wine2);
-  /* حالات */
-  --ok:#2f6b4f; --ok-bg:#e8f1ec; --warn:#9a6a12; --warn-bg:#fbf1dc;
-  --danger:#9c3b34; --danger-bg:#f8e7e4; --info:#1f4e79; --info-bg:#e7eef5;
+  --green:#2f6b3d; --red:#8d2f2f; --gold-l:var(--gold2); --blue:#8a6a3a;
   /* الظلال والحركة */
-  --sh:0 10px 30px #16324a12; --shadow:0 8px 28px #16324a12; --shadow-lg:0 20px 50px #16324a1f;
+  --sh:0 10px 30px #4d102614; --shadow:0 8px 28px #4d102614; --shadow-lg:0 20px 50px #4d102624;
   --radius:16px; --radius-lg:24px;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.5,.5,1);
   /* الخطوط */
-  --font-body:"IBM Plex Sans Arabic",Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-head:"Reem Kufi",Cairo,system-ui,sans-serif;
 }

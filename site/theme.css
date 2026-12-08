@@ -1,8 +1,8 @@
 /* ===== ضبط الهوية على كل الصفحات (يُحمَّل بعد styles.css و ui.css) ===== */
-body{font-family:var(--font-body);color:var(--ink);background-color:var(--bg);background-image:radial-gradient(#b5772a1f 1px,transparent 1.2px)}
+body{font-family:var(--font-body);color:var(--ink);background-color:var(--bg);background-image:radial-gradient(#b88a2e1f 1px,transparent 1.2px)}
 h1,h2,h3,h4,h5,h6,.brand-t,.brand-name,.side .brand-t,.sup strong,.photo-caption strong,.sh h2,.panel-head h3,.cta h2,.mark{font-family:var(--font-head)!important;letter-spacing:0}
 input,select,textarea,button,.btn,.snav,.chip,option{font-family:var(--font-body)}
-::selection{background:#dfc07a55;color:var(--deep)}
+::selection{background:#e0bd6a55;color:var(--deep)}
 
 /* --- صفحة الدخول: براند واضح ومضغوط على الموبايل --- */
 @media(max-width:991px){
@@ -25,8 +25,3 @@ body.landing .fabwrap{display:none!important}
  .auth .auth-box{width:100%;max-width:460px;margin:0 auto!important;padding:6px 14px 0!important}
 }
 
-/* ===== شريط الحضارة: ثلاث شرائط (لازورد / ذهب / طيني) أعلى كل صفحة ===== */
-body:before{content:"";position:fixed;top:0;right:0;left:0;height:6px;z-index:96;pointer-events:none;
- background:linear-gradient(90deg,var(--wine) 0 34%,var(--gold) 34% 67%,var(--clay) 67% 100%)}
-.frieze{height:6px;border-radius:99px;margin:26px auto;max-width:180px;
- background:linear-gradient(90deg,var(--wine) 0 34%,var(--gold) 34% 67%,var(--clay) 67% 100%);opacity:.85}
