@@ -41,7 +41,7 @@
     <button class="auth-btn" id="go" type="submit">دخول</button>
    </form>
    <p class="auth-foot"><a href="#" id="forgot">نسيت كلمة المرور؟</a> · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع الدعم</a></p>
-   <p class="auth-foot"><a href="index.html">العودة إلى الصفحة الرئيسية</a></p>
+   
   </div>
  </div>
 </div>
@@ -156,4 +156,20 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
 $('forgot').onclick=e=>{e.preventDefault();$('msg').innerHTML='<div class="ok">نسيت كلمة المرور؟ تحدّث مع المدرس عبر «تواصل مع الدعم»، وسيُعيّن لك كلمة مرور جديدة من لوحته، ثم يمكنك تغييرها بنفسك من صفحتك.</div>'};
 if(new URLSearchParams(location.search).get('new'))set('up');
 document.querySelectorAll('#msg .err').length||0;
+</script><script>
+(function(){
+ const roles=document.getElementById('roles'),up=document.getElementById('upfields');
+ const t1=document.getElementById('t1'),t2=document.getElementById('t2');
+ function sync(){
+  const signup=up&&!up.hidden;
+  if(roles){
+   roles.classList.toggle('compact',!!signup);
+   if(signup&&up.firstChild!==roles)up.insertBefore(roles,up.firstChild);
+   roles.style.display=signup?'flex':'none';
+  }
+ }
+ if(t1)t1.addEventListener('click',()=>setTimeout(sync,0));
+ if(t2)t2.addEventListener('click',()=>setTimeout(sync,0));
+ setTimeout(sync,60);
+})();
 </script></body></html>
