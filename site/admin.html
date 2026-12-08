@@ -43,7 +43,7 @@
 <div class="field"><label>رقم الموبايل</label><input id="na_p" dir="ltr" inputmode="tel"></div>
 <div class="field"><label>رقم ولي الأمر</label><input id="na_g" dir="ltr" inputmode="tel"></div>
 <div class="field"><label>الصف</label><select id="na_gr"><option value="1">الأول الإعدادي</option><option value="2">الثاني الإعدادي</option><option value="3">الثالث الإعدادي</option></select></div>
-<div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="na_pw" dir="ltr" autocomplete="off"></div>
+<div class="field"><label>كلمة المرور (٨ أحرف على الأقل)</label><input id="na_pw" dir="ltr" autocomplete="off"></div>
 <button class="btn btn-p btn-sm" id="na_b">إضافة الطالب</button><p class="note">حساب ولي الأمر يُفتح تلقائيًا برقم ولي الأمر، ويدخل به من غير كلمة مرور.</p></div>
 <div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الصف</th><th>الحالة</th><th>تليجرام</th><th></th></tr></thead><tbody id="st"></tbody></table></div><div class="panel" id="parPanel" hidden><h3>أولياء الأمور</h3><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الأبناء</th><th>الحالة</th></tr></thead><tbody id="pt"></tbody></table></div></div></section>
 <section id="tr2" hidden><div id="rlist"></div></section>
@@ -86,6 +86,7 @@ const route=()=>showView(HASH[(location.hash||'').slice(1)]||'ov');
 window.addEventListener('hashchange',route);
 document.querySelectorAll('[data-go="s"]').forEach(a=>a.onclick=e=>{e.preventDefault();location.hash='students'});
 const yid=s=>{const m=String(s).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(String(s).trim().length===11?String(s).trim():'')};
+ const mb=n=>{const v=(+n||0)/1048576;const t=v<10?(Math.round(v*10)/10).toFixed(1):String(Math.round(v));return (APP&&APP.arNum)?APP.arNum(t).replace('.','٫'):t};
 
 async function loadTree(){const {data:us}=await sb.from('units').select('*,lessons(*)').order('pos').order('created_at');
  const units=us||[];
@@ -177,26 +178,26 @@ async function filesPanel(lid,boxId){const box=$(boxId||('ex-'+lid));const {data
  const used=await storageUsed();const pc=Math.min(100,Math.round(used*100/STORAGE_LIMIT));
  box.innerHTML=`<div class="panel"><h3>ملفات الحصة</h3>
  <div class="pbar"><i style="width:${pc}%"></i></div>
- <p class="note">المساحة المستخدمة: ${mb(used)} ميجابايت من 1024 ميجابايت (${pc}%).</p>
+ <p class="note">المساحة المستخدمة: ${mb(used)} ميجابايت من ١٠٢٤ ميجابايت (${APP.arNum(pc)}٪).</p>
  ${(fs||[]).map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><span class="note">${f.size_bytes?mb(f.size_bytes)+' ميجابايت':''}</span><button class="btn btn-sm" data-df="${f.id}" data-p="${APP.esc(f.path)}">حذف</button></div>`).join('')||'<p class="empty">لا توجد ملفات.</p>'}
- <div class="field"><label>رفع ملف PDF (حتى 50 ميجابايت)</label><input type="file" id="pf" accept="application/pdf" class="filein"><label class="btn btn-sm filebtn" for="pf">اختيار ملف</label><p class="note" id="pfs">لم يُختر ملف بعد.</p></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
+ <div class="field"><label>رفع ملف PDF (حتى ٥٠ ميجابايت)</label><input type="file" id="pf" accept="application/pdf" class="filein"><label class="btn btn-sm filebtn" for="pf">اختيار ملف</label><p class="note" id="pfs">لم يُختر ملف بعد.</p></div><button class="btn btn-p btn-sm" id="pu">رفع</button></div>`;
  box.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{await sb.storage.from('lesson-files').remove([b.dataset.p]);await sb.from('lesson_files').delete().eq('id',b.dataset.df);filesPanel(lid,boxId)});
  const pf=box.querySelector('#pf');
  const showPick=()=>{const f=pf.files[0];const el=box.querySelector('#pfs');
   if(!f){el.textContent='لم يُختر ملف بعد.';return false}
   if(!f.size){el.textContent='جارٍ قراءة الملف…';return false}
-  el.textContent='حجم الملف: '+mb(f.size)+' ميجابايت. ستكون المساحة بعد الرفع '+mb(used+f.size)+' ميجابايت من 1024.';return true};
+  el.textContent='حجم الملف: '+mb(f.size)+' ميجابايت. ستكون المساحة بعد الرفع '+mb(used+f.size)+' ميجابايت من ١٠٢٤.';return true};
  pf.onchange=()=>{if(showPick())return;let n=0;const t=setInterval(()=>{n++;if(showPick()||n>15)clearInterval(t)},200)};
  box.querySelector('#pu').onclick=async()=>{const f=pf.files[0];if(!f)return APP.toast('اختر ملفًا أولًا');
  const btn=box.querySelector('#pu');
- if(f.size>50*MB)return APP.toast('حجم الملف '+mb(f.size)+' ميجابايت، والحد الأقصى للملف الواحد 50 ميجابايت. اضغط الملف أو قسّمه ثم ارفعه.');
- if(used+f.size>STORAGE_SAFE)return APP.toast('لا توجد مساحة كافية: المستخدم '+mb(used)+' ميجابايت من 1024، وحجم الملف '+mb(f.size)+' ميجابايت. احذف ملفات قديمة أو ارفع ملفًا أصغر.');
+ if(f.size>50*MB)return APP.toast('حجم الملف '+mb(f.size)+' ميجابايت، والحد الأقصى للملف الواحد ٥٠ ميجابايت. اضغط الملف أو قسّمه ثم ارفعه.');
+ if(used+f.size>STORAGE_SAFE)return APP.toast('لا توجد مساحة كافية: المستخدم '+mb(used)+' ميجابايت من ١٠٢٤، وحجم الملف '+mb(f.size)+' ميجابايت. احذف ملفات قديمة أو ارفع ملفًا أصغر.');
  const path=lid+'/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
  btn.disabled=true;btn.textContent='جارٍ الرفع…';
  const {error}=await sb.storage.from('lesson-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
  btn.disabled=false;btn.textContent='رفع';
  if(error){const m=String(error.message||'');
-  if(/exceeded|quota|too large|413|Payload/i.test(m))return APP.toast('تعذّر الرفع: المساحة المتاحة لا تكفي. المستخدم '+mb(used)+' ميجابايت من 1024، وحجم الملف '+mb(f.size)+' ميجابايت. احذف ملفات قديمة ثم أعد المحاولة.');
+  if(/exceeded|quota|too large|413|Payload/i.test(m))return APP.toast('تعذّر الرفع: المساحة المتاحة لا تكفي. المستخدم '+mb(used)+' ميجابايت من ١٠٢٤، وحجم الملف '+mb(f.size)+' ميجابايت. احذف ملفات قديمة ثم أعد المحاولة.');
   return APP.toast('تعذّر رفع الملف. تحقّق من الاتصال ثم أعد المحاولة.')}
  const {error:e2}=await sb.from('lesson_files').insert({lesson_id:lid,name:f.name,path,size_bytes:f.size});
  if(e2)return APP.toast('تم رفع الملف لكن تعذّر إضافته إلى الحصة. أعد المحاولة.');
@@ -274,7 +275,7 @@ async function loadKB(){
  $('klist').innerHTML=(ks||[]).map(k=>`<div class="panel"><b>${APP.esc(k.title)}</b><p>${APP.esc(k.answer)}</p><p class="note">${APP.esc(k.keywords)}</p><button class="btn btn-sm" data-dk="${k.id}">حذف</button></div>`).join('')||'<div class="empty">لم تضف معلومات بعد.</div>';
  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=async()=>{await sb.from('bot_kb').delete().eq('id',b.dataset.dk);loadKB()});
  const {data:us}=await sb.from('bot_unanswered').select('*').eq('status','open').order('last_at',{ascending:false}).limit(50);
- $('unans').innerHTML=(us||[]).map(x=>`<div class="panel"><b>${APP.esc(x.question)}</b><p class="note">تكرر ${x.hits||1} مرة · عدد الطلاب ${(x.askers||[]).length} · ${APP.fmt(x.last_at||x.created_at)}</p>
+ $('unans').innerHTML=(us||[]).map(x=>`<div class="panel"><b>${APP.esc(x.question)}</b><p class="note">تكرر ${APP.arNum(x.hits||1)} مرة · عدد الطلاب ${APP.arNum((x.askers||[]).length)} · ${APP.fmt(x.last_at||x.created_at)}</p>
  <div class="field"><label>إجابتك: تُضاف إلى معلومات المساعد وتصل إلى الطلاب</label><textarea id="ua-${x.id}"></textarea></div>
  <div class="field"><label>صيغ أخرى للسؤال (اختياري، مفصولة بمسافة)</label><input id="uk-${x.id}"></div>
  <button class="btn btn-p btn-sm" data-ua="${x.id}">إرسال الإجابة</button> <button class="btn btn-sm" data-du2="${x.id}">حذف</button></div>`).join('')||'<div class="empty">لا توجد أسئلة بانتظار الإجابة.</div>';
@@ -363,9 +364,9 @@ $('bcSend').onclick=async()=>{
  b.disabled=false;b.textContent='إرسال الرسالة';
  if(!r.ok){$('bcResult').innerHTML='<p class="empty">'+APP.esc((r.j&&r.j.message)||'تعذّر الإرسال')+'</p>';return APP.toast((r.j&&r.j.message)||'تعذّر الإرسال')}
  const j=r.j;
- $('bcResult').innerHTML='<div class="row-item"><div class="ri-b"><b>وصل '+j.sent+' من '+j.total+'</b><small>'+(j.failed?('فشل '+j.failed):'كل الرسائل وصلت')+'</small></div></div>'
+ $('bcResult').innerHTML='<div class="row-item"><div class="ri-b"><b>وصل '+APP.arNum(j.sent)+' من '+APP.arNum(j.total)+'</b><small>'+(j.failed?('فشل '+APP.arNum(j.failed)):'كل الرسائل وصلت')+'</small></div></div>'
   +((j.fails&&j.fails.length)?('<div class="bc-fails"><b>لم تُسلَّم إلى:</b>'+j.fails.map(f=>'<div class="row-item"><div class="ri-b"><b>'+APP.esc(f.name)+'</b><small>'+APP.esc(f.reason)+'</small></div></div>').join('')+'</div>'):'');
- APP.toast('وصلت الرسالة إلى '+j.sent+' من '+j.total);
+ APP.toast('وصلت الرسالة إلى '+APP.arNum(j.sent)+' من '+APP.arNum(j.total));
  $('bcTx').value='';$('bcCnt').textContent='٠ من ١٠٠٠';
  loadBroadcast();
 };
@@ -374,7 +375,7 @@ loadTree();route();
 
 function loadTg(ps,TL){sb.from('tg_settings').select('k,v').then(({data})=>{(data||[]).forEach(r=>{if(r.k==='gate')$('tgGate').value=r.v;if(r.k==='mismatch')$('tgMis').value=r.v})});
 const stu=ps.filter(x=>x.role==='student');const n=stu.filter(x=>TL[x.id]).length;
- $('tgStat').textContent='الطلاب المفعّل لهم تليجرام: '+n+' من '+stu.length;
+ $('tgStat').textContent='الطلاب المفعّل لهم تليجرام: '+APP.arNum(n)+' من '+APP.arNum(stu.length);
  $('tgTo').innerHTML='<option value="all">جميع الطلاب المفعّلين</option>'+stu.filter(x=>TL[x.id]).map(x=>`<option value="${x.id}">${APP.esc(x.full_name)}</option>`).join('');
  document.querySelectorAll('[data-ul]').forEach(b=>b.onclick=async()=>{const r=await authFn('/api/tg-approve',{op:'unlock',student_id:b.dataset.ul});APP.toast(r.ok?'تم فتح القفل لهذا الطالب':(r.j.message||'تعذّر'));loadStudents()});document.querySelectorAll('[data-tgn]').forEach(b=>b.onclick=()=>{$('tgTo').value=b.dataset.tgn;$('tgPanel').scrollIntoView({behavior:'smooth'});$('tgTx').focus()});
  sb.from('telegram_reviews').select('*').eq('resolved',false).order('created_at',{ascending:false}).then(({data:rv})=>{const nm=Object.fromEntries(ps.map(x=>[x.id,x.full_name]));
@@ -383,7 +384,7 @@ const stu=ps.filter(x=>x.role==='student');const n=stu.filter(x=>TL[x.id]).lengt
 ['tgGate:gate','tgMis:mismatch'].forEach(x=>{const [i,k]=x.split(':');$(i).onchange=async()=>{const {error}=await sb.from('tg_settings').update({v:$(i).value}).eq('k',k);APP.toast(error?'تعذّر الحفظ':'تم حفظ الإعداد')}});
 document.getElementById('tgSend').onclick=async()=>{const t=$('tgTx').value.trim(),to=$('tgTo').value;if(t.length<2)return APP.toast('اكتب نص الإشعار');
  const b=$('tgSend');b.disabled=true;const r=await authFn('/api/tg-send',to==='all'?{all:true,text:t}:{student_id:to,text:t});b.disabled=false;
- if(r.ok){APP.toast('تم الإرسال إلى '+r.j.sent+' من '+r.j.total);$('tgTx').value=''}else APP.toast(r.j.message||'تعذّر الإرسال')};
+ if(r.ok){APP.toast('تم الإرسال إلى '+APP.arNum(r.j.sent)+' من '+APP.arNum(r.j.total));$('tgTx').value=''}else APP.toast(r.j.message||'تعذّر الإرسال')};
 async function authFn(path,body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,j}}
 document.getElementById('na_b').onclick=async()=>{const b=document.getElementById('na_b');b.disabled=true;
  const g=i=>document.getElementById(i).value.trim();

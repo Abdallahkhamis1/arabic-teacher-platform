@@ -3,17 +3,17 @@
 <h1>الإعدادات</h1>
 <div id="msg"></div>
 <div class="panel"><h3>بياناتي</h3>
-<div class="field"><label>صورتي</label><div class="avrow"><span class="avatar" id="pvw">؟</span><input type="file" id="pf" accept="image/*" class="filein"><label class="btn btn-sm filebtn" for="pf">اختيار صورة</label><button class="btn btn-sm" id="pfb">رفع الصورة</button></div><p class="note">صورة واضحة، وأقل من 3 ميجابايت.</p></div>
+<div class="field"><label>صورتي</label><div class="avrow"><span class="avatar" id="pvw">؟</span><input type="file" id="pf" accept="image/*" class="filein"><label class="btn btn-sm filebtn" for="pf">اختيار صورة</label><button class="btn btn-sm" id="pfb">رفع الصورة</button></div><p class="note">صورة واضحة، وأقل من ٣ ميجابايت.</p></div>
 <div class="field"><label>الاسم بالكامل</label><input id="fn"></div>
 
 <div class="field"><label>رقم الهاتف</label><input id="ph" dir="ltr" inputmode="tel"></div>
-<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gph" dir="ltr" inputmode="tel" placeholder="01XXXXXXXXX"><p class="note">هذا الرقم هو مفتاح بوابة ولي الأمر لمتابعة مستواك، ولا يظهر لبقية الطلاب.</p></div>
+<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gph" dir="ltr" inputmode="tel" placeholder="٠١xxxxxxxxx"><p class="note">هذا الرقم هو مفتاح بوابة ولي الأمر لمتابعة مستواك، ولا يظهر لبقية الطلاب.</p></div>
 <div class="field"><label>المحافظة</label><select id="gv"></select></div>
 <div class="field"><label>الصف</label><input id="gd" disabled></div>
 <button class="btn btn-p btn-sm" id="sv">حفظ البيانات</button>
 <p class="note">لتغيير الصف تواصل مع المدرس.</p></div>
 <div class="panel"><h3>كلمة المرور</h3>
-<div class="field"><label>كلمة مرور جديدة (8 أحرف على الأقل)</label><input type="password" id="np" autocomplete="new-password"></div>
+<div class="field"><label>كلمة مرور جديدة (٨ أحرف على الأقل)</label><input type="password" id="np" autocomplete="new-password"></div>
 <button class="btn btn-p btn-sm" id="npb">تغيير كلمة المرور</button></div>
 <div class="panel"><h3>مساعد المنصة</h3><p class="note">الزر العائم للمساعد يمكن إخفاؤه وإظهاره من هنا.</p><button class="btn btn-sm" id="botTog">إظهار الزر العائم</button></div>
 <div class="panel"><h3>الحساب</h3><button class="btn btn-sm" id="lo">تسجيل الخروج</button></div>
@@ -55,7 +55,7 @@ async function paintAv(p){const v=document.getElementById('pvw');if(!v)return;co
   if(data&&data.signedUrl){v.textContent='';v.style.backgroundImage='url('+data.signedUrl+')';v.style.backgroundSize='cover';v.style.backgroundPosition='center';return}}
  v.style.backgroundImage='none';const n=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');v.textContent=n||'ط'}
 document.getElementById('pfb').onclick=async()=>{const f=document.getElementById('pf').files[0];if(!f)return APP.toast('اختر صورة');
- if(f.size>3*1024*1024)return APP.toast('الصورة أكبر من 3 ميجابايت');
+ if(f.size>3*1024*1024)return APP.toast('الصورة أكبر من ٣ ميجابايت');
  const b=document.getElementById('pfb');b.disabled=true;b.textContent='جارٍ الرفع…';
  const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
  const path=p.id+'/'+Date.now()+'.'+ext;
