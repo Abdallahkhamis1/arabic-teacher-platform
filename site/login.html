@@ -172,4 +172,11 @@ document.querySelectorAll('#msg .err').length||0;
  if(t2)t2.addEventListener('click',()=>setTimeout(sync,0));
  setTimeout(sync,60);
 })();
+</script><script>
+(function(){
+ const m=document.getElementById('msg');
+ const clear=()=>{if(m)m.innerHTML=''};
+ ['ident','password','name','uname','phone','gphone','pname','pphone'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',clear)});
+ ['t1','t2','rStudent','rParent'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',clear)});
+})();
 </script></body></html>
