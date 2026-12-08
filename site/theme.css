@@ -15,4 +15,4 @@ input,select,textarea,button,.btn,.snav,.chip,option{font-family:var(--font-body
  .auth-art h2{font-size:.98rem!important;margin:0!important;color:var(--deep)!important;line-height:1.35;white-space:nowrap}
  .auth-art p{font-size:.74rem!important;margin:1px 0 0!important;color:var(--mute)!important;text-align:right!important}
 }
-body.landing .fabwrap{bottom:88px}
+body.landing .fabwrap{display:none!important}

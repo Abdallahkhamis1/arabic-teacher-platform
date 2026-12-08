@@ -148,9 +148,12 @@ footer{padding:25px 0;background:#2d0616;color:#e9d8d5;font-size:11px}
  html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  .reveal{opacity:1;transform:none}
 }
+.hero h1{line-height:1.5!important}
+.hero h1 .line{overflow:visible!important;padding-block:6px;line-height:1.5}
+.hero h1 .word{line-height:1.5}
 </style>
 </head>
-<body>
+<body class="landing">
 <div class="progress" aria-hidden="true"></div>
 <header class="nav">
  <a class="brand" href="#home"><span class="brand-mark">ع</span><span class="brand-name"><small>اللغة العربية للمرحلة الإعدادية</small>منصة أ/ عبد الله خميس</span></a>
@@ -217,12 +220,10 @@ footer{padding:25px 0;background:#2d0616;color:#e9d8d5;font-size:11px}
 </section>
 
 <section class="cta" id="contact">
- <div class="wrap cta-inner"><div><h2>خطوتك الأولى نحو التفوق تبدأ الآن</h2><p>أنشئ حسابك المجاني، وابدأ أول حصة في رحلتك مع اللغة العربية.</p></div><a class="btn gold" href="login.html">إنشاء حساب مجاني <span>←</span></a></div>
+ <div class="wrap cta-inner"><div><h2>خطوتك الأولى نحو التفوق تبدأ الآن</h2><p>ادخل بحسابك وابدأ أول حصة في رحلتك مع اللغة العربية.</p></div><a class="btn gold" href="login.html">ابدأ الآن <span>←</span></a></div>
 </section>
 </main>
 <footer><div class="wrap footer-inner"><span>© أ/ عبد الله خميس — جميع الحقوق محفوظة</span><span style="display:flex;gap:14px;flex-wrap:wrap"><a href="login.html">تسجيل الدخول</a><a href="login.html?parent=1">بوابة ولي الأمر</a><a href="#" data-bot>تواصل مع مساعد المنصة</a></span></div></footer>
-<button class="whatsapp" data-bot aria-label="مساعد المنصة" title="مساعد المنصة">؟</button>
-
 <script>
 function toggleMenu(){const nav=document.getElementById('navLinks');const btn=document.querySelector('.menu');const open=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(open))}
 document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{document.getElementById('navLinks').classList.remove('open');document.querySelector('.menu').setAttribute('aria-expanded','false')}));
