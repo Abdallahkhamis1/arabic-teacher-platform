@@ -68,13 +68,8 @@ async me(needAdmin){
  const page=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
  if(p.role==='parent'&&page!=='parent'&&page!=='settings'){location.href='parent.html';return null}
  if(p.role!=='parent'&&page==='parent'){location.href=APP.home(p);return null}
- p.email=ses.user.email;p.verified=!!ses.user.email_confirmed_at||p.role==='admin';return p},
-gate(p,box){
- if(!p||p.verified)return false;
- const d=typeof box==='string'?document.getElementById(box):box;if(!d)return true;
- d.innerHTML='<div class="panel"><h3>أكّد بريدك أولًا</h3><p>أرسلنا رسالة إلى بريدك، ولا تُفتح الدروس والاختبارات قبل تأكيد العنوان.</p><button class="btn btn-p btn-sm" id="vgate">إعادة إرسال رسالة التأكيد</button></div>';
- const b=document.getElementById('vgate');if(b)b.onclick=async()=>{const {error}=await sb.auth.resend({type:'signup',email:p.email});APP.toast(error?'تعذّر الإرسال، حاول بعد قليل':'أُرسلت الرسالة مرة أخرى')};
- return true},
+ p.verified=true;return p},
+gate(p,box){return false},
 bot(){
  if(document.getElementById('botfab'))return;
  const f=document.createElement('button');f.id='botfab';f.className='botfab';f.textContent='مساعد المنصة';

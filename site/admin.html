@@ -23,7 +23,7 @@
 <div class="field"><label>وصف مختصر (اختياري)</label><textarea id="ld"></textarea></div>
 <button class="btn btn-p btn-sm" id="lb">إضافة الحصة</button></div></div>
 <div id="tree"></div><div class="card"><h3>أحدث الطلاب المسجلين <a href="#" data-go="s">عرض كل الطلاب</a></h3><div id="newestStudents"><div class="empty-state">جارٍ التحميل…</div></div></div></section>
-<section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل / البريد</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
+<section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
 <section id="tq" hidden><div id="qa"></div></section>
 <section id="te" hidden><p class="note" id="essayCtx"></p><div class="panel"><h3>إضافة سؤال مقالي</h3><div class="field"><label>الحصة</label><select id="el"></select></div><div class="field"><label>السؤال</label><textarea id="ep"></textarea></div><div class="field"><label>الإجابة المرجعية (لا تظهر للطلاب)</label><textarea id="er"></textarea></div><div class="field"><label>الدرجة الكاملة</label><input id="em" type="number" value="10" min="1" max="100"></div><button class="btn btn-p btn-sm" id="eb">إضافة السؤال</button><p class="note">يصحح الذكاء الاصطناعي إجابة الطالب مقارنة بالإجابة المرجعية، وتظهر الدرجة والملاحظة للطالب فورًا. يمكنك تعديل أي درجة من القائمة بالأسفل.</p></div><div id="elist"></div></section>
 <section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">يجيب المساعد الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
@@ -119,7 +119,7 @@ async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.fr
  if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid)}}
 
 async function loadStudents(){const {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
- $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.phone||(((x.email||"").endsWith('@students.local'))?'':(x.email||"")))}</td>
+ $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.phone||'')}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
  <td>${x.role==='admin'?'مدرس':x.blocked?'موقوف':'نشط'}</td>
  <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-ac="${x.id}">تفعيل الحساب</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';

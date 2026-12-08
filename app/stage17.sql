@@ -62,3 +62,8 @@ begin
 end $$;
 revoke execute on function public.parent_lesson_activity(uuid) from public, anon;
 grant execute on function public.parent_lesson_activity(uuid) to authenticated, service_role;
+
+-- لا يُطلب بريد إلكتروني في المنصة: التحقق يعتمد على وجود الحساب فقط (عمود البريد في auth يبقى كما هو)
+create or replace function public.is_verified() returns boolean language sql stable security definer set search_path=public as $$
+  select exists(select 1 from profiles p where p.id=auth.uid());
+$$;
