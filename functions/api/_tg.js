@@ -24,10 +24,11 @@ export const T={publish:mk(TPL.publish),quiz:mk(TPL.quiz),r48:mk(TPL.r48),r96:mk
 export const urls={lesson:lurl,quiz:qurl};
 // يحجز السجل أولًا ثم يرسل، فلا يتكرر الإرسال حتى لو تزامن فحصان
 async function sendOnce(env,st,ref,kinds,type,l,url,n,guardLesson){
+  // منع التكرار: نتحقق الأول، لأن الإدراج مع ignore-duplicates مش بيرجّع الصفوف
+  const ex=await dbj(env,'telegram_sent?select=kind&student_id=eq.'+st.id+'&ref=eq.'+encodeURIComponent(ref)+'&kind=in.('+kinds.join(',')+')');
+  if(Array.isArray(ex)&&ex.some(x=>x.kind===kinds[0]))return 0;
   const rows=kinds.map(k=>({student_id:st.id,ref,kind:k}));
-  const r=await db(env,'telegram_sent?on_conflict=student_id,ref,kind',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(rows)});
-  const got=await r.json().catch(()=>[]);
-  if(!Array.isArray(got)||!got.some(x=>x.kind===kinds[0]))return 0;
+  await db(env,'telegram_sent?on_conflict=student_id,ref,kind',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(rows)});
   if(guardLesson){const w=await dbj(env,'lesson_activity?select=lesson_id&student_id=eq.'+st.id+'&lesson_id=eq.'+guardLesson);if(w.length)return 0}
   const arr=T[type];let idx=0;
   if(arr.length>1){const pr=await fetch(env.SB_URL+'/rest/v1/rpc/tg_pick',{method:'POST',headers:SH(env),body:JSON.stringify({p_ref:ref,p_type:type,p_n:arr.length})});const v=await pr.json().catch(()=>0);idx=Number.isInteger(v)?v:0}
