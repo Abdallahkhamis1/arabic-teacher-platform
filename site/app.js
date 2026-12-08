@@ -64,6 +64,7 @@ async me(needAdmin){
  const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).single();
  if(!p){await sb.auth.signOut();location.href='login.html';return null}
  if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
+ if(p.role!=='admin'){const chk=async()=>{const {data:ok}=await sb.rpc('session_valid');if(ok===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1'}};await chk();if(!window.__sv)window.__sv=setInterval(chk,40000)}
  if(needAdmin&&p.role!=='admin'){location.href=APP.home(p);return null}
  const page=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
  if(p.role==='parent'&&page!=='parent'&&page!=='settings'){location.href='parent.html';return null}
@@ -103,8 +104,8 @@ side(p,active){
  const avu=p.avatar_path||'';
  const avst=avu?' data-avp="'+APP.esc(avu)+'"':'';
  setTimeout(()=>APP.hydrateAvatars(),0);
- const logo=a?`<a class="brand" href="admin.html"><img class="mark-photo" src="${p.avatar_path?sb.storage.from('avatars').getPublicUrl(p.avatar_path).data.publicUrl:'teacher-480.jpg'}" alt="أ/ عبدالله خميس" width="38" height="38"><span class="brand-t">أ/ عبدالله خميس</span></a>`
-  :`<a class="brand" href="${APP.home(p)}"><span class="mark" aria-hidden="true"${avst}>${APP.esc(ini)}</span><span class="brand-t">${APP.esc((p.full_name||'').trim().split(/\s+/)[0]||'المنصة')}</span></a>`;
+ const logo=a?`<a class="brand" href="admin.html"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">أ/ عبدالله خميس</span></a>`
+  :`<a class="brand" href="${APP.home(p)}"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">${APP.esc((p.full_name||'').trim().split(/\s+/)[0]||'المنصة')}</span></a>`;
  const item=(href,label,icon,key)=>`<a class="snav ${active===key?'on':''}" href="${href}">${icon}<span>${label}</span></a>`;
  const grp=(t,html)=>html?`<span class="side-lbl">${t}</span><nav class="snav-row">${html}</nav>`:'';
  let main='',edu='',more='';

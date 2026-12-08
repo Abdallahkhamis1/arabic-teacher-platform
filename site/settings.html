@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الإعدادات</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#142541"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الإعدادات</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#142541"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="shell"><div id="side"></div><main class="main">
 <h1>الإعدادات</h1>
 <div id="msg"></div>
@@ -25,7 +25,7 @@ const GOV=['القاهرة','الجيزة','الإسكندرية','القليو�
 $('gv').innerHTML='<option value="">اختر المحافظة</option>'+GOV.map(g=>`<option ${p.governorate===g?'selected':''}>${g}</option>`).join('');
 $('fn').value=p.full_name||'';$('ph').value=p.phone||'';$('gph').value=p.guardian_phone||'';$('gd').value=APP.gradeName(p.grade)||'غير محدد';
 const isPar=p.role==='parent';
-if(isPar){['gph','gv','gd'].forEach(i=>$(i).closest('.field').remove());const nt=document.querySelector('#sv+.note');if(nt)nt.remove()}
+if(isPar){['gph','gv','gd'].forEach(i=>$(i).closest('.field').remove());$('ph').disabled=true;const pp=$('np').closest('.panel');if(pp)pp.remove();const nt=document.querySelector('#sv+.note');if(nt)nt.remove()}
 const msg=t=>$('msg').innerHTML='<div class="err">'+APP.esc(t)+'</div>';
 $('sv').onclick=async()=>{const fn=$('fn').value.trim().replace(/\s+/g,' ');
  if(fn.split(' ').filter(Boolean).length<4)return msg('اكتب الاسم بالكامل: أربعة أجزاء على الأقل.');
@@ -33,14 +33,14 @@ $('sv').onclick=async()=>{const fn=$('fn').value.trim().replace(/\s+/g,' ');
  const ph=$('ph').value.trim();
  if(ph&&!/^01[0125][0-9]{8}$/.test(ph))return msg('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.');
  const gp=isPar?'':$('gph').value.trim();
- if(isPar&&!ph)return msg('رقم الهاتف مطلوب، وبه يظهر لك أبناؤك.');
+ 
  if(!isPar){if(!gp)return msg('رقم هاتف ولي الأمر مطلوب.');
  if(!/^01[0125][0-9]{8}$/.test(gp))return msg('رقم ولي الأمر غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.');}
- const upd=isPar?{full_name:fn,phone:ph}:{full_name:fn,phone:ph||null,governorate:$('gv').value||null,guardian_phone:gp};
+ const upd=isPar?{full_name:fn}:{full_name:fn,phone:ph||null,governorate:$('gv').value||null,guardian_phone:gp};
  const {error}=await sb.from('profiles').update(upd).eq('id',p.id);
  if(error)return msg('تعذّر الحفظ. حاول مرة أخرى.');
  $('msg').innerHTML='';APP.toast('تم حفظ البيانات');};
-$('npb').onclick=async()=>{const v=$('np').value;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');
+if($('npb'))$('npb').onclick=async()=>{const v=$('np').value;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');
  const {error}=await sb.auth.updateUser({password:v});$('np').value='';APP.toast(error?'تعذر التغيير':'تم تغيير كلمة المرور')};
 $('lo').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};
 

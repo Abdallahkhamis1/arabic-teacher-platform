@@ -1,0 +1,28 @@
+import {json,who} from './_lib.js';
+const PH=/^01[0125][0-9]{8}$/;
+const H=env=>({apikey:env.SB_SERVICE,Authorization:'Bearer '+env.SB_SERVICE,'Content-Type':'application/json'});
+export async function onRequestPost({request,env}){
+  const u=await who(request,env);
+  if(!u||u.role!=='admin')return json({error:'forbidden',message:'غير مسموح.'},403);
+  let b={};try{b=await request.json()}catch(e){}
+  if(b.op==='delete'){
+    const id=String(b.id||'');if(!/^[0-9a-f-]{36}$/.test(id)||id===u.id)return json({message:'غير مسموح.'},400);
+    const pr=(await fetch(env.SB_URL+'/rest/v1/profiles?select=role&id=eq.'+id,{headers:H(env)}).then(r=>r.json()))[0];
+    if(!pr||pr.role==='admin')return json({message:'لا يمكن حذف حساب المعلم.'},400);
+    const d=await fetch(env.SB_URL+'/auth/v1/admin/users/'+id,{method:'DELETE',headers:H(env)});
+    return d.ok?json({ok:true}):json({message:'تعذّر الحذف.'},400);
+  }
+  const name=String(b.full_name||'').trim().replace(/\s+/g,' ');
+  const phone=String(b.phone||'').trim(),gp=String(b.guardian_phone||'').trim(),pw=String(b.password||'');
+  if(name.split(' ').length<2)return json({message:'اكتب اسم الطالب.'},400);
+  if(!PH.test(phone))return json({message:'رقم موبايل الطالب غير صحيح.'},400);
+  if(gp&&!PH.test(gp))return json({message:'رقم ولي الأمر غير صحيح.'},400);
+  if(pw.length<8)return json({message:'كلمة المرور 8 أحرف على الأقل.'},400);
+  const ex=await fetch(env.SB_URL+'/rest/v1/profiles?select=id&phone=eq.'+phone+'&role=neq.parent',{headers:H(env)}).then(r=>r.json());
+  if(ex.length)return json({message:'هذا الرقم مسجّل بالفعل.'},409);
+  const meta={full_name:name,phone,role:'student'};
+  if(gp)meta.guardian_phone=gp;if(b.governorate)meta.governorate=String(b.governorate);if(b.grade)meta.grade=String(b.grade);
+  const r=await fetch(env.SB_URL+'/auth/v1/admin/users',{method:'POST',headers:H(env),body:JSON.stringify({email:phone+'@students.local',email_confirm:true,password:pw,user_metadata:meta})});
+  if(!r.ok)return json({message:'تعذّر إنشاء الحساب، قد يكون الرقم مستخدمًا.'},400);
+  return json({ok:true});
+}

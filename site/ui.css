@@ -565,3 +565,6 @@ td{vertical-align:middle}
 .field label{display:block;margin-bottom:8px;line-height:1.5}
 .field input,.field select,.field textarea{width:100%}
 @media(max-width:991px){.pwab{bottom:calc(88px + env(safe-area-inset-bottom))!important;top:auto!important}}
+
+.mark-img{width:40px;height:40px;border-radius:22.4%;object-fit:contain;flex:none;display:block;margin-inline-end:10px}
+.hdr .brand .mark-img{flex:0 0 38px;width:38px;height:38px}
