@@ -24,7 +24,8 @@
   const ls=data||[];const c={};ls.forEach(x=>{const s=x.status==='none'?'pending':x.status;c[s]=(c[s]||0)+1});
   $('sub').textContent=ls.length?APP.arCount(ls.length,'lessons'):'';
   if(!ls.length){$('vlist').innerHTML='<div class="empty-state keep">لا توجد حصص منشورة في صف هذا الطالب بعد.</div>';return}
-  const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k,t])=>'<span class="wchip '+k+'">'+t+': '+APP.arNum(c[k]||0)+'</span>').join('')+'</div>';
+  const chipList=[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].filter(function(x){return (c[x[0]]||0)>0});
+ const chips='<div class="wchips">'+(chipList.length?chipList.map(function(x){return '<span class="wchip '+x[0]+'">'+x[1]+': '+APP.arNum(c[x[0]]||0)+'</span>'}).join(''):'<span class="wchip">لسه مفيش مشاهدات مسجّلة</span>')+'</div>';
   $('vlist').innerHTML=chips+'<div class="wlist">'+ls.map(x=>{const s=x.status==='none'?'pending':x.status;
    const meta=[['نزلت',APP.fmt(x.released_at)],['أول فتح',x.first_opened_at?APP.fmt(x.first_opened_at):'—'],['الحصة التالية',x.next_released_at?APP.fmt(x.next_released_at):'—']];
    return '<div class="wcard"><div class="wcard-h"><b>'+APP.esc(x.title)+'</b><span class="wchip '+s+'">'+(L[s]||'')+'</span></div><div class="wcard-m">'+meta.map(([t,v])=>'<span><i>'+t+'</i> '+v+'</span>').join('')+'</div></div>'}).join('')+'</div>';

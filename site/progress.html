@@ -29,7 +29,7 @@
  const ss=rows.reduce((a,r)=>a+(+r.score||0),0),ts=rows.reduce((a,r)=>a+(+r.total||0),0);
  $('sub').textContent=[(kids.length>1?APP.arCount(kids.length,'students'):''),(rows.length?APP.arCount(rows.length,'attempts'):'لسه مفيش محاولات')].filter(Boolean).join(' · ');
  $('stats').innerHTML=
-  '<div class="stat"><b>'+APP.arNum(rows.length)+'</b><span>اختبار محلول</span></div>'+
+  (rows.length?'<div class="stat"><b>'+APP.arNum(rows.length)+'</b><span>اختبار محلول</span></div>':'')+
   '<div class="stat"><b class="'+(ts?'txt':'')+'">'+(ts?(APP.arNum(ss)+' من '+APP.arNum(ts)):'—')+'</b><span>مجموع الدرجات</span></div>'+
   '<div class="stat"><b class="'+(rows.length?'txt':'')+'">'+(rows.length?APP.arNum(Math.round(ss/rows.length))+' من '+APP.arNum(Math.round(ts/rows.length)):'—')+'</b><span>متوسط الدرجة</span></div>';
  function svg(series){
