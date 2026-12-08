@@ -475,3 +475,5 @@ body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
   .side .side-lbl{margin:10px 0 2px!important}
   .side-prof .avatar{color:transparent!important;background-size:cover;background-position:center}
 }
+/* بوابة الطالب: أهم كارتين بس في اللوحة، والباقي من التنقل */
+.card.sec-more{display:none}
