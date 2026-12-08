@@ -15,6 +15,7 @@
 <div class="panel"><h3>كلمة المرور</h3>
 <div class="field"><label>كلمة مرور جديدة (8 أحرف على الأقل)</label><input type="password" id="np" autocomplete="new-password"></div>
 <button class="btn btn-p btn-sm" id="npb">تغيير كلمة المرور</button></div>
+<div class="panel"><h3>مساعد المنصة</h3><p class="note">الزر العائم للمساعد يمكن إخفاؤه وإظهاره من هنا.</p><button class="btn btn-sm" id="botTog">إظهار الزر العائم</button></div>
 <div class="panel"><h3>الحساب</h3><button class="btn btn-sm" id="lo">تسجيل الخروج</button></div>
 </main></div>
 <script>
@@ -26,6 +27,7 @@ $('gv').innerHTML='<option value="">اختر المحافظة</option>'+GOV.map(
 $('fn').value=p.full_name||'';$('ph').value=p.phone||'';$('gph').value=p.guardian_phone||'';$('gd').value=APP.gradeName(p.grade)||'غير محدد';
 const isPar=p.role==='parent';
 if(isPar){['gph','gv','gd'].forEach(i=>$(i).closest('.field').remove());$('ph').disabled=true;const pp=$('np').closest('.panel');if(pp)pp.remove();const nt=document.querySelector('#sv+.note');if(nt)nt.remove()}
+const bt=$('botTog');const bs=()=>{let off=false;try{off=localStorage.getItem('ak-bot-fab')==='0'}catch(e){}bt.textContent=off?'إظهار الزر العائم':'إخفاء الزر العائم'};bs();bt.onclick=()=>{let off=false;try{off=localStorage.getItem('ak-bot-fab')==='0'}catch(e){}if(APP.showBotFab)APP.showBotFab(off);bs()};
 const msg=t=>$('msg').innerHTML='<div class="err">'+APP.esc(t)+'</div>';
 $('sv').onclick=async()=>{const fn=$('fn').value.trim().replace(/\s+/g,' ');
  if(fn.split(' ').filter(Boolean).length<4)return msg('اكتب الاسم بالكامل: أربعة أجزاء على الأقل.');

@@ -61,10 +61,11 @@ async me(needAdmin){
   if(!s2){try{localStorage.setItem('ak-next',here)}catch(e){}location.href='login.html?next='+encodeURIComponent(here);return null}
  }
  const {data:{session:ses}}=await sb.auth.getSession();
- const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).single();
+ const [{data:p},sv]=await Promise.all([sb.from('profiles').select('*').eq('id',ses.user.id).single(),sb.rpc('session_valid')]);
+ if(sv&&sv.data===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1';return null}
  if(!p){await sb.auth.signOut();location.href='login.html';return null}
  if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
- if(p.role!=='admin'){const chk=async()=>{const {data:ok}=await sb.rpc('session_valid');if(ok===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1'}};await chk();if(!window.__sv)window.__sv=setInterval(chk,40000)}
+ if(p.role!=='admin'){const chk=async()=>{const {data:ok}=await sb.rpc('session_valid');if(ok===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1'}};if(!window.__sv)window.__sv=setInterval(chk,40000)}
  if(needAdmin&&p.role!=='admin'){location.href=APP.home(p);return null}
  const page=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
  if(p.role==='parent'&&page!=='parent'&&page!=='settings'){location.href='parent.html';return null}
@@ -77,10 +78,13 @@ bot(){
  const bk=document.createElement('div');bk.className='botback';bk.hidden=true;
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
  w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
- const fw=document.createElement('div');fw.className='fabwrap';fw.append(f);
+ const fx=document.createElement('button');fx.className='fabx';fx.setAttribute('aria-label','إخفاء مساعد المنصة');fx.textContent='×';
+ const fw=document.createElement('div');fw.className='fabwrap';fw.append(f,fx);
+ fx.onclick=e=>{e.stopPropagation();fw.hidden=true;try{localStorage.setItem('ak-bot-fab','0')}catch(x){}};
+ APP.showBotFab=on=>{try{localStorage.setItem('ak-bot-fab',on?'1':'0')}catch(x){}fw.hidden=!on};
  document.body.append(bk,fw,w);
  APP.openBot=()=>open(true);
- try{if(sessionStorage.getItem('ak-bot-fab')==='0')fw.hidden=true}catch(e){}
+ try{if(localStorage.getItem('ak-bot-fab')==='0')fw.hidden=true}catch(e){}
  const open=v=>{w.hidden=!v;bk.hidden=!v;document.body.classList.toggle('botopen',v);if(v)load()};
  f.onclick=()=>open(w.hidden);bk.onclick=()=>open(false);
  document.getElementById('botx').onclick=()=>open(false);
@@ -109,15 +113,15 @@ side(p,active){
  let main='',edu='',more='';
  if(a){
   main=item('admin.html','نظرة عامة',ICO.dash,'admin');
-  edu=item('admin.html#content','الحصص والدروس',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','رسائل الطلاب',ICO.ask,'qa')+item('admin.html#stats','التقارير والتحليلات',ICO.chart,'stats');
+  edu=item('admin.html#content','الحصص والدروس',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','رسائل الطلاب',ICO.ask,'qa')+item('admin.html#results','نتائج الطلاب',ICO.chart,'results')+item('admin.html#watch','متابعة المشاهدة',ICO.book,'watch')+item('admin.html#prereq','شروط فتح الحصص',ICO.quiz,'prereq')+item('admin.html#bot','معرفة المساعد',ICO.ask,'bot');
   more=item('settings.html','إعدادات المنصة',ICO.gear,'settings');
  }else if(par){
   main=item('parent.html','لوحة التحكم',ICO.home,'parent');
-  edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults').replace('</a>','<b class="cnt" data-cnt="kids" hidden></b></a>')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress');
+  edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults').replace('</a>','<b class="cnt" data-cnt="kids" hidden></b></a>')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress')+item('parent.html#watch','متابعة المشاهدة',ICO.quiz,'pwatch');
   more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else{
   main=item('lessons.html','لوحة التحكم',ICO.home,'lessons');
-  edu=item('lessons.html#units','مقرراتي',ICO.book,'units')+item('path.html','المسار التعليمي',ICO.quiz,'path')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions');
+  edu=item('lessons.html#units','وحداتي',ICO.book,'units')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions');
   more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }
  const title=(active==='admin'||active==='lessons'||active==='parent')?'لوحة التحكم':(a?'لوحة المعلم':(par?'بوابة ولي الأمر':'بوابة الطالب'));

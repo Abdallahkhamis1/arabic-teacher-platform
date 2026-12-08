@@ -18,7 +18,7 @@
 </div>
 <div class="grid-2">
  <div>
-  <div class="card"><h3>الاختبارات القادمة <a href="#units-title">كل المقررات</a></h3><div id="upcoming"><div class="empty-state">جارٍ التحميل…</div></div></div>
+  <div class="card"><h3>الاختبارات القادمة <a href="#units-title">كل الوحدات</a></h3><div id="upcoming"><div class="empty-state">جارٍ التحميل…</div></div></div>
   <div class="card sec-more"><h3>آخر النتائج <a href="results.html">نتائجي</a></h3><div id="recent"><div class="empty-state">جارٍ التحميل…</div></div></div>
  </div>
  <div>
@@ -26,7 +26,7 @@
   <div class="card sec-more"><h3>آخر الأسئلة <a href="questions.html">اسأل المعلم</a></h3><div id="myq"></div></div>
  </div>
 </div>
-<h2 id="units-title">مقرراتي</h2>
+<h2 id="units-title">وحداتي</h2>
 <div id="units"></div>
 </main></div>
 <script>
@@ -86,7 +86,7 @@ bell.onclick=()=>{const L=$('nlist');L.hidden=!L.hidden;
  L.innerHTML=nl.length?nl.map(x=>'<div class="row-item"><span class="ri-ic gold"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><div class="ri-b"><b>'+APP.esc(x.body)+'</b><small>'+APP.fmt(x.created_at)+'</small></div><a class="btn btn-g btn-sm" href="'+APP.esc(x.link||'lessons.html')+'">اذهب</a></div>').join(''):'<p class="empty">لا توجد إشعارات.</p>';
  if(unread)sb.from('notifications').update({read:true}).eq('user_id',p.id).eq('read',false).then(()=>{nc.hidden=true})};
 $('units').innerHTML=units.length?units.map(x=>{const ls=x.lessons.slice().sort((a,b)=>a.pos-b.pos);const d=ls.filter(l=>doneSet.has(l.id)).length;const pc=ls.length?Math.round(d*100/ls.length):0;
- return '<div class="panel"><div class="uhead"><h3>'+APP.esc(x.title)+'</h3><span class="pcount">'+d+' من '+ls.length+'</span><a class="btn btn-g btn-sm" href="path.html?unit='+x.id+'">المسار</a></div><div class="pbar"><i style="width:'+pc+'%"></i></div>'+
+ return '<div class="panel"><div class="uhead"><h3>'+APP.esc(x.title)+'</h3><span class="pcount">'+d+' من '+ls.length+'</span></div><div class="pbar"><i style="width:'+pc+'%"></i></div>'+
  (ls.map(l=>'<div class="lesson-row"><span class="tt">'+(doneSet.has(l.id)?'<span class="done">✓</span> ':'')+APP.esc(l.title)+'</span><a class="btn btn-g btn-sm" href="lesson.html?id='+l.id+'">افتح الحصة</a></div>').join('')||'<p class="empty">لا توجد حصص في هذه الوحدة بعد.</p>')+'</div>'}).join('')
  :'';
 })();

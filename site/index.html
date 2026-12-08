@@ -40,7 +40,7 @@
 </div></div></section>
 <section class="sec" id="teacher"><div class="wrap"><div class="teacher reveal"><picture class="tphoto-wrap"><source type="image/webp" srcset="teacher-480.webp 480w, teacher-960.webp 960w" sizes="(min-width:700px) 132px, 120px"><img class="tphoto" src="teacher-480.jpg" srcset="teacher-480.jpg 480w, teacher-960.jpg 960w" sizes="(min-width:700px) 132px, 120px" width="132" height="165" alt="أ/ عبد الله خميس" loading="lazy" decoding="async"></picture><div><h2>أ/ عبد الله خميس</h2><p style="margin-top:6px;color:var(--ink);font-weight:700">مدرّس اللغة العربية للمرحلة الإعدادية</p><p style="margin-top:6px">هذه المنصة خاصة بشرح اللغة العربية لطلاب الصف الأول والثاني والثالث الإعدادي، وهي مجانية بالكامل.</p><div class="btns" style="justify-content:flex-start"><a class="btn btn-p btn-sm" href="login">انضم الآن</a><a class="btn btn-g btn-sm" href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a></div></div></div></div></section>
 <section class="sec"><div class="wrap" style="max-width:760px"><div class="dl reveal"><h2>هل أنت مستعد للبدء؟</h2><p>سجّل الدخول برقم موبايلك وابدأ أول حصة.</p><a class="btn" href="login">تسجيل الدخول</a></div></div></section>
-<footer>© أ/ عبد الله خميس · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a></footer>
+<footer>© أ/ عبد الله خميس · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a> · <a href="#" id="botShow">إظهار مساعد المنصة</a></footer>
 
 <script>
 (function(){
@@ -66,4 +66,4 @@
  if(hash.indexOf('access_token')>-1||/[?&]code=/.test(q)){location.replace('/login.html?confirmed=1');}
 })();
 </script>
-</body></html>
+<script>document.getElementById('botShow').onclick=function(e){e.preventDefault();if(window.APP&&APP.showBotFab)APP.showBotFab(true)}</script></body></html>

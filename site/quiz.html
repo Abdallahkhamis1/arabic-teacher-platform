@@ -36,12 +36,12 @@ const send=async auto=>{if(done)return;
  const det=(r&&r.detail)||[];
  const _pc=r.total?Math.round(r.score*100/r.total):0;const _ok=_pc>=50;
  $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${r.score} من ${r.total} (${_pc}%)</h3>
- <p class="${_ok?'ok':'warn'}">${_ok?'نجحت في الاختبار. الحصص اللي بعدها اتفتحت في مسارك.':'لم تجتز الاختبار. النجاح يحتاج 50% أو أكثر، راجع الدرس وحاول مرة أخرى.'}</p><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
+ <p class="${_ok?'ok':'warn'}">${_ok?'نجحت في الاختبار. وفُتحت لك الحصص التالية في مسارك.':'لم تجتز الاختبار. النجاح يحتاج 50% أو أكثر، راجع الدرس وحاول مرة أخرى.'}</p><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
  ${det.length?`<div class="corr">${det.map((d,i)=>`<div class="q ${d.ok?'qok':'qbad'}"><b>${i+1}. ${APP.esc(d.q||'')}</b>
   <p class="note">إجابتك: ${d.chosen==null?'لم تُجب':APP.esc((d.options||[])[d.chosen]||'')}</p>
   ${d.ok?'':'<p class="note">الإجابة الصحيحة: '+APP.esc((d.options||[])[d.correct]||'')+'</p>'}
   ${d.explain?'<div class="explain">'+APP.esc(d.explain)+'</div>':''}</div>`).join('')}</div>`:''}
- <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a><a class="btn btn-g btn-sm" href="results.html">كل نتائجي</a><a class="btn btn-g btn-sm" href="path.html">المسار التعليمي</a></div></div>`};
+ <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a><a class="btn btn-g btn-sm" href="results.html">كل نتائجي</a><a class="btn btn-g btn-sm" href="lessons.html">الوحدات</a></div></div>`};
 $('qf').onsubmit=e=>{e.preventDefault();send(false)};
 tick();iv=setInterval(tick,1000);
 })();

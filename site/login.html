@@ -53,7 +53,26 @@ go();
 if(APP.qp('blocked'))err('هذا الحساب موقوف. تواصل مع المدرس.');
 if(APP.qp('kicked'))$('msg').innerHTML='<div class="err">تم تسجيل الدخول من جهاز آخر.</div>';
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
- const bail=m=>{$('go').disabled=false;err(m)};
+ const go0=$('go').textContent;$('go').textContent='جارٍ تسجيل الدخول…';$('go').classList.add('busy');
+ const bail=m=>{$('go').disabled=false;$('go').textContent=go0;$('go').classList.remove('busy');err(m)};
+ const phone=$('ident').value.trim();
+ if(!phone)return bail('اكتب رقم الموبايل.');
+ const password=$('pw').value;
+ if(role!=='parent'&&!password)return bail('اكتب كلمة المرور.');
+ let j;try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,password,role})});j=await r.json()}catch(x){return bail('تعذّر الاتصال، حاول بعد قليل.')}
+ if(!j.access_token)return bail(j.message||'تعذّر تسجيل الدخول الآن، حاول بعد قليل.');
+ const {error}=await sb.auth.setSession({access_token:j.access_token,refresh_token:j.refresh_token});
+ if(error)return bail('تعذّر تسجيل الدخول الآن، حاول بعد قليل.');
+ const pr={role:j.role};
+ const nx=APP.safeNext(APP.qp('next'));
+ try{localStorage.removeItem('ak-next')}catch(e){}
+ location.href=nx||APP.home(pr)};
+go();
+if(APP.qp('blocked'))err('هذا الحساب موقوف. تواصل مع المدرس.');
+if(APP.qp('kicked'))$('msg').innerHTML='<div class="err">تم تسجيل الدخول من جهاز آخر.</div>';
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
+ const go0=$('go').textContent;$('go').textContent='جارٍ تسجيل الدخول…';$('go').classList.add('busy');
+ const bail=m=>{$('go').disabled=false;$('go').textContent=go0;$('go').classList.remove('busy');err(m)};
  const phone=$('ident').value.trim();
  if(!phone)return bail('اكتب رقم الموبايل.');
  const password=$('pw').value;

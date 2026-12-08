@@ -1,13 +1,12 @@
-/* تبويب المسار التعليمي في لوحة المعلم: شروط فتح الحصص وإضافة أسئلة */
+/* شروط فتح الحصص في لوحة المعلم: شروط فتح الحصص وإضافة أسئلة */
 (function(){
-const tabs=document.querySelector('.admin-tabs'),tb=document.getElementById('tb');
-if(!tabs||!tb)return;
-const a=document.createElement('a');a.href='#';a.dataset.t='p';a.textContent='المسار التعليمي';tabs.appendChild(a);
+const tb=document.getElementById('tb');
+if(!tb)return;
 const sec=document.createElement('section');sec.id='tp';sec.hidden=true;
-sec.innerHTML='<div class="panel"><h3>شروط فتح الحصص</h3><p class="note">اختر الحصة اللي عايز تقفلها، وحدد الحصة والاختبار اللي لازم الطالب ينجح فيهم الأول. النجاح = 50% أو أكثر.</p></div><div id="pathTree"><div class="empty-state">جارٍ التحميل…</div></div>';
+sec.innerHTML='<div class="panel"><h3>شروط فتح الحصص</h3><p class="note">اختر الحصة التي تريد قفلها، وحدّد الحصة والاختبار اللذين يجب أن ينجح فيهما الطالب أولًا. النجاح = 50% أو أكثر.</p></div><div id="pathTree"><div class="empty-state">جارٍ التحميل…</div></div>';
 tb.parentNode.insertBefore(sec,tb);
-tabs.querySelectorAll('a').forEach(x=>x.addEventListener('click',()=>{if(x!==a)sec.hidden=true}));
-a.addEventListener('click',e=>{e.preventDefault();['tc','ts','tq','te','tb'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});sec.hidden=false;loadPath()});
+window.loadPathAdmin=()=>loadPath();
+if(location.hash==='#prereq')window.dispatchEvent(new Event('hashchange'));
 let TREE=[],QUIZZES=[];
 const esc=APP.esc;
 function condForm(l,u){
@@ -25,7 +24,7 @@ function addQForm(l){
 async function loadPath(){
  const t=document.getElementById('pathTree');
  const [tr,qz]=await Promise.all([sb.rpc('admin_path_tree'),sb.from('quizzes').select('id,title,lesson_id')]);
- if(tr.error){t.innerHTML='<div class="empty-state">تعذّر تحميل المسار الآن.</div>';return}
+ if(tr.error){t.innerHTML='<div class="empty-state">تعذّر تحميل الشروط الآن.</div>';return}
  TREE=tr.data||[];QUIZZES=qz.data||[];
  if(!TREE.length){t.innerHTML='<div class="empty-state">أضف وحدات وحصص أولاً من تبويب المحتوى.</div>';return}
  t.innerHTML=TREE.map(u=>'<div class="panel"><h3>'+esc(APP.gradeName(u.grade)+' · '+u.title)+'</h3>'+

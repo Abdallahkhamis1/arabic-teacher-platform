@@ -13,13 +13,13 @@
 </div>
 <div class="grid-2">
  <div>
-  <div class="card"><h3>تطور المستوى</h3><div id="chart"></div></div>
+  <div class="card" id="progress"><h3>تطور المستوى</h3><div id="chart"></div></div>
   <div class="card" id="results"><h3>نتائج الاختبارات</h3><div id="resList"></div></div>
  </div>
  <div>
   <div class="card"><h3>آخر التنبيهات</h3><div id="alerts"></div></div>
-  <div class="card" id="act-card"><h3>متابعة مشاهدة الحصص</h3><div id="act"></div></div>
-  <div class="card" id="progress"><h3>الاختبارات القادمة</h3><div id="upcoming"></div></div>
+  <div class="card" id="watch"><h3>متابعة مشاهدة الحصص</h3><div id="act"></div></div>
+  <div class="card" id="upcoming-card"><h3>الاختبارات القادمة</h3><div id="upcoming"></div></div>
  </div>
 </div>
 </main></div>
@@ -69,7 +69,7 @@ function render(k){
 }
 async function renderAct(k){const box=$('act');box.innerHTML='';
  const {data}=await sb.rpc('parent_lesson_activity',{p_child:k.id});const ls=data||[];
- const L={ontime:['شاهدها في وقتها','green'],late:['شاهدها متأخرًا بعد نزول الحصة التالية','gold'],none:['لسه','']};
+ const L={ontime:['شاهدها في وقتها','green'],late:['شاهدها متأخرًا بعد نزول الحصة التالية','gold'],none:['لم يُشاهد بعد','']};
  box.innerHTML=ls.map(x=>{const st=L[x.status]||L.none;
   const d=x.status==='none'?'نزلت '+APP.fmt(x.released_at):'أول فتح: '+APP.fmt(x.first_opened_at)+(x.status==='late'&&x.next_released_at?' · الحصة التالية نزلت '+APP.fmt(x.next_released_at):'')+(+x.download_count?' · تنزيلات: '+(+x.download_count):'');
   return '<div class="row-item"><span class="ri-ic '+st[1]+'">'+(x.status==='none'?'—':x.status==='late'?'!':'✓')+'</span><div class="ri-b"><b>'+APP.esc(x.title)+'</b><small><strong>'+st[0]+'</strong></small><small>'+APP.esc(d)+'</small></div></div>'}).join('')}
