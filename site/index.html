@@ -17,9 +17,9 @@
 <span class="mini m1" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="mini m2" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg></span><span class="mini m3" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="15" r="6"/><path d="M8.5 9 6 2h4l2 4 2-4h4l-2.5 7"/></svg></span>
 </div></div></section>
 <div class="stats-strip" id="statsStrip">
-<div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></i><b id="sStudents">—</b><span>طالب على المنصة</span></div>
-<div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg></i><b id="sLessons">—</b><span>حصة مصوّرة</span></div>
-<div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i><b id="sQuizzes">—</b><span>اختبار</span></div>
+<div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></i><b id="sStudents">—</b><span id="lStudents">طلاب على المنصة</span></div>
+<div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/></svg></i><b id="sLessons">—</b><span id="lLessons">حصص مرئية</span></div>
+<div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></i><b id="sQuizzes">—</b><span id="lQuizzes">اختبارات</span></div>
 <div class="si"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></i><b id="sUnits">—</b><span>وحدة دراسية</span></div>
 </div>
 <section class="sec" id="features"><div class="wrap"><div class="sh reveal"><h2>ماذا ستجد؟</h2><div class="orn"><i></i></div><p>كل ما تحتاجه للمذاكرة في مكان واحد.</p></div>
@@ -71,7 +71,12 @@
    if(r.error||!r.data)return;
    var d=r.data;
    var set=function(id,v){var el=document.getElementById(id);if(el&&v!=null&&v!=='' )el.textContent=v};
-   set('sStudents',d.students);set('sLessons',d.lessons);set('sQuizzes',d.quizzes);set('sUnits',d.units);
+   set('sStudents',d.students);set('sLessons',d.lessons);set('sQuizzes',d.quizzes)
+ const ar=(id,lid,n,f)=>{const el=document.getElementById(lid),b=document.getElementById(id);if(!el||!b)return;
+  n=+n||0;if(n===2){b.textContent='';el.textContent=f[1]}else{el.textContent=n===1?f[0]:f[2]}};
+ ar('sStudents','lStudents',d.students,['طالب','طالبان','طلاب']);
+ ar('sLessons','lLessons',d.lessons,['حصة مرئية','حصتان مرئيتان','حصص مرئية']);
+ ar('sQuizzes','lQuizzes',d.quizzes,['اختبار','اختباران','اختبارات']);;set('sUnits',d.units);
   }catch(e){}
  })();
  var hash=location.hash||'',q=location.search||'';
