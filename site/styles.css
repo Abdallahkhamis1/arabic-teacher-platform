@@ -435,3 +435,12 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 .wchip.ontime{background:#e8f2e9;color:#2f6b3d;border-color:#cfe3d2}
 .wchip.late{background:#faf2e2;color:#8a6a35;border-color:#e7d3ad}
 .wchip.backlog{background:#fbeaea;color:#8d2f2f;border-color:#efc9c9}
+
+/* كروت متابعة المشاهدة في لوحة المعلم */
+.wlist{display:flex;flex-direction:column;gap:10px}
+.wcard{background:#fffdf8;border:1.5px solid #e9e2d5;border-radius:16px;padding:12px 14px}
+.wcard-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.wcard-h b{font-size:.92rem;color:#142541;line-height:1.5}
+.wcard-m{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:#5a5f6b}
+.wcard-m span{white-space:nowrap}
+.wcard-m i{font-style:normal;color:#9a9184;font-weight:700}
