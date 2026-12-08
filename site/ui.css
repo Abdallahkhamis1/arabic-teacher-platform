@@ -366,3 +366,12 @@ body{font-size:16.5px;line-height:1.75}
   .pill-user b{overflow:hidden;text-overflow:ellipsis}
   .badge-n,#nc{font-size:9px;min-width:15px;height:15px;line-height:15px;padding:0 3px}
 }
+
+/* شريط تنقل الموبايل: حشوة داخلية وسحب سلس وعناصر مش بتتقص */
+@media(max-width:991px){
+  .side{padding-inline:0}
+  .side .brand{padding-inline:16px}
+  .snav-row{padding-inline:16px 24px;padding-bottom:10px;margin-bottom:6px;scroll-snap-type:x proximity}
+  .snav{flex:0 0 auto;scroll-snap-align:start;padding:0 16px}
+  .snav span{white-space:nowrap}
+}
