@@ -1,4 +1,4 @@
-/* ===== منصة أ/ عبدالله خميس — طبقة التصميم الجديدة (v2) ===== */
+/* ===== منصة أ/ عبد الله خميس — طبقة التصميم الجديدة (v2) ===== */
 :root{
   --primary:#142541;--primary-hover:#1d3558;--primary-dark:#0e1a30;
   --bg:#f5f1e9;--bg-card:#fff;--gold:#bd9454;--gold-light:#f4ead6;
@@ -568,3 +568,5 @@ td{vertical-align:middle}
 
 .mark-img{width:40px;height:40px;border-radius:22.4%;object-fit:contain;flex:none;display:block;margin-inline-end:10px}
 .hdr .brand .mark-img{flex:0 0 38px;width:38px;height:38px}
+
+main.main{padding-bottom:110px!important}

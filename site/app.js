@@ -77,12 +77,10 @@ bot(){
  const bk=document.createElement('div');bk.className='botback';bk.hidden=true;
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
  w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
- const fx=document.createElement('button');fx.className='fabx';fx.setAttribute('aria-label','إخفاء زر المساعد');fx.textContent='×';
- const fw=document.createElement('div');fw.className='fabwrap';fw.append(f,fx);
+ const fw=document.createElement('div');fw.className='fabwrap';fw.append(f);
  document.body.append(bk,fw,w);
  APP.openBot=()=>open(true);
  try{if(sessionStorage.getItem('ak-bot-fab')==='0')fw.hidden=true}catch(e){}
- fx.onclick=e=>{e.stopPropagation();fw.hidden=true;try{sessionStorage.setItem('ak-bot-fab','0')}catch(e){}};
  const open=v=>{w.hidden=!v;bk.hidden=!v;document.body.classList.toggle('botopen',v);if(v)load()};
  f.onclick=()=>open(w.hidden);bk.onclick=()=>open(false);
  document.getElementById('botx').onclick=()=>open(false);
@@ -104,7 +102,7 @@ side(p,active){
  const avu=p.avatar_path||'';
  const avst=avu?' data-avp="'+APP.esc(avu)+'"':'';
  setTimeout(()=>APP.hydrateAvatars(),0);
- const logo=a?`<a class="brand" href="admin.html"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">أ/ عبدالله خميس</span></a>`
+ const logo=a?`<a class="brand" href="admin.html"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">أ/ عبد الله خميس</span></a>`
   :`<a class="brand" href="${APP.home(p)}"><img class="mark-img" src="icon-192.png" alt="" width="38" height="38"><span class="brand-t">${APP.esc((p.full_name||'').trim().split(/\s+/)[0]||'المنصة')}</span></a>`;
  const item=(href,label,icon,key)=>`<a class="snav ${active===key?'on':''}" href="${href}">${icon}<span>${label}</span></a>`;
  const grp=(t,html)=>html?`<span class="side-lbl">${t}</span><nav class="snav-row">${html}</nav>`:'';

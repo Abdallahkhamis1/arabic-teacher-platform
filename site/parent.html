@@ -28,8 +28,8 @@
 document.getElementById('side').innerHTML=APP.side(p,'parent');APP.wireLogout();
 const $=i=>document.getElementById(i);
 const first=(p.full_name||'').trim().split(/\s+/)[0]||'';
-hi.textContent='أهلًا بك يا '+(first||'ولي الأمر')+' ';
-$('puname').textContent=first||'ولي الأمر';$('puav').textContent=APP.initials(p.full_name);
+hi.textContent='أهلًا بك يا '+((p.full_name||'').trim()||'ولي الأمر')+' ';
+$('puname').textContent=(p.full_name||'').trim()||'ولي الأمر';$('puav').textContent=APP.initials(p.full_name);
 const r=await sb.rpc('parent_overview');
 if(r.error){heroSub.textContent='بوابة ولي الأمر تحتاج تفعيلًا من المدرس.';document.getElementById('chart').innerHTML='<div class="empty-state keep">لم تُفعَّل بوابة ولي الأمر بعد. تواصل مع المدرس لتفعيلها.</div>';return}
 const kids=(r.data&&r.data.children)||[];
@@ -56,7 +56,7 @@ function render(k){
  heroSub.textContent='متابعة '+(k.name||'الطالب')+' · '+(APP.gradeName(k.grade)||'الصف غير محدد');
  $('sAvg').textContent=(+k.avg_pct||0)+'%';
  $('sPct').textContent=pct+'%';
- $('sDone').textContent=done+(total?(' / '+total):'');
+ $('sDone').textContent=(total?(done+' من '+total):done);
  $('chart').innerHTML=svg(k.series||[]);
  const res=k.results||[];
  $('resList').innerHTML=res.length?res.map(x=>'<div class="row-item"><span class="ri-ic green">✓</span><div class="ri-b"><b>'+APP.esc(x.title)+'</b><small>'+APP.fmt(x.at)+'</small></div><span class="ri-val">'+(+x.pct||0)+'%</span></div>').join(''):'<div class="empty-state">لم يحلّ الطالب أي اختبار بعد.</div>';
