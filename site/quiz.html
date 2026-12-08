@@ -39,7 +39,9 @@ const send=async auto=>{if(done)return;
  const a={};qs.forEach(q=>{const c=document.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=+c.value});
  const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a,p_started:new Date(started).toISOString()});
  try{sessionStorage.removeItem(key)}catch(e){}
- if(error){const m=String(error.message||'');if(m.includes('already_submitted')){location.reload();return}$('qbody').innerHTML='<div class="panel"><p>'+(m.includes('timeout')?'انتهى وقت الاختبار قبل الإرسال. تواصل مع المدرس.':'تعذر إرسال الإجابات. حاول مرة أخرى.')+'</p><a class="btn btn-g btn-sm" href="lesson.html?id='+encodeURIComponent(lid)+'">رجوع إلى الحصة</a></div>';return}
+ if(error){const m=String(error.message||'');if(m.includes('already_submitted')){location.reload();return}
+ try{const se=await sb.auth.getSession();const tk=se&&se.data&&se.data.session&&se.data.session.access_token;
+  if(tk)fetch('/api/tg-grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({quiz_id:z.id})}).catch(()=>{})}catch(e){}$('qbody').innerHTML='<div class="panel"><p>'+(m.includes('timeout')?'انتهى وقت الاختبار قبل الإرسال. تواصل مع المدرس.':'تعذر إرسال الإجابات. حاول مرة أخرى.')+'</p><a class="btn btn-g btn-sm" href="lesson.html?id='+encodeURIComponent(lid)+'">رجوع إلى الحصة</a></div>';return}
  const det=(r&&r.detail)||[];
  const _pc=r.total?Math.round(r.score*100/r.total):0;const _ok=_pc>=50;
  $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${APP.arNum(r.score)} من ${APP.arNum(r.total)} (${APP.arNum(_pc)}%)</h3>
