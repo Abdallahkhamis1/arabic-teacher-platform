@@ -138,3 +138,12 @@ AS $function$
       order by (a.score::numeric/nullif(a.total,0)) desc nulls last limit 1) b on true
   where not l.tg_hold and l.unit_id=p_unit order by l.pos, l.created_at;
 $function$;
+-- عدّ الامتحانات يستثني امتحانات المسودات أيضًا
+create or replace function public.public_stats()
+returns jsonb language sql stable security definer set search_path to 'public' as $function$
+  select jsonb_build_object(
+    'students',(select count(*) from profiles where role not in ('admin','parent')),
+    'lessons',(select count(*) from lessons where not tg_hold),
+    'units',(select count(*) from units),
+    'quizzes',(select count(*) from quizzes z join lessons l on l.id=z.lesson_id where not l.tg_hold));
+$function$;
