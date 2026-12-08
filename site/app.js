@@ -74,12 +74,12 @@ async me(needAdmin){
 gate(p,box){return false},
 bot(){
  if(document.getElementById('botfab'))return;
- const f=document.createElement('button');f.id='botfab';f.className='botfab';f.textContent='مساعد المنصة';
+ const f=document.createElement('button');f.id='botfab';f.className='botfab';f.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';f.setAttribute('aria-label','مساعد المنصة');f.title='مساعد المنصة';
  const bk=document.createElement('div');bk.className='botback';bk.hidden=true;
  const w=document.createElement('div');w.className='botbox';w.hidden=true;
  w.innerHTML='<div class="bothead"><span>مساعد المنصة</span><button class="botx" id="botx" aria-label="إغلاق">×</button></div><div class="botmsgs" id="botmsgs"></div><div class="botin"><input id="botq" maxlength="300" placeholder="اكتب سؤالك"><button class="btn btn-p btn-sm" id="botgo">إرسال</button></div>';
  const fx=document.createElement('button');fx.className='fabx';fx.setAttribute('aria-label','إخفاء مساعد المنصة');fx.textContent='×';
- const fw=document.createElement('div');fw.className='fabwrap';fw.append(f,fx);
+ const fw=document.createElement('div');fw.className='fabwrap';fw.append(f,fx);{let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(y>ly+6&&y>80)fw.classList.add('away');else if(y<ly-6||y<80)fw.classList.remove('away');ly=y},{passive:true})}
  fx.onclick=e=>{e.stopPropagation();fw.hidden=true;try{localStorage.setItem('ak-bot-fab','0')}catch(x){}};
  APP.showBotFab=on=>{try{localStorage.setItem('ak-bot-fab',on?'1':'0')}catch(x){}fw.hidden=!on};
  document.body.append(bk,fw,w);
