@@ -38,7 +38,7 @@
 <div class="field"><label>إلزام الطالب بتأكيد رقمه عبر تليجرام قبل دخول المنصة</label><select id="tgGate"><option value="off">متوقف</option><option value="on">مفعّل</option></select></div>
 <div class="field"><label>عند عدم تطابق الرقم المشارَك مع المسجّل</label><select id="tgMis"><option value="block">منع التفعيل وطلب مراجعة</option><option value="allow">سماح بالتفعيل مع تنبيه للمدرس</option></select></div>
 <div id="tgRev"></div></div>
-<div class="panel" id="pendPanel" hidden><h3>طلبات حساب جديدة <span class="tag" id="pendCount"></span></h3><p class="note">دي حسابات سجّلت نفسها من صفحة «إنشاء حساب»، ومستنية تفعيلك. لحد ما تفعّلها صاحبها بيشوف صفحة «قيد المراجعة» بس، ومايشوفش أي حصة أو اختبار.</p><div id="pendList"></div></div>
+<div class="panel" id="pendPanel" hidden><h3>حسابات لسه ما أكّدتش رقمها <span class="tag" id="pendCount"></span></h3><p class="note">دي حسابات سجّلت نفسها من صفحة «إنشاء حساب» ولسه ما أكّدتش رقمها على بوت تليجرام. التفعيل بيحصل تلقائيًا أول ما الطالب يأكّد من البوت، ومافيش داعي لموافقتك. الزر هنا للتفعيل اليدوي لو احتجته.</p><div id="pendList"></div></div>
 <div class="panel" id="addAcc"><h3>إضافة حساب طالب</h3>
 <div class="field"><label>اسم الطالب</label><input id="na_n" autocomplete="off"></div>
 <div class="field"><label>رقم الموبايل</label><input id="na_p" dir="ltr" inputmode="tel"></div>
@@ -246,7 +246,7 @@ async function loadStudents(){let {data:ps}=await sb.from('profiles').select('*'
  if(pp){pp.hidden=!pend.length;
   const pc=document.getElementById('pendCount');if(pc)pc.textContent=pend.length?APP.arCount(pend.length,'students'):'';
   const pl=document.getElementById('pendList');
-  if(pl)pl.innerHTML=pend.length?pend.map(x=>`<div class="row-item"><span class="avatar">${APP.esc(APP.initials(x.full_name))}</span><div class="ri-b"><b>${APP.esc(x.full_name||'طالب')}</b><small>${APP.esc(APP.gradeName(x.grade)||'—')} · <span dir="ltr">${APP.arNum(x.phone||'')}</span> · ${APP.fmt(x.created_at)}</small></div><span><button class="btn btn-p btn-sm" data-ap="${x.id}">تفعيل</button> <button class="btn btn-sm" data-xa="${x.id}">حذف</button></span></div>`).join(''):'';
+  if(pl)pl.innerHTML=pend.length?pend.map(x=>`<div class="row-item"><span class="avatar">${APP.esc(APP.initials(x.full_name))}</span><div class="ri-b"><b>${APP.esc(x.full_name||'طالب')}</b><small>${APP.esc(APP.gradeName(x.grade)||'—')} · <span dir="ltr">${APP.arNum(x.phone||'')}</span> · ${APP.fmt(x.created_at)}</small></div><span><button class="btn btn-p btn-sm" data-ap="${x.id}">تفعيل يدوي</button> <button class="btn btn-sm" data-xa="${x.id}">حذف</button></span></div>`).join(''):'';
  }$('pt').innerHTML=par.map(x=>`<tr><td>${APP.esc(x.full_name||'ولي أمر')}</td><td dir="ltr">${APP.esc(x.phone||'')}</td><td>${APP.esc(all.filter(s=>s.role==='student'&&s.guardian_phone===x.phone).map(s=>s.full_name).join('، ')||'—')}</td><td>${x.blocked?'موقوف':'نشط'}</td></tr>`).join('');
  $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.phone||'')}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>

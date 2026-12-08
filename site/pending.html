@@ -19,15 +19,16 @@
  .note{background:#fffaf0;border:1px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--mute);font-size:12px;line-height:2;margin-top:6px}
 </style></head><body>
 <div class="wrap"><div class="card">
- <span class="badge">⏳ قيد المراجعة</span>
- <h1 id="ttl">حسابك في انتظار تفعيل المدرس</h1>
- <p>المدرس بيراجع الحسابات الجديدة ويفعّلها. أول ما يتفعّل حسابك هتقدر تدخل الحصص والملفات والاختبارات.</p>
+ <span class="badge">⏳ خطوة واحدة للتفعيل</span>
+ <h1 id="ttl">أكّد رقمك على تليجرام لتفعيل حسابك</h1>
+ <p>حسابك اتسجّل بنجاح. فاضل خطوة واحدة: افتح بوت المنصة على تليجرام وأكّد رقم الموبايل. أول ما تأكّده الحساب يتفعّل تلقائيًا وتدخل الحصص والاختبارات على طول، من غير ما تستنى موافقة حد.</p>
  <div class="rows" id="rows"></div>
  <div class="acts">
-  <button class="primary" id="chk" type="button">تحديث الحالة</button>
+  <a class="primary" href="telegram.html" style="text-align:center;text-decoration:none;display:block">تأكيد الرقم على تليجرام</a>
+  <button class="ghost" id="chk" type="button">تحقّقت من التفعيل</button>
   <button class="ghost" id="out" type="button">تسجيل الخروج</button>
  </div>
- <div class="note" id="note">لو استنيت وقت طويل، كلّم المدرس على تليجرام من صفحة الدعم.</div>
+ <div class="note" id="note">التفعيل تلقائي بمجرد تأكيد الرقم من البوت. لو حصلت مشكلة في البوت، تواصل مع المدرس.</div>
 </div></div>
 <script>
 const $=i=>document.getElementById(i);
@@ -42,7 +43,7 @@ const row=(k,v)=>'<div class="row"><b>'+APP.esc(k)+'</b><span>'+APP.esc(v)+'</sp
  if(p.phone)rows.push(row('رقم الموبايل',APP.arNum(p.phone)));
  const g=APP.gradeName(p.grade);if(g)rows.push(row('الصف',g));
  $('rows').innerHTML=rows.join('');
- $('ttl').textContent='أهلًا '+(String(p.full_name||'').split(/\s+/)[0]||'')+'، حسابك في انتظار التفعيل';
+ $('ttl').textContent='أهلًا '+(String(p.full_name||'').split(/\s+/)[0]||'')+'، أكّد رقمك لتفعيل حسابك';
  $('chk').addEventListener('click',async()=>{
   $('chk').textContent='جارٍ التحقق…';
   try{

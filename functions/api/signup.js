@@ -6,6 +6,7 @@ const H=(env,extra)=>({apikey:env.SB_SERVICE,Authorization:'Bearer '+env.SB_SERV
 const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');
 const get=(env,path)=>fetch(env.SB_URL+'/rest/v1/'+path,{headers:H(env)}).then(r=>r.json());
 const SRV='تعذّر إنشاء الحساب الآن، حاول بعد قليل.';
+const GOV=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 
 export async function onRequestPost({request,env}){
   try{return await handle({request,env})}
@@ -19,10 +20,12 @@ async function handle({request,env}){
   const phone=digits(b.phone);
   const grade=Number(b.grade);
   const pw=String(b.password||'');
+  const gov=String(b.governorate||'').trim();
 
   if(name.split(' ').filter(Boolean).length<2)return json({error:'name',message:'اكتب الاسم بالكامل، اسمين على الأقل.'},400);
   if(!PH.test(phone))return json({error:'phone',message:'اكتب رقم موبايل مصريًا صحيحًا يبدأ بـ ٠١.'},400);
   if(![1,2,3].includes(grade))return json({error:'grade',message:'اختر الصف الدراسي.'},400);
+  if(!GOV.includes(gov))return json({error:'governorate',message:'اختر المحافظة من القائمة.'},400);
   if(pw.length<8)return json({error:'password',message:'كلمة المرور ٨ أحرف على الأقل.'},400);
   if(pw.length>72)return json({error:'password',message:'كلمة المرور طويلة جدًا.'},400);
 
@@ -35,7 +38,7 @@ async function handle({request,env}){
   if(Array.isArray(recent)&&recent.length>=20)return json({error:'busy',message:'التسجيل مزدحم دلوقتي، جرّب بعد شوية.'},429);
 
   const email=phone+'@students.local';
-  const r=await fetch(env.SB_URL+'/auth/v1/admin/users',{method:'POST',headers:H(env),body:JSON.stringify({email,email_confirm:true,password:pw,user_metadata:{full_name:name,phone,role:'student',grade:String(grade)}})});
+  const r=await fetch(env.SB_URL+'/auth/v1/admin/users',{method:'POST',headers:H(env),body:JSON.stringify({email,email_confirm:true,password:pw,user_metadata:{full_name:name,phone,role:'student',grade:String(grade),governorate:gov}})});
   if(!r.ok)return json({error:'taken',message:'الرقم ده مسجّل بالفعل. جرّب الدخول.'},409);
   const u=await r.json();
 
