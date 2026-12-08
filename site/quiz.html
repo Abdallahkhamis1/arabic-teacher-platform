@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبار</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body class="quizmode">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبار</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body class="quizmode">
 <div class="qshell">
  <div class="qhead"><b id="qt">الاختبار</b><span class="qtimer" id="timer">--:--</span></div>
  <div id="qbody"></div>
@@ -26,18 +26,22 @@ let done=false;let iv=null;
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const tick=()=>{const left=Math.max(0,Math.floor(lim-(Date.now()-started)/1000));$('timer').textContent=fmt(left);
  if(left<=0&&!done){clearInterval(iv);send(true)}};
-const send=async auto=>{if(done)return;done=true;const btn=$('qsend');if(btn){btn.disabled=true;btn.textContent='جارٍ الإرسال…'}
+const send=async auto=>{if(done)return;
+ if(!auto){const miss=qs.filter(q=>!document.querySelector(`input[name="${q.id}"]:checked`));if(miss.length){APP.toast('أجب عن كل الأسئلة قبل الإرسال');miss.forEach(q=>{const el=document.querySelector(`[data-q="${q.id}"]`);if(el&&el.closest('.q'))el.closest('.q').classList.add('miss')});return}}
+ done=true;const btn=$('qsend');if(btn){btn.disabled=true;btn.textContent='جارٍ الإرسال…'}
  const a={};qs.forEach(q=>{const c=document.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=+c.value});
  const {data:r,error}=await sb.rpc('submit_attempt',{p_quiz:z.id,p_answers:a,p_started:new Date(started).toISOString()});
  try{sessionStorage.removeItem(key)}catch(e){}
  if(error){const m=String(error.message||'');$('qbody').innerHTML='<div class="panel"><p>'+(m.includes('timeout')?'انتهى وقت الاختبار قبل الإرسال. تواصل مع المدرس.':'تعذر إرسال الإجابات. حاول مرة أخرى.')+'</p><a class="btn btn-g btn-sm" href="lesson.html?id='+encodeURIComponent(lid)+'">رجوع إلى الحصة</a></div>';return}
  const det=(r&&r.detail)||[];
- $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${r.score} من ${r.total}</h3><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
+ const _pc=r.total?Math.round(r.score*100/r.total):0;const _ok=_pc>=50;
+ $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${r.score} من ${r.total} (${_pc}%)</h3>
+ <p class="${_ok?'ok':'warn'}">${_ok?'نجحت في الاختبار. الحصص اللي بعدها اتفتحت في مسارك.':'لم تجتز الاختبار. النجاح يحتاج 50% أو أكثر، راجع الدرس وحاول مرة أخرى.'}</p><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
  ${det.length?`<div class="corr">${det.map((d,i)=>`<div class="q ${d.ok?'qok':'qbad'}"><b>${i+1}. ${APP.esc(d.q||'')}</b>
   <p class="note">إجابتك: ${d.chosen==null?'لم تُجب':APP.esc((d.options||[])[d.chosen]||'')}</p>
   ${d.ok?'':'<p class="note">الإجابة الصحيحة: '+APP.esc((d.options||[])[d.correct]||'')+'</p>'}
   ${d.explain?'<div class="explain">'+APP.esc(d.explain)+'</div>':''}</div>`).join('')}</div>`:''}
- <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a><a class="btn btn-g btn-sm" href="results.html">كل نتائجي</a></div></div>`};
+ <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a><a class="btn btn-g btn-sm" href="results.html">كل نتائجي</a><a class="btn btn-g btn-sm" href="path.html">المسار التعليمي</a></div></div>`};
 $('qf').onsubmit=e=>{e.preventDefault();send(false)};
 tick();iv=setInterval(tick,1000);
 })();

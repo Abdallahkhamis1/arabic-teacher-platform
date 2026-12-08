@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحصة</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحصة</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="shell"><div id="side"></div><main class="main"><div class="crumbs"><a href="dashboard.html">الرئيسية</a> / <span id="cr"></span></div>
 <h1 id="ti"></h1><div id="donebar" style="margin:0 0 12px"></div><div id="pl"></div><p id="ds"></p>
 <h2>الملفات</h2><div id="fl"></div>
@@ -11,6 +11,8 @@
 (async()=>{const p=await APP.me();if(!p)return;const id=APP.qp('id');
 side.innerHTML=APP.side(p,'');APP.wireLogout();
 if(APP.gate(p,document.querySelector('main')))return;
+{const {data:g}=await sb.rpc('lesson_gate',{p_lesson:id});
+ if(g&&g.locked){document.querySelector('main').innerHTML=`<div class="panel"><h3>هذه الحصة مقفولة</h3><p>لازم تجتاز اختبار «${APP.esc(g.requires_title||'الحصة السابقة')}» الأول، وبعدها بتتفتح تلقائيًا.</p><div class="btns" style="justify-content:flex-start;flex-wrap:wrap">${g.quiz_lesson_id?`<a class="btn btn-p btn-sm" href="quiz.html?id=${g.quiz_lesson_id}">ابدأ الاختبار المطلوب</a>`:''}<a class="btn btn-g btn-sm" href="path.html">رجوع إلى المسار</a></div></div>`;return}}
 const {data:l}=await sb.from('lessons').select('*,units(title)').eq('id',id).single();
 if(!l){ti.textContent='الحصة غير موجودة';return}
 cr.textContent=(l.units?.title||'')+' / '+l.title;ti.textContent=l.title;ds.textContent=l.description||'';
@@ -25,6 +27,7 @@ sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,
    paint(true);APP.toast('سُجّلت الحصة في تقدمك')}};
  paint(!!dn1)}
 if(l.youtube_id)pl.innerHTML=`<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.youtube_id)}" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe></div>`;
+pl.innerHTML+=`<div class="cta-row"><a class="btn btn-p" href="quiz.html?id=${encodeURIComponent(id)}">أكملت الدرس، انتقل للاختبار</a><a class="btn btn-g" href="path.html">المسار التعليمي</a></div>`;
 const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',id);
 fl.innerHTML=(fs||[]).length?fs.map(f=>{const u=sb.storage.from('lesson-files').getPublicUrl(f.path).data.publicUrl;return `<div class="file-row"><b>${APP.esc(f.name)}</b><a class="btn btn-g btn-sm" href="${u}" target="_blank" rel="noopener">تحميل</a></div>`}).join(''):'<div class="empty">لا توجد ملفات لهذه الحصة.</div>';
 // quiz

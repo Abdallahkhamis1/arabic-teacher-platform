@@ -1,6 +1,16 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة المدرس</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
-<div class="shell"><div id="side"></div><main class="main"><h1>لوحة المدرس</h1>
-<div class="admin-tabs"><a href="#" data-t="c" class="on">المحتوى</a><a href="#" data-t="s">الطلاب</a><a href="#" data-t="q">الأسئلة</a><a href="#" data-t="e">أسئلة مقالية</a><a href="#" data-t="b">المساعد</a></div>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة المدرس</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main">
+<div class="topbar"><div><h1>لوحة المعلم</h1><p class="tb-sub">إدارة المحتوى والطلاب والأسئلة من مكان واحد</p></div>
+<div class="tb-tools"><button class="iconbtn" id="bellA" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-n" id="ncA" hidden></span></button>
+<div class="pill-user"><span class="pu-av" id="aav">م</span><span><b id="aname">الأستاذ عبدالله</b><small>معلم اللغة العربية</small></span></div></div></div>
+<div class="banner" id="aBanner"><span class="bn-deco" aria-hidden="true">📚</span><div><h2 id="aHi">أهلًا بك، أستاذ عبدالله 👋</h2><p id="aSub">جارٍ تحميل ملخص اليوم…</p></div><img class="bn-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="90" height="90"></div>
+<div class="stats">
+<div class="stat"><span class="ic blue">👥</span><div><b id="aS1">—</b><span>إجمالي الطلاب</span></div></div>
+<div class="stat"><span class="ic green">📚</span><div><b id="aS2">—</b><span>الوحدات التعليمية</span></div></div>
+<div class="stat"><span class="ic gold">📝</span><div><b id="aS3">—</b><span>اختبارات مكتملة</span></div></div>
+<div class="stat"><span class="ic purple">❓</span><div><b id="aS4">—</b><span>أسئلة معلقة</span></div></div>
+</div>
+<div class="admin-tabs"><a href="#" data-t="c" class="on">المحتوى</a><a href="#" data-t="s">الطلاب</a><a href="#" data-t="q">الأسئلة</a><a href="#" data-t="b">المساعد</a></div>
 <section id="tc">
 <div class="cols"><div class="panel"><h3>إضافة وحدة</h3>
 <div class="field"><label>الصف</label><select id="ug"><option value="1">الأول الإعدادي</option><option value="2">الثاني الإعدادي</option><option value="3">الثالث الإعدادي</option></select></div>
@@ -12,15 +22,16 @@
 <div class="field"><label>رابط فيديو يوتيوب</label><input id="ly" dir="ltr" placeholder="https://youtu.be/..."></div>
 <div class="field"><label>وصف مختصر (اختياري)</label><textarea id="ld"></textarea></div>
 <button class="btn btn-p btn-sm" id="lb">إضافة الحصة</button></div></div>
-<div id="tree"></div></section>
+<div id="tree"></div><div class="card"><h3>أحدث الطلاب المسجلين <a href="#" data-go="s">عرض كل الطلاب</a></h3><div id="newestStudents"><div class="empty-state">جارٍ التحميل…</div></div></div></section>
 <section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
 <section id="tq" hidden><div id="qa"></div></section>
-<section id="te" hidden><div class="panel"><h3>إضافة سؤال مقالي</h3><div class="field"><label>الحصة</label><select id="el"></select></div><div class="field"><label>السؤال</label><textarea id="ep"></textarea></div><div class="field"><label>الإجابة المرجعية (لا تظهر للطلاب)</label><textarea id="er"></textarea></div><div class="field"><label>الدرجة الكاملة</label><input id="em" type="number" value="10" min="1" max="100"></div><button class="btn btn-p btn-sm" id="eb">إضافة السؤال</button><p class="note">يصحح الذكاء الاصطناعي إجابة الطالب مقارنة بالإجابة المرجعية، وتظهر الدرجة والملاحظة للطالب فورًا. يمكنك تعديل أي درجة من القائمة بالأسفل.</p></div><div id="elist"></div></section>
+<section id="te" hidden><p class="note" id="essayCtx"></p><div class="panel"><h3>إضافة سؤال مقالي</h3><div class="field"><label>الحصة</label><select id="el"></select></div><div class="field"><label>السؤال</label><textarea id="ep"></textarea></div><div class="field"><label>الإجابة المرجعية (لا تظهر للطلاب)</label><textarea id="er"></textarea></div><div class="field"><label>الدرجة الكاملة</label><input id="em" type="number" value="10" min="1" max="100"></div><button class="btn btn-p btn-sm" id="eb">إضافة السؤال</button><p class="note">يصحح الذكاء الاصطناعي إجابة الطالب مقارنة بالإجابة المرجعية، وتظهر الدرجة والملاحظة للطالب فورًا. يمكنك تعديل أي درجة من القائمة بالأسفل.</p></div><div id="elist"></div></section>
 <section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">يجيب المساعد الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
 </main></div>
 <script>
-(async()=>{const p=await APP.me(true);if(!p)return;side.innerHTML=APP.side(p,'admin');APP.wireLogout();
+(async()=>{const p=await APP.me(true);if(!p)return;window.__p=p;side.innerHTML=APP.side(p,'admin');APP.wireLogout();
 const $=i=>document.getElementById(i);
+document.querySelectorAll('[data-go="s"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.querySelector('.admin-tabs a[data-t="s"]');if(t)t.click()});
 document.querySelectorAll('.admin-tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll('.admin-tabs a').forEach(x=>x.classList.remove('on'));a.classList.add('on');
  tc.hidden=a.dataset.t!=='c';ts.hidden=a.dataset.t!=='s';tq.hidden=a.dataset.t!=='q';te.hidden=a.dataset.t!=='e';tb.hidden=a.dataset.t!=='b';
  if(a.dataset.t==='s')loadStudents();if(a.dataset.t==='q')loadQA();if(a.dataset.t==='e')loadEssay();if(a.dataset.t==='b')loadKB()});
@@ -84,7 +95,7 @@ async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.fr
  <div class="field"><label>مدة الاختبار (بالدقائق)</label><input id="zlim" type="number" min="1" max="120" value="${z.time_limit_minutes||10}"></div>
  <div class="field"><label><input type="checkbox" id="zreq" ${z.require_watch===false?'':'checked'}> يجب أن يشاهد الطالب الفيديو قبل الاختبار</label></div>
  <button class="btn btn-p btn-sm" id="zsave">حفظ الإعدادات</button></div>
- <div class="panel"><h3>أسئلة الاختبار</h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b><p class="note">الإجابة الصحيحة: ${APP.esc(q.options[q.correct_index])}</p>
+ <div class="panel"><h3>أسئلة الاختبار <a class="btn btn-g btn-sm" href="#" data-essay="${lid}">+ سؤال مقالي لهذه الحصة</a></h3>${(qs||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${APP.esc(q.q)}</b><p class="note">الإجابة الصحيحة: ${APP.esc(q.options[q.correct_index])}</p>
  <div class="field"><label>شرح الإجابة (يظهر للطالب بعد التصحيح)</label><textarea data-ex="${q.id}">${APP.esc(q.explain||'')}</textarea></div>
  <button class="btn btn-p btn-sm" data-sx="${q.id}">حفظ الشرح</button> <button class="btn btn-sm" data-dq="${q.id}">حذف السؤال</button></div>`).join('')||'<p class="empty">لا توجد أسئلة بعد.</p>'}
  <div class="field"><label>السؤال</label><input id="nq"></div>
@@ -111,10 +122,13 @@ async function loadStudents(){const {data:ps}=await sb.from('profiles').select('
  $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.username||((x.email||"").endsWith('@students.local')?'':(x.email||"")))}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
  <td>${x.role==='admin'?'مدرس':x.blocked?'موقوف':'نشط'}</td>
- <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';
+ <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-ac="${x.id}">تفعيل الحساب</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';
  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const id=b.dataset.sv;
   await sb.from('profiles').update({full_name:document.querySelector(`[data-n="${id}"]`).value,grade:+document.querySelector(`[data-g="${id}"]`).value}).eq('id',id);APP.toast('تم الحفظ');loadStudents()});
  document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=async()=>{const v=prompt('اكتب كلمة مرور جديدة للطالب (8 أحرف على الأقل):');if(!v)return;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');const {error}=await sb.rpc('admin_set_password',{p_user:b.dataset.pw,p_pw:v});APP.toast(error?'تعذر التغيير':'تم تعيين كلمة المرور. أبلغ الطالب بها.')});
+ document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{
+  const {error}=await sb.rpc('admin_activate',{p_user:b.dataset.ac});
+  APP.toast(error?'تعذّر التفعيل: '+(error.message||''):'تم تفعيل الحساب، ويمكن للطالب الدخول الآن');loadStudents()});
  document.querySelectorAll('[data-bl]').forEach(b=>b.onclick=async()=>{await sb.from('profiles').update({blocked:b.dataset.b!=='true'}).eq('id',b.dataset.bl);loadStudents()})}
 
 async function loadQA(){const {data:qs}=await sb.from('qa_questions').select('*,lessons(title)').order('created_at',{ascending:false});
@@ -150,6 +164,38 @@ async function loadKB(){
  document.querySelectorAll('[data-du2]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف السؤال؟'))return;await sb.from('bot_unanswered').delete().eq('id',b.dataset.du2);loadKB()})}
 $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim();if(!t||!an)return APP.toast('اكتب العنوان والإجابة');
  const {error}=await sb.from('bot_kb').insert({title:t,keywords:$('kk').value.trim(),answer:an});if(error)return APP.toast(error.message);$('kt').value='';$('kk').value='';$('ka').value='';APP.toast('تمت الإضافة');loadKB()};
+/* ===== ملخص الإحصاءات ===== */
+(async function stats(){
+ try{
+  const [ps,us,ls,at,qa]=await Promise.all([
+   sb.from('profiles').select('id,role,blocked,created_at,full_name,grade').order('created_at',{ascending:false}),
+   sb.from('units').select('id'),
+   sb.from('lessons').select('id'),
+   sb.from('quiz_attempts').select('id'),
+   sb.from('qa_questions').select('id,status')
+  ]);
+  const students=(ps.data||[]).filter(x=>x.role!=='admin');
+  aS1.textContent=students.length;aS2.textContent=(us.data||[]).length;
+  aS3.textContent=(at.data||[]).length;
+  const pend=(qa.data||[]).filter(x=>x.status!=='answered').length;
+  aS4.textContent=pend;
+  aSub.textContent=pend?('لديك '+pend+' سؤالًا من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
+  const nm=((window.__p&&window.__p.full_name)||'').trim().split(/\s+/)[0];
+  if(nm)aHi.textContent='أهلًا بك، أستاذ '+nm+' 👋';
+  if(window.__p){aav.textContent=APP.initials(window.__p.full_name);aname.textContent=window.__p.full_name||'الأستاذ'}
+  const newest=students.slice(0,5);
+  const box=document.getElementById('newestStudents');
+  if(box)box.innerHTML=newest.length?newest.map(x=>`<div class="row-item"><span class="avatar">${APP.esc(APP.initials(x.full_name))}</span><div class="ri-b"><b>${APP.esc(x.full_name||'طالب')}</b><small>${APP.esc(APP.gradeName(x.grade)||'—')} · ${APP.fmt(x.created_at)}</small></div><span class="tag ${x.blocked?'mute':''}">${x.blocked?'موقوف':'نشط'}</span></div>`).join(''):'<div class="empty-state">لا يوجد طلاب بعد.</div>';
+ }catch(e){}
+})();
+document.addEventListener('click',function(e){
+ const b=e.target.closest('[data-essay]');if(!b)return;e.preventDefault();
+ document.querySelectorAll('.admin-tabs a').forEach(x=>x.classList.remove('on'));
+ const tab=document.querySelector('.admin-tabs a[data-t="c"]');if(tab)tab.classList.add('on');
+ tc.hidden=true;ts.hidden=true;tq.hidden=true;tb.hidden=true;te.hidden=false;
+ document.getElementById('essayCtx').textContent='الأسئلة المقالية تُضاف داخل اختبار الحصة، وتُصحَّح آليًا أو يدويًا من هنا.';
+ loadEssay();
+});
 loadTree();
 })();
-</script></body></html>
+</script><script src="path-admin.js"></script></body></html>

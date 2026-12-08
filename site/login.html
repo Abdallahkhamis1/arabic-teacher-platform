@@ -1,31 +1,80 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تسجيل الدخول | منصة الأستاذ عبدالله خميس</title>
+<meta name="description" content="سجّل الدخول إلى منصة الأستاذ عبدالله خميس للغة العربية للمرحلة الإعدادية: حصص وملفات واختبارات.">
+<meta property="og:title" content="تسجيل الدخول | منصة الأستاذ عبدالله خميس"><meta property="og:description" content="منصة مجانية لشرح اللغة العربية للمرحلة الإعدادية."><meta property="og:type" content="website"><meta property="og:url" content="https://abdallahkhamis.pages.dev/login"><meta property="og:image" content="https://abdallahkhamis.pages.dev/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6b1d3a"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبدالله خميس"><meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
-<div class="auth"><div class="auth-art"><a class="brand" href="index.html"><span class="mark">ع</span><span class="brand-t">الأستاذ عبدالله خميس</span></a><div><h2>مرحبًا بك في منصة الأستاذ عبدالله خميس</h2><p>فيديوهات وملفات واختبارات اللغة العربية للمرحلة الإعدادية، مجانًا.</p></div><span></span></div>
-<div class="auth-box"><h1 id="ttl">تسجيل الدخول</h1><div class="tabs"><a href="#" id="t1">دخول</a><a href="#" id="t2">حساب جديد</a></div>
-<div id="msg"></div>
-<form id="f"><div id="upfields" hidden>
-<div class="field"><label>الاسم بالكامل (أربعة أجزاء)</label><input id="name" autocomplete="name" placeholder="مثال: محمد أحمد إبراهيم علي"></div>
-<div class="field"><label>اسم المستخدم</label><input id="uname" dir="ltr" autocomplete="username" placeholder="مثال: mohamed.ali"><p class="note">من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا، والنقطة والشرطة السفلية مسموحتان. تدخل به المنصة.</p></div>
-<div class="field"><label>رقم الهاتف</label><input id="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678"></div>
-<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gphone" dir="ltr" inputmode="tel"></div><div class="field"><label>المحافظة</label><select id="gov"><option value="">اختر المحافظة</option></select></div>
-<div class="field"><label>الصف</label><select id="grade"><option value="">اختر الصف</option><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div></div>
-<div class="field" id="identf"><label>اسم المستخدم أو رقم الموبايل</label><input id="ident" dir="ltr" autocomplete="username" placeholder="اسم المستخدم أو 01012345678"></div>
-<div class="field"><label>كلمة المرور</label><input id="pw" type="password" minlength="6" required dir="ltr"></div>
-<button class="btn btn-p" id="go" style="width:100%">دخول</button></form>
-<p><a href="#" id="forgot">نسيت كلمة المرور؟</a> · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع المدرس</a></p></div></div>
+<div class="auth">
+ <div class="auth-art">
+  <span class="aa-ring" aria-hidden="true"></span>
+  <img class="aa-photo" src="teacher-480.jpg" srcset="teacher-480.jpg 480w, teacher-960.jpg 960w" sizes="320px" alt="الأستاذ عبدالله خميس" width="320" height="320">
+  <h2>أ. عبدالله خميس</h2>
+  <p>مدرّس اللغة العربية للمرحلة الإعدادية</p>
+ </div>
+ <div class="auth-box">
+  <div class="auth-card">
+   <h1>مرحبًا بعودتك</h1>
+   <p class="auth-sub">سجّل الدخول لمتابعة الحصص والاختبارات</p>
+   <div class="roles" id="roles">
+    <button type="button" class="role on" id="rStudent">طالب</button>
+    <button type="button" class="role" id="rParent">ولي أمر</button>
+   </div>
+   <div class="tabs"><a href="#" id="t1" class="on">دخول</a><a href="#" id="t2">حساب جديد</a></div>
+   <div id="msg"></div>
+   <form id="f" novalidate>
+    <div id="upfields" hidden>
+     <div id="stuFields">
+      <div class="fl"><input id="name" autocomplete="name" placeholder=" "><label for="name">الاسم بالكامل (أربعة أجزاء)</label><span class="fi">👤</span></div>
+      <div class="fl"><input id="uname" dir="ltr" autocomplete="username" placeholder=" "><label for="uname">اسم المستخدم (إنجليزي)</label><span class="fi">@</span></div>
+      <div class="fl"><input id="phone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder=" "><label for="phone">رقم هاتف الطالب</label><span class="fi">📱</span></div>
+      <div class="fl"><input id="gphone" dir="ltr" inputmode="tel" placeholder=" "><label for="gphone">رقم هاتف ولي الأمر</label><span class="fi">👨‍👩‍👦</span></div>
+      <div class="field"><label>المحافظة</label><select id="gov"><option value="">اختر المحافظة</option></select></div>
+      <div class="field"><label>الصف</label><select id="grade"><option value="">اختر الصف</option><option value="1">الصف الأول الإعدادي</option><option value="2">الصف الثاني الإعدادي</option><option value="3">الصف الثالث الإعدادي</option></select></div>
+     </div>
+     <div id="parFields" hidden>
+      <div class="fl"><input id="pname" autocomplete="name" placeholder=" "><label for="pname">اسم ولي الأمر</label><span class="fi">👤</span></div>
+      <div class="fl"><input id="pphone" dir="ltr" inputmode="tel" autocomplete="tel" placeholder=" "><label for="pphone">رقم الموبايل المسجَّل عند المدرس</label><span class="fi">📱</span></div>
+      <p class="note" style="margin:-6px 0 12px">نفس الرقم الذي كتبه الطالب في خانة «رقم هاتف ولي الأمر» عند التسجيل، وبه نربط حسابك بابنك.</p>
+     </div>
+    </div>
+    <div class="fl" id="identf"><input id="ident" dir="ltr" autocomplete="username" placeholder=" "><label for="ident">اسم المستخدم أو رقم الموبايل</label><span class="fi">👤</span></div>
+    <div class="fl"><input id="pw" type="password" minlength="6" required dir="ltr" autocomplete="current-password" placeholder=" "><label for="pw">كلمة المرور</label><span class="fi">🔒</span></div>
+    <button class="auth-btn" id="go" type="submit">دخول</button>
+   </form>
+   <p class="auth-foot"><a href="#" id="forgot">نسيت كلمة المرور؟</a> · <a href="https://wa.me/201212047248" target="_blank" rel="noopener">تواصل مع الدعم</a></p>
+   <p class="auth-foot"><a href="index.html">العودة إلى الصفحة الرئيسية</a></p>
+  </div>
+ </div>
+</div>
 <script>
-let mode='in';const $=i=>document.getElementById(i);
+let mode='in',role='student';
+const $=i=>document.getElementById(i);
 const GOV=['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','المنوفية','الغربية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
 $('gov').innerHTML='<option value="">اختر المحافظة</option>'+GOV.map(g=>`<option>${g}</option>`).join('');
-function set(m){mode=m;$('upfields').hidden=m==='in';$('identf').hidden=m!=='in';$('ttl').textContent=m==='in'?'تسجيل الدخول':'إنشاء حساب';$('go').textContent=m==='in'?'دخول':'إنشاء الحساب';$('t1').classList.toggle('on',m==='in');$('t2').classList.toggle('on',m!=='in');}
-$('t1').onclick=e=>{e.preventDefault();set('in')};$('t2').onclick=e=>{e.preventDefault();set('up')};
+const clearMsg=()=>{$('msg').innerHTML=''};
+function paint(){
+ const up=mode!=='in';
+ $('upfields').hidden=!up;$('identf').hidden=up;
+ $('stuFields').hidden=role!=='student';$('parFields').hidden=role!=='parent';
+ $('t1').classList.toggle('on',!up);$('t2').classList.toggle('on',up);
+ $('rStudent').classList.toggle('on',role==='student');$('rParent').classList.toggle('on',role==='parent');
+ $('go').textContent=up?(role==='parent'?'إنشاء حساب ولي أمر':'إنشاء الحساب'):'دخول';
+ $('pw').setAttribute('autocomplete',up?'new-password':'current-password');
+ clearMsg();
+}
+function set(m){mode=m;paint()}
+function setRole(r){role=r;paint()}
+$('t1').onclick=e=>{e.preventDefault();set('in')};
+$('t2').onclick=e=>{e.preventDefault();set('up')};
+$('rStudent').onclick=e=>{e.preventDefault();setRole('student')};
+$('rParent').onclick=e=>{e.preventDefault();setRole('parent')};
 set(APP.qp('mode')==='signup'?'up':'in');
+if(APP.qp('parent')==='1')setRole('parent');
 const go=async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return;
  const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',session.user.id).single();
  if(pr&&pr.blocked)return;
- const nx=APP.qp('next');const def=(pr&&pr.role==='admin')?'admin.html':'lessons.html';
- location.href=(nx&&!/^(login|index)\.html/.test(nx))?nx:def};
+ const nx=APP.safeNext(APP.qp('next'));
+ try{localStorage.removeItem('ak-next')}catch(e){}
+ location.href=nx||APP.home(pr)};
 go();
 if(APP.qp('blocked'))$('msg').innerHTML='<div class="err">هذا الحساب موقوف. تواصل مع المدرس.</div>';
 const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
@@ -36,26 +85,41 @@ const err=m=>$('msg').innerHTML='<div class="err">'+APP.esc(m)+'</div>';
 const authErr=m=>{m=String(m||'');let t;
  if(/Invalid login/i.test(m))t='اسم المستخدم أو كلمة المرور غير صحيحة.';
  else if(/Email not confirmed/i.test(m))t='لم يُفعَّل الحساب بعد. تواصل مع المدرس.';
- else if(/already registered|already been registered/i.test(m))t='هذا الحساب مسجّل بالفعل. سجّل الدخول أو استخدم اسم مستخدم آخر.';
+ else if(/already registered|already been registered/i.test(m))t='هذا الحساب مسجّل بالفعل. سجّل الدخول أو استخدم رقمًا آخر.';
  else if(/Password should be|at least 6 characters/i.test(m))t='كلمة المرور قصيرة، اجعلها ستة أحرف على الأقل.';
  else if(/rate limit|too many/i.test(m))t='محاولات كثيرة في وقت قصير. انتظر قليلًا ثم حاول.';
  else if(/valid email|invalid format|Unable to validate/i.test(m))t='تعذّر إنشاء الحساب بهذه البيانات. راجع البيانات وحاول مرة أخرى.';
  else t='تعذّر إتمام العملية الآن، حاول بعد قليل.';
  return t};
+const EG=/^01[0125][0-9]{8}$/;
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  const password=$('pw').value;let r;
+ const bail=m=>{$('go').disabled=false;err(m)};
+ if(mode==='up'&&role==='parent'){
+  const nm=$('pname').value.trim().replace(/\s+/g,' ');
+  const ph=$('pphone').value.trim();
+  if(nm.split(' ').filter(Boolean).length<2)return bail('اكتب اسم ولي الأمر (الاسم الأول واسم العائلة على الأقل).');
+  if(!EG.test(ph))return bail('رقم الموبايل غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  if(String(password).length<6)return bail('كلمة المرور ستة أحرف على الأقل.');
+  r=await sb.auth.signUp({email:ph+'@students.local',password,options:{data:{full_name:nm,phone:ph,role:'parent'}}});
+  if(r.error)return bail(authErr(r.error.message));
+  if(!r.data.session){const si=await sb.auth.signInWithPassword({email:ph+'@students.local',password});
+   if(si.error)return bail('تم إنشاء الحساب، لكنه يحتاج تفعيلًا من المدرس. تواصل معه عبر زر «تواصل مع الدعم».');
+   r={data:si.data};}
+  try{localStorage.removeItem('ak-next')}catch(e){}
+  return location.href='parent.html';
+ }
  if(mode==='up'){
   const nm=$('name').value.trim().replace(/\s+/g,' ');
   const parts=nm.split(' ').filter(Boolean);
-  const bail=m=>{$('go').disabled=false;err(m)};
   if(parts.length<4)return bail('اكتب الاسم بالكامل بأربعة أجزاء على الأقل، مثل: محمد أحمد إبراهيم علي.');
   if(!/[\u0621-\u064A\u064B-\u0652\s]+/.test(nm)||/[A-Za-z0-9]/.test(nm))return bail('اكتب الاسم بحروف عربية فقط، دون أرقام أو حروف إنجليزية.');
   const uname=$('uname').value.trim().toLowerCase();
   if(!/^[a-z0-9._]{3,20}$/.test(uname))return bail('اسم المستخدم من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا، ويمكن استخدام النقطة والشرطة السفلية.');
   const ph=$('phone').value.trim();
-  if(!/^01[0125][0-9]{8}$/.test(ph))return bail('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  if(!EG.test(ph))return bail('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
   const gp=$('gphone').value.trim();
-  if(!/^01[0125][0-9]{8}$/.test(gp))return bail('رقم هاتف ولي الأمر مطلوب، ويكون رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
+  if(!EG.test(gp))return bail('رقم هاتف ولي الأمر مطلوب، ويكون رقمًا مصريًا من ١١ رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015.');
   if(!$('gov').value)return bail('اختر المحافظة.');
   if(!$('grade').value)return bail('اختر الصف.');
   const av=await sb.rpc('username_available',{p_username:uname});
@@ -63,18 +127,22 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
   if(av.data===false)return bail('اسم المستخدم محجوز، اختر اسمًا آخر.');
   r=await sb.auth.signUp({email:ph+'@students.local',password,options:{data:{full_name:nm,username:uname,phone:ph,governorate:$('gov').value,grade:$('grade').value,guardian_phone:gp}}});
   if(r.error)return bail(authErr(r.error.message));
-  if(!r.data.session)return bail('تم إنشاء الحساب، لكنه يحتاج تفعيلًا من المدرس. تواصل معه عبر زر «تواصل مع المدرس».');
+  if(!r.data.session){
+   const si=await sb.auth.signInWithPassword({email:ph+'@students.local',password});
+   if(si.error)return bail('تم إنشاء الحساب، لكنه يحتاج تفعيلًا من المدرس. تواصل معه عبر زر «تواصل مع الدعم».');
+   r={data:si.data};
+  }
   const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',r.data.session.user.id).single();
   try{localStorage.removeItem('ak-next')}catch(e){}
-  return location.href=(pr&&pr.role==='admin')?'admin.html':'lessons.html';
+  return location.href=APP.home(pr);
  }
  const ident=$('ident').value.trim();
- if(!ident)return $('go').disabled=false,err('اكتب اسم المستخدم أو رقم الموبايل.');
+ if(!ident)return bail('اكتب اسم المستخدم أو رقم الموبايل.');
  let email=ident;
  if(ident.indexOf('@')<0){
   const {data,error}=await sb.rpc('login_email',{p_ident:ident});
-  if(error)return $('go').disabled=false,err('تعذّر تسجيل الدخول الآن، حاول بعد قليل.');
-  if(!data)return $('go').disabled=false,err('لا يوجد حساب بهذا الاسم أو الرقم. تأكد من الكتابة، أو أنشئ حسابًا جديدًا.');
+  if(error)return bail('تعذّر تسجيل الدخول الآن، حاول بعد قليل.');
+  if(!data)return bail('لا يوجد حساب بهذا الاسم أو الرقم. تأكد من الكتابة، أو أنشئ حسابًا جديدًا.');
   email=data;
  }
  r=await sb.auth.signInWithPassword({email,password});
@@ -82,9 +150,10 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;
  if(r.error)return err(authErr(r.error.message));
  const {data:pr}=await sb.from('profiles').select('role,blocked').eq('id',r.data.session.user.id).single();
  if(pr&&pr.blocked){await sb.auth.signOut();return err('هذا الحساب موقوف. تواصل مع المدرس.')}
- const nx=APP.qp('next');const def=(pr&&pr.role==='admin')?'admin.html':'lessons.html';
+ const nx=APP.safeNext(APP.qp('next'));
  try{localStorage.removeItem('ak-next')}catch(e){}
- location.href=(nx&&!/^(login|index)\.html/.test(nx))?nx:def};
-$('forgot').onclick=e=>{e.preventDefault();$('msg').innerHTML='<div class="ok">نسيت كلمة المرور؟ تحدّث مع المدرس عبر «تواصل مع المدرس»، وسيُعيّن لك كلمة مرور جديدة من لوحته، ثم يمكنك تغييرها بنفسك من صفحتك.</div>'};
+ location.href=nx||APP.home(pr)};
+$('forgot').onclick=e=>{e.preventDefault();$('msg').innerHTML='<div class="ok">نسيت كلمة المرور؟ تحدّث مع المدرس عبر «تواصل مع الدعم»، وسيُعيّن لك كلمة مرور جديدة من لوحته، ثم يمكنك تغييرها بنفسك من صفحتك.</div>'};
 if(new URLSearchParams(location.search).get('new'))set('up');
+document.querySelectorAll('#msg .err').length||0;
 </script></body></html>

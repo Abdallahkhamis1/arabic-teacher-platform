@@ -23,6 +23,19 @@ const PWA={
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.deferred=e;setTimeout(PWA.show,900)});
 addEventListener('load',()=>setTimeout(PWA.show,2000));
 addEventListener('appinstalled',()=>PWA.hide());
+
+const ICO={
+ dash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ book:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+ quiz:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+ ask:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.4-.7L3 21l1.8-5.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 4-6"/></svg>',
+ users:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ home:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+ out:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>'
+};
+
 const APP={
 async hydrateAvatars(){document.querySelectorAll('[data-avp]').forEach(async el=>{const pth=el.getAttribute('data-avp');if(!pth)return;
   try{const {data}=await sb.storage.from('avatars').createSignedUrl(pth,3600);
@@ -32,6 +45,14 @@ qp:k=>new URLSearchParams(location.search).get(k),
 gradeName:g=>({1:'الصف الأول الإعدادي',2:'الصف الثاني الإعدادي',3:'الصف الثالث الإعدادي'}[g]||''),
 fmt:d=>new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),
 toast(m){let t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},
+/* مسار داخلي فقط: يمنع تحويل الدخول إلى موقع خارجي */
+safeNext(v){v=String(v||'').trim();if(!v)return '';if(/^[a-z][a-z0-9+.-]*:/i.test(v)||v.startsWith('//'))return '';if(/[\r\n]/.test(v))return '';
+  if(!/^[\w./?=&%#-]+$/.test(v))return '';if(/^(login|index)(\.html)?/i.test(v.replace(/^\.?\//,'')))return '';return v.replace(/^\.?\//,'')},
+home(p){const r=p&&p.role;if(r==='admin')return 'admin.html';if(r==='parent')return 'parent.html';return 'lessons.html'},
+roleName(p){const r=p&&p.role;return r==='admin'?'معلم اللغة العربية':(r==='parent'?'ولي أمر':'طالب')},
+ring(pct,cls){pct=Math.max(0,Math.min(100,Math.round(pct||0)));
+  return `<div class="ring ${cls||''}" style="--p:${pct}"><div class="rv"><b>${pct}%</b><small>${pct>=85?'ممتاز':pct>=70?'جيد جدًا':pct>=50?'جيد':'بداية'}</small></div></div>`},
+initials(name){return (String(name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join(''))||'ط'},
 async me(needAdmin){
  const here=location.pathname.split('/').pop()+location.search;
  const {data:{session}}=await sb.auth.getSession();
@@ -43,7 +64,10 @@ async me(needAdmin){
  const {data:p}=await sb.from('profiles').select('*').eq('id',ses.user.id).single();
  if(!p){await sb.auth.signOut();location.href='login.html';return null}
  if(p.blocked){await sb.auth.signOut();location.href='login.html?blocked=1';return null}
- if(needAdmin&&p.role!=='admin'){location.href='lessons.html';return null}
+ if(needAdmin&&p.role!=='admin'){location.href=APP.home(p);return null}
+ const page=(location.pathname.split('/').pop()||'index.html').replace(/^$/,'index.html');
+ if(p.role==='parent'&&page!=='parent.html'){location.href='parent.html';return null}
+ if(p.role!=='parent'&&page==='parent.html'){location.href=APP.home(p);return null}
  p.email=ses.user.email;p.verified=!!ses.user.email_confirmed_at||p.role==='admin';return p},
 gate(p,box){
  if(!p||p.verified)return false;
@@ -79,17 +103,25 @@ bot(){
  botgo.onclick=go;botq.onkeydown=e=>{if(e.key==='Enter')go()}},
 wireLogout(){APP.bot();document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.href='index.html'})},
 side(p,active){
- const a=p.role==='admin';
- const ini=(p.full_name||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+ const a=p.role==='admin',par=p.role==='parent';
+ const ini=APP.initials(p.full_name);
  const avu=p.avatar_path||'';
  const avst=avu?' data-avp="'+APP.esc(avu)+'"':'';
  setTimeout(()=>APP.hydrateAvatars(),0);
- const brand=a?`<a class="brand" href="index.html"><img class="mark-photo" src="${p.avatar_path?sb.storage.from('avatars').getPublicUrl(p.avatar_path).data.publicUrl:'teacher-480.jpg'}" alt="الأستاذ عبدالله خميس" width="42" height="42"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
-  :`<a class="brand" href="lessons.html"><span class="mark" aria-hidden="true"${avst}>${APP.esc(ini||'ط')}</span><span class="brand-t">${APP.esc(p.full_name||'')}</span></a>`;
+ const logo=a?`<a class="brand" href="admin.html"><img class="mark-photo" src="${p.avatar_path?sb.storage.from('avatars').getPublicUrl(p.avatar_path).data.publicUrl:'teacher-480.jpg'}" alt="الأستاذ عبدالله خميس" width="38" height="38"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
+  :`<a class="brand" href="${APP.home(p)}"><span class="mark" aria-hidden="true"${avst}>${APP.esc(ini)}</span><span class="brand-t">${APP.esc((p.full_name||'').trim().split(/\s+/)[0]||'المنصة')}</span></a>`;
+ const item=(href,label,icon,key)=>`<a class="snav ${active===key?'on':''}" href="${href}">${icon}<span>${label}</span></a>`;
+ let nav='';
+ if(a){
+  nav=item('admin.html','الرئيسية',ICO.dash,'admin')+item('admin.html#content','إدارة المحتوى',ICO.book,'content')+item('admin.html#students','إدارة الطلاب',ICO.users,'students')+item('admin.html#qa','الأسئلة',ICO.ask,'qa')+item('admin.html#stats','الإحصائيات',ICO.chart,'stats')+item('settings.html','الإعدادات',ICO.gear,'settings');
+ }else if(par){
+  nav=item('parent.html','الرئيسية',ICO.home,'parent')+item('parent.html#results','نتائج الابن',ICO.chart,'presults')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress')+item('settings.html','الإعدادات',ICO.gear,'settings');
+ }else{
+  nav=item('lessons.html','الرئيسية',ICO.home,'lessons')+item('lessons.html#units','مقرراتي',ICO.book,'units')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions')+item('settings.html','الإعدادات',ICO.gear,'settings');
+ }
  return `<aside class="side">${brand}
- <nav class="snav-row">
- ${a?'<a class="snav '+(active==='admin'?'on':'')+'" href="admin.html">لوحة المدرس</a>':'<a class="snav '+(active==='lessons'?'on':'')+'" href="lessons.html">الدروس</a><a class="snav '+(active==='questions'?'on':'')+'" href="questions.html">الأسئلة</a><a class="snav '+(active==='results'?'on':'')+'" href="results.html">نتائجي</a>'}
- <a class="snav ${active==='settings'?'on':''}" href="settings.html">الإعدادات</a>
- </nav>${a?'':`<span class="avatar side-av" id="sideav" aria-hidden="true"${avst}>${APP.esc(ini||'ط')}</span>`}
- <div class="sep"></div><a class="snav" href="#" data-logout>تسجيل الخروج</a></aside>`}
+ <span class="side-lbl">${a?'لوحة المعلم':(par?'بوابة ولي الأمر':'بوابة الطالب')}</span>
+ <nav class="snav-row">${nav}</nav>
+ ${(a||par)?'':`<span class="avatar side-av" id="sideav" aria-hidden="true"${avst}>${APP.esc(ini)}</span>`}
+ <div class="sep"></div>${item('#','تسجيل الخروج',ICO.out,'logout').replace('href="#"','href="#" data-logout')}</aside>`}
 };
