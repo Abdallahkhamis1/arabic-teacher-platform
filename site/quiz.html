@@ -14,10 +14,10 @@ const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',lid);
 if(!(zs||[]).length){$('qbody').innerHTML='<div class="empty">لا يوجد اختبار لهذه الحصة.</div>';return}
 const z=zs[0];
 const {data:at}=await sb.from('quiz_attempts').select('score,total,created_at').eq('user_id',p.id).eq('quiz_id',z.id).maybeSingle();
-if(at){$('timer').textContent='';const pc=at.total?Math.round(at.score*100/at.total):0;const ok=pc>=50;
+if(at){$('timer').textContent='';const pc=at.total?Math.round(at.score*100/at.total):0;const st0=APP.passState(pc),ok=st0.ok;
  $('qbody').innerHTML=`<div class="panel"><h3>سلّمت هذا الاختبار</h3>
- <div class="submitted"><b>${APP.arNum(at.score)} من ${APP.arNum(at.total)}</b><span>${APP.arNum(pc)}٪</span></div>
- <p class="${ok?'ok':'warn'}">${ok?'نجحت في الاختبار.':'لم تجتز الاختبار. النجاح يحتاج 50% أو أكثر.'}</p>
+ <div class="submitted ${st0.cls}"><b>${APP.arNum(at.score)} من ${APP.arNum(at.total)}</b><small>${st0.label}</small></div>
+ <p class="${ok?'ok':'warn'}">${ok?'نجحت في الاختبار.':'لم تجتز الاختبار.'}</p>
  <p class="note">الاختبار بمحاولة واحدة فقط، ولا يمكن إعادة التسليم. راجع الدرس وكل نتائجك من الأزرار بالأسفل.</p>
  <div class="btns" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn btn-p btn-sm" href="lesson.html?id=${encodeURIComponent(lid)}">رجوع إلى الحصة</a><a class="btn btn-g btn-sm" href="results.html">كل نتائجي</a><a class="btn btn-g btn-sm" href="lessons.html">الوحدات</a></div></div>`;return}
 if(z.require_watch!==false){const {data:v}=await sb.from('lesson_views').select('id').eq('user_id',p.id).eq('lesson_id',lid).limit(1);
@@ -43,9 +43,9 @@ const send=async auto=>{if(done)return;
  try{const se=await sb.auth.getSession();const tk=se&&se.data&&se.data.session&&se.data.session.access_token;
   if(tk)fetch('/api/tg-grade',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({quiz_id:z.id})}).catch(()=>{})}catch(e){}$('qbody').innerHTML='<div class="panel"><p>'+(m.includes('timeout')?'انتهى وقت الاختبار قبل الإرسال. تواصل مع المدرس.':'تعذر إرسال الإجابات. حاول مرة أخرى.')+'</p><a class="btn btn-g btn-sm" href="lesson.html?id='+encodeURIComponent(lid)+'">رجوع إلى الحصة</a></div>';return}
  const det=(r&&r.detail)||[];
- const _pc=r.total?Math.round(r.score*100/r.total):0;const _ok=_pc>=50;
- $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${APP.arNum(r.score)} من ${APP.arNum(r.total)} (${APP.arNum(_pc)}٪)</h3>
- <p class="${_ok?'ok':'warn'}">${_ok?'نجحت في الاختبار. وفُتحت لك الحصص التالية في مسارك.':'لم تجتز الاختبار. النجاح يحتاج 50% أو أكثر، راجع الدرس وحاول مرة أخرى.'}</p><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
+ const _pc=r.total?Math.round(r.score*100/r.total):0;const _st=APP.passState(_pc),_ok=_st.ok;
+ $('qbody').innerHTML=`<div class="panel"><h3>نتيجتك: ${APP.arNum(r.score)} من ${APP.arNum(r.total)}</h3>
+ <p class="${_ok?'ok':'warn'}">${_ok?'نجحت في الاختبار. وفُتحت لك الحصص التالية في مسارك.':'لم تجتز الاختبار، راجع الدرس وحاول مرة أخرى.'}</p><p class="note">${auto?'أُرسلت إجاباتك تلقائيًا عند انتهاء الوقت.':''}</p>
  ${det.length?`<div class="corr">${det.map((d,i)=>`<div class="q ${d.ok?'qok':'qbad'}"><b>${i+1}. ${APP.esc(d.q||'')}</b>
   <p class="note">إجابتك: ${d.chosen==null?'لم تُجب':APP.esc((d.options||[])[d.chosen]||'')}</p>
   ${d.ok?'':'<p class="note">الإجابة الصحيحة: '+APP.esc((d.options||[])[d.correct]||'')+'</p>'}

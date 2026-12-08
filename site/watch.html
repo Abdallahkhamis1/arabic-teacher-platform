@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>متابعة المشاهدة</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#142541"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبد الله خميس"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<div class="shell"><div id="side"></div><main class="main">
+<div class="dhead"><div class="dname"><h1 id="ttl">متابعة المشاهدة</h1></div></div>
+<p class="sub" id="sub"></p>
+<div class="field" id="pick" hidden><label for="vsel">الطالب</label><select id="vsel" class="opt-pick"></select></div>
+<div id="vlist"><div class="empty">جارٍ التحميل…</div></div>
+</main></div>
+<script>
+(async()=>{
+ const p=await APP.me();if(!p)return;
+ const $=i=>document.getElementById(i);
+ document.getElementById('side').innerHTML=APP.side(p,'watch');APP.wireLogout();
+ $('ttl').textContent=p.role==='student'?'مشاهدة حصصي':'متابعة المشاهدة';
+ let kids=[];
+ if(p.role==='student')kids=[{id:p.id,name:p.full_name||'الطالب'}];
+ else if(p.role==='parent'){const {data}=await sb.rpc('parent_overview');kids=((data&&data.children)||[]).map(k=>({id:k.id,name:k.name}))}
+ else {const {data}=await sb.from('profiles').select('id,full_name').eq('role','student').order('full_name');kids=data||[]}
+ if(!kids.length){$('vlist').innerHTML='<div class="empty-state keep">لا يوجد طالب مرتبط بحسابك بعد.</div>';return}
+ const L={ontime:'في ميعادها',late:'متأخر',backlog:'متراكم',pending:'لم تُشاهد بعد'};
+ async function paint(id){
+  $('vlist').innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  const {data,error}=await sb.rpc('parent_lesson_activity',{p_child:id});
+  if(error){$('vlist').innerHTML='<div class="empty">تعذّر تحميل بيانات المشاهدة الآن.</div>';return}
+  const ls=data||[];const c={};ls.forEach(x=>{const s=x.status==='none'?'pending':x.status;c[s]=(c[s]||0)+1});
+  $('sub').textContent=ls.length?APP.arCount(ls.length,'lessons'):'';
+  if(!ls.length){$('vlist').innerHTML='<div class="empty-state keep">لا توجد حصص منشورة في صف هذا الطالب بعد.</div>';return}
+  const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k,t])=>'<span class="wchip '+k+'">'+t+': '+APP.arNum(c[k]||0)+'</span>').join('')+'</div>';
+  $('vlist').innerHTML=chips+'<div class="wlist">'+ls.map(x=>{const s=x.status==='none'?'pending':x.status;
+   const meta=[['نزلت',APP.fmt(x.released_at)],['أول فتح',x.first_opened_at?APP.fmt(x.first_opened_at):'—'],['الحصة التالية',x.next_released_at?APP.fmt(x.next_released_at):'—']];
+   return '<div class="wcard"><div class="wcard-h"><b>'+APP.esc(x.title)+'</b><span class="wchip '+s+'">'+(L[s]||'')+'</span></div><div class="wcard-m">'+meta.map(([t,v])=>'<span><i>'+t+'</i> '+v+'</span>').join('')+'</div></div>'}).join('')+'</div>';
+ }
+ if(kids.length>1){$('pick').hidden=false;$('vsel').innerHTML=kids.map(k=>'<option value="'+k.id+'">'+APP.esc(k.name)+'</option>').join('');$('vsel').onchange=()=>paint($('vsel').value)}
+ paint(kids[0].id);
+})();
+</script></body></html>

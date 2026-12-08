@@ -449,3 +449,20 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 @media(max-width:899px){.row-item .ri-val{margin-left:58px}}
 /* قيمة بطاقة إحصاء نصية («حصة واحدة») */
 .stat b.txt{font-size:1rem;line-height:1.5}
+
+/* حالات النجاح والرسوب */
+.ri-ic.red{background:#fbeaea;color:#8d2f2f}
+.ri-val.pass{color:#2f6b3d}
+.ri-val.fail{color:#8d2f2f}
+.ri-b .pass{color:#2f6b3d}
+.ri-b .fail{color:#8d2f2f}
+.submitted.pass{border-color:#2f6b3d;background:#eef5ee}
+.submitted.pass b{color:#2f6b3d}
+.submitted.fail{border-color:#8d2f2f;background:#fbeeee}
+.submitted.fail b{color:#8d2f2f}
+.submitted small{font:800 .8rem Alexandria;color:inherit;opacity:.85}
+/* تبويبات داخل لوحة المعلم */
+.dash-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.dash-tabs::-webkit-scrollbar{display:none}
+.dash-tabs button{flex:0 0 auto;border:1px solid #e6dfd2;background:#fff;color:#142541;font:700 .82rem Alexandria;padding:9px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.dash-tabs button.on{background:#142541;color:#fff;border-color:#142541}

@@ -1,4 +1,39 @@
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})}catch(e){}}
+window.AK_VER='v4-r2';
+/* تحديث تلقائي هادئ: أي نشر جديد يوصل من أول فتحة، من غير ما يقطع المستخدم وهو بيكتب */
+if('serviceWorker' in navigator){
+ (function(){
+  var KEY='ak-sw-reload',hadCtrl=!!navigator.serviceWorker.controller,reloading=false;
+  function busy(){
+   var a=document.activeElement,t=a&&a.tagName;
+   if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return true;
+   if(document.querySelector('.akm-ov'))return true;
+   if(document.body&&document.body.classList.contains('botopen'))return true;
+   return false;
+  }
+  function once(){
+   if(reloading)return;
+   try{if(sessionStorage.getItem(KEY))return}catch(e){}
+   reloading=true;try{sessionStorage.setItem(KEY,'1')}catch(e){}
+   location.reload();
+  }
+  function whenIdle(){
+   if(!busy()){once();return}
+   var tries=0;
+   (function poll(){if(!busy()){once();return}tries++;if(tries<45)setTimeout(poll,4000)})();
+  }
+  navigator.serviceWorker.addEventListener('message',function(e){
+   if(e.data&&e.data.type==='sw-updated')whenIdle();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtrl)whenIdle()});
+  try{
+   navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(function(reg){
+    try{reg.update()}catch(e){}
+    setInterval(function(){try{reg.update()}catch(e){}},60*60*1000);
+   }).catch(function(){});
+  }catch(e){}
+  setTimeout(function(){try{sessionStorage.removeItem(KEY)}catch(e){}},10000);
+ })();
+}
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,flowType:'pkce'}});
 
 const PWA={
@@ -34,6 +69,7 @@ const ICO={
  users:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>',
  gear:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  home:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
+ out:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
  menu:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
 
@@ -75,7 +111,7 @@ async me(needAdmin){
   if(okl){try{sessionStorage.setItem('ak-tgok',p.id)}catch(e){}}
   else if(gs.data&&gs.data.v==='on'){location.href='telegram.html';return null}
  }
- if(p.role==='parent'&&page!=='parent'&&page!=='settings'){location.href='parent.html';return null}
+ if(p.role==='parent'&&!['parent','settings','results','progress','watch'].includes(page)){location.href='parent.html';return null}
  if(p.role!=='parent'&&page==='parent'){location.href=APP.home(p);return null}
  p.verified=true;return p},
 gate(p,box){return false},
@@ -120,18 +156,19 @@ side(p,active){
  let main='',edu='',more='';
  if(a){
   main=item('admin.html','نظرة عامة',ICO.dash,'admin');
-  edu=item('admin.html#content','الحصص والدروس',ICO.book,'content').replace('</a>','<b class="cnt" data-cnt="lessons" hidden></b></a>')+item('admin.html#students','الطلاب',ICO.users,'students').replace('</a>','<b class="cnt" data-cnt="students" hidden></b></a>')+item('admin.html#qa','رسائل الطلاب',ICO.ask,'qa')+item('admin.html#results','نتائج الطلاب',ICO.chart,'results')+item('admin.html#watch','متابعة المشاهدة',ICO.book,'watch')+item('admin.html#prereq','شروط فتح الحصص',ICO.quiz,'prereq')+item('admin.html#bot','معرفة المساعد',ICO.ask,'bot');
-  more=item('admin.html#broadcast','نشر رسالة',ICO.ask,'broadcast')+item('settings.html','إعدادات المنصة',ICO.gear,'settings');
+  edu=item('results.html','نتائج الطلاب',ICO.chart,'results')+item('progress.html','تطور المستوى',ICO.book,'progress')+item('watch.html','متابعة المشاهدة',ICO.quiz,'watch')+item('questions.html','رسائل الطلاب',ICO.ask,'questions');
+  more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else if(par){
   main=item('parent.html','لوحة التحكم',ICO.home,'parent');
-  edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults').replace('</a>','<b class="cnt" data-cnt="kids" hidden></b></a>')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress')+item('parent.html#watch','متابعة المشاهدة',ICO.quiz,'pwatch');
+  edu=item('results.html','نتائج الابن',ICO.chart,'results')+item('progress.html','تطور المستوى',ICO.book,'progress')+item('watch.html','متابعة المشاهدة',ICO.quiz,'watch');
   more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else{
   main=item('lessons.html','لوحة التحكم',ICO.home,'lessons');
-  edu=item('lessons.html#units','وحداتي',ICO.book,'units')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions');
+  edu=item('results.html','نتائجي',ICO.chart,'results')+item('progress.html','تطور مستواي',ICO.book,'progress')+item('watch.html','متابعة المشاهدة',ICO.quiz,'watch')+item('questions.html','اسأل المعلم',ICO.ask,'questions');
   more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }
- const title=(active==='admin'||active==='lessons'||active==='parent')?'لوحة التحكم':(a?'لوحة المعلم':(par?'بوابة ولي الأمر':'بوابة الطالب'));
+ const T={admin:'لوحة التحكم',lessons:'لوحة التحكم',parent:'بوابة ولي الأمر',results:(a?'نتائج الطلاب':(par?'نتائج الابن':'نتائجي')),progress:'تطور المستوى',watch:'متابعة المشاهدة',questions:'رسائل الطلاب',settings:'الإعدادات'};
+ const title=T[active]||'لوحة التحكم';
  const prof=`<div class="side-prof"><span class="avatar"${avst}>${APP.esc(ini)}</span><div class="sp-b"><b>${APP.esc(p.full_name||'')}</b><small>${a?'معلم اللغة العربية':(par?'ولي أمر':'طالب')}</small></div></div>`;
  setTimeout(()=>APP.wireShell(),0);
  return `<div class="mbar"><button class="mburger" id="mburger" aria-label="القائمة" aria-expanded="false">${ICO.menu}</button><b class="mtitle">${title}</b><span class="mspacer" aria-hidden="true"></span></div>
@@ -257,3 +294,18 @@ function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Mat
  if(v>=3&&v<=10)return{num:arNum(v),label:p.few};
  return{num:arNum(v),label:p.many};}
 try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;window.APP=A}}catch(e){}
+
+/* حد النجاح في مكان واحد — أي عرض لدرجة يستخدم الدالة دي */
+const AK_PASS=50;
+const akPassState=pct=>{const v=+pct||0;return v>=AK_PASS?{ok:true,label:'ناجح',cls:'pass'}:{ok:false,label:'دون النجاح',cls:'fail'}};
+try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.PASS=AK_PASS;A.passState=akPassState;window.APP=A}}catch(e){}
+
+/* «١ من ٣ حصص» بدل النسب */
+const akOfTotal=(n,total,kind)=>{
+  const p=AR_PL[kind]||AR_PL.lessons;const t=Math.abs(Math.round(+total||0));const v=Math.abs(Math.round(+n||0));
+  if(t===0)return '٠';
+  if(t===1)return arNum(v)+' من '+p.one;
+  if(t===2)return arNum(v)+' من '+p.two;
+  return arNum(v)+' من '+arNum(t)+' '+(t<=10?p.few:p.many);
+};
+try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.ofTotal=akOfTotal}}catch(e){}

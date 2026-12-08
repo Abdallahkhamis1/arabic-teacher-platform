@@ -1,23 +1,41 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نتائجي</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#142541"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبد الله خميس"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>النتائج</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#142541"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="أ/عبد الله خميس"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="shell"><div id="side"></div><main class="main">
-<div class="dhead"><div class="dname"><h1>نتائجي</h1></div></div>
+<div class="dhead"><div class="dname"><h1 id="ttl">النتائج</h1></div></div>
 <p class="sub" id="sub"></p>
-<div id="list"></div>
+<div id="list"><div class="empty">جارٍ التحميل…</div></div>
 </main></div>
 <script>
-(async()=>{const p=await APP.me();if(!p)return;
-document.getElementById('side').innerHTML=APP.side(p,'results');APP.wireLogout();
-if(APP.gate(p,'list'))return;
-const $=i=>document.getElementById(i);
-const {data,error}=await sb.from('quiz_attempts').select('score,total,duration_seconds,created_at,quizzes(title,lessons(title))').eq('user_id',p.id).order('created_at',{ascending:false}).limit(100);
-if(error){$('list').innerHTML='<div class="empty">تعذّر تحميل النتائج الآن.</div>';return}
-const rows=data||[];
-$('sub').textContent=rows.length?(rows.length+' نتيجة'):'';
-if(!rows.length){$('list').innerHTML='<div class="empty">لم تحل أي اختبار بعد. افتح حصة وحل اختبارها، وستظهر نتيجتك هنا.</div>';return}
-$('list').innerHTML='<div class="panel"><div class="res-table">'+rows.map(r=>{
- const t=(r.quizzes&&r.quizzes.lessons&&r.quizzes.lessons.title)||(r.quizzes&&r.quizzes.title)||'اختبار';
- const pc=r.total?Math.round(r.score*100/r.total):0;
- return `<div class="res-row"><div class="rt"><b>${APP.esc(t)}</b><span class="note">${APP.fmt(r.created_at)}${r.duration_seconds?(' · '+(r.duration_seconds<60?'أقل من دقيقة':Math.round(r.duration_seconds/60)+' دقيقة')):''}</span></div>
- <div class="rs"><span class="score ${pc>=50?'good':'low'}">${r.score} من ${r.total}</span></div></div>`}).join('')+'</div></div>';
+(async()=>{
+ const p=await APP.me();if(!p)return;
+ const $=i=>document.getElementById(i);
+ document.getElementById('side').innerHTML=APP.side(p,'results');APP.wireLogout();
+ $('ttl').textContent=p.role==='student'?'نتائجي':(p.role==='parent'?'نتائج الابن':'نتائج الطلاب');
+ let kids=[],pov=null;
+ if(p.role==='student')kids=[{id:p.id,name:p.full_name||'الطالب'}];
+ else if(p.role==='parent'){const {data}=await sb.rpc('parent_overview');pov=(data&&data.children)||[];kids=pov.map(k=>({id:k.id,name:k.name}))}
+ else {const {data}=await sb.from('profiles').select('id,full_name').eq('role','student').order('full_name');kids=data||[]}
+ if(!kids.length){$('sub').textContent='';$('list').innerHTML='<div class="empty-state keep">لا يوجد طالب مرتبط بحسابك بعد. تواصل مع المدرس.</div>';return}
+ let rows=[],error=null;
+ if(pov){
+  pov.forEach(k=>(k.results||[]).forEach(x=>rows.push({user_id:k.id,score:x.score,total:x.total,created_at:x.at,quizzes:{title:x.title,lessons:{title:x.lesson}}})));
+  rows.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+ }else{
+  const q=await sb.from('quiz_attempts').select('user_id,score,total,created_at,quizzes(title,lessons(title))').in('user_id',kids.map(k=>k.id)).order('created_at',{ascending:false}).limit(500);
+  rows=q.data||[];error=q.error;
+ }
+ if(error){$('list').innerHTML='<div class="empty">تعذّر تحميل النتائج الآن.</div>';return}
+ $('sub').textContent=rows.length?APP.arCount(rows.length,'attempts'):'';
+ const row=x=>{const st=APP.passState(x.total?Math.round((+x.score||0)*100/x.total):0);
+  const t=(x.quizzes&&x.quizzes.lessons&&x.quizzes.lessons.title)||(x.quizzes&&x.quizzes.title)||'اختبار';
+  return '<div class="row-item"><span class="ri-ic '+(st.ok?'green':'red')+'">'+(st.ok?'✓':'×')+'</span><div class="ri-b"><b>'+APP.esc(t)+'</b><small>'+APP.esc((x.quizzes&&x.quizzes.title)||'اختبار')+' · '+APP.fmt(x.created_at)+' · <b class="'+st.cls+'">'+st.label+'</b></small></div><span class="ri-val '+st.cls+'">'+APP.arNum(+x.score||0)+' من '+APP.arNum(+x.total||0)+'</span></div>'};
+ if(p.role==='student'){
+  $('list').innerHTML=rows.length?'<div class="card">'+rows.map(row).join('')+'</div>':'<div class="empty-state keep">لم تحل أي اختبار بعد. افتح حصة وحل اختبارها وستظهر نتيجتك هنا.</div>';
+ }else{
+  const byId={};rows.forEach(r=>{(byId[r.user_id]=byId[r.user_id]||[]).push(r)});
+  const cards=kids.map(k=>{const rs=byId[k.id]||[];const ss=rs.reduce((a,r)=>a+(+r.score||0),0),ts=rs.reduce((a,r)=>a+(+r.total||0),0);
+   return '<div class="card"><div class="card-h"><b>'+APP.esc(k.name)+'</b><span class="chip">'+(rs.length?APP.arNum(ss)+' من '+APP.arNum(ts):'—')+'</span></div>'+
+    (rs.length?rs.map(row).join(''):'<div class="empty-state">لا توجد نتائج لهذا الطالب بعد.</div>')+'</div>'}).join('');
+  $('list').innerHTML=cards||'<div class="empty-state keep">لا توجد نتائج بعد.</div>';
+ }
 })();
 </script></body></html>
