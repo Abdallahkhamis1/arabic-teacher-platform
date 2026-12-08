@@ -203,7 +203,7 @@ a{color:inherit}
 .landing{position:relative;overflow:clip}
 .blob{position:fixed;border-radius:50%;filter:blur(80px);opacity:.4;pointer-events:none;z-index:0}
 .blob.b1{width:380px;height:380px;background:#f3dfae;top:-80px;inset-inline-end:-60px;animation:floatCircle 18s ease-in-out infinite alternate}
-.blob.b2{width:320px;height:320px;background:#f6d9e2;bottom:-40px;inset-inline-start:-80px;animation:floatCircle 22s ease-in-out infinite alternate-reverse}
+.blob.b2{width:320px;height:320px;background:#ead5aa;bottom:-40px;inset-inline-start:-80px;animation:floatCircle 22s ease-in-out infinite alternate-reverse}
 .blob.b3{width:300px;height:300px;background:rgba(20,37,65,.14);top:40%;inset-inline-start:40%;animation:floatCircle 26s ease-in-out infinite alternate}
 .hdr{position:fixed;top:0;inset-inline:0;z-index:80;transition:.35s;padding:16px 0}
 .hdr.scrolled{background:rgba(251,249,244,.92);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(20,37,65,.08);
@@ -272,14 +272,14 @@ a{color:inherit}
 .pnode{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e9e3d8;border-radius:18px;padding:16px 18px;margin-bottom:14px;position:relative;box-shadow:0 6px 20px rgba(20,37,65,.05)}
 .pnode .pnum{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#f6efe4;color:#142541;border:2px solid #ead5aa}
 .pnode .pbody{flex:1;min-width:0}
-.pnode .pbody b{display:block;color:#3d1220;font-size:1.02rem;margin-bottom:4px}
+.pnode .pbody b{display:block;color:#142541;font-size:1.02rem;margin-bottom:4px}
 .pnode .pbody small{color:#8790a0;font-size:.85rem;line-height:1.6;display:block}
 .pnode .pact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
 .pnode.open .pnum{background:#142541;color:#fff;border-color:#142541}
 .pnode.done .pnum{background:#52836e;color:#fff;border-color:#52836e}
 .pnode.locked{background:#f5f1e9;border-style:dashed}
-.pnode.locked .pbody b{color:#9b8b80}
-.pnode.locked .pnum{background:#efe7dc;color:#a4948a;border-color:#e2d5c4}
+.pnode.locked .pbody b{color:#8790a0}
+.pnode.locked .pnum{background:#eee9df;color:#8790a0;border-color:#e9e3d8}
 @media(max-width:700px){.pnode{flex-wrap:wrap}.pnode .pact{width:100%}.pnode .pact .btn{flex:1;text-align:center}}
 .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
 .q.miss{outline:2px dashed #b96d65;outline-offset:6px;border-radius:14px}
@@ -387,7 +387,7 @@ body{font-size:16.5px;line-height:1.75}
 @media(max-width:991px){
   .mbar{display:flex;position:fixed;inset-inline:0;top:0;height:58px;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#fffefa;border-bottom:1px solid #e9e3d8;z-index:80}
   .mbar .mtitle{font-size:1.05rem;color:#142541;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mburger,.mtheme{width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#5b4a4f;border-radius:12px;flex:0 0 auto}
+  .mburger,.mtheme{width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#142541;border-radius:12px;flex:0 0 auto}
   .side{position:fixed!important;top:0;inset-inline-start:0;height:100svh;width:min(84vw,340px);z-index:90;
     background:#fffefa;border-inline-end:1px solid #e9e3d8;transform:translateX(-104%);transition:transform .28s ease;
     overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;padding:16px 0 24px;flex-wrap:nowrap;gap:0}
@@ -408,7 +408,7 @@ body.dark .mbar,body.dark .side{background:#1c1517;border-color:#33272b}
 body.dark .card,body.dark .panel,body.dark .stat,body.dark .pnode,body.dark .row-item{background:#202d42;border-color:#202d42;color:#f3eae5}
 body.dark .banner.gold{background:#2a2118}
 body.dark .banner.maroon{background:#3a1220}
-body.dark h1,body.dark h2,body.dark h3,body.dark b,body.dark .topbar h1{color:#f7efeb}
+body.dark h1,body.dark h2,body.dark h3,body.dark .topbar h1{color:#f4ead6}
 body.dark .note,body.dark small,body.dark .tb-sub,body.dark .side-prof small{color:#b7a49d}
 body.dark .snav{background:transparent;border-color:transparent;color:#cbbab3}
 body.dark .snav.on{background:#142541;color:#fff}
