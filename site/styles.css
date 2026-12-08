@@ -450,12 +450,15 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 /* قيمة بطاقة إحصاء نصية («حصة واحدة») */
 .stat b.txt{font-size:1rem;line-height:1.5}
 
-/* حالات النجاح والرسوب */
+/* حالات النجاح والرسوب — بأولوية أعلى من قواعد ui.css */
+.row-item .ri-ic.red{background:#fbeaea;color:#8d2f2f;border:1px solid #f0cfcf}
+.row-item .ri-val.pass{color:#2f6b3d}
+.row-item .ri-val.fail{color:#a4342f}
 .ri-ic.red{background:#fbeaea;color:#8d2f2f}
 .ri-val.pass{color:#2f6b3d}
-.ri-val.fail{color:#8d2f2f}
+.ri-val.fail{color:#a4342f}
 .ri-b .pass{color:#2f6b3d}
-.ri-b .fail{color:#8d2f2f}
+.ri-b .fail{color:#a4342f}
 .submitted.pass{border-color:#2f6b3d;background:#eef5ee}
 .submitted.pass b{color:#2f6b3d}
 .submitted.fail{border-color:#8d2f2f;background:#fbeeee}
@@ -466,3 +469,22 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 .dash-tabs::-webkit-scrollbar{display:none}
 .dash-tabs button{flex:0 0 auto;border:1px solid #e6dfd2;background:#fff;color:#142541;font:700 .82rem Alexandria;padding:9px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .dash-tabs button.on{background:#142541;color:#fff;border-color:#142541}
+/* قائمة الوحدات على شكل أكورديون */
+.acc-unit{background:#fff;border:1px solid #ece5d8;border-radius:16px;margin-bottom:12px;overflow:hidden}
+.acc-head{display:block;width:100%;background:none;border:0;padding:13px 16px;cursor:pointer;text-align:right;font:800 1rem Alexandria;color:#142541}
+.acc-row{display:flex;align-items:center;gap:10px}
+.acc-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-bar{display:block;margin-top:9px;height:6px;background:#f0ece2;border-radius:99px;overflow:hidden}
+.acc-bar i{display:block;height:100%;background:#bd9454;border-radius:99px;transition:width .3s ease}
+.acc-p{flex:0 0 auto;font:700 .8rem Alexandria;color:#8790a0;white-space:nowrap}
+.acc-chev{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#142541;background:#f5f1e9;transition:transform .28s ease,background .2s ease}
+.acc-unit.open .acc-chev{transform:rotate(180deg);background:#142541;color:#fff}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.acc-unit.open .acc-body{grid-template-rows:1fr}
+.acc-inner{overflow:hidden}
+.acc-lesson{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid #f2eee5;text-decoration:none;color:#142541;font:600 .92rem Alexandria;line-height:1.55}
+.acc-lesson:hover{background:#faf7f0}
+.al-t{flex:1 1 auto;min-width:0}
+.al-b{flex:0 0 auto;display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;max-width:50%}
+.acc-lesson .wchip{font-size:.72rem;padding:4px 9px;white-space:nowrap}
+.wchip.gold{background:#f4ead6;color:#8a6b34}
