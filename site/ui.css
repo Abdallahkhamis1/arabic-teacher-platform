@@ -31,9 +31,9 @@ a{color:inherit}
 .main{width:min(1080px,100% - 28px);margin:0 auto;padding:20px 0 140px}
 
 @media(min-width:992px){
-  .shell{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0;align-items:start}
+  .shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;align-items:start}
   .side{position:sticky;top:0;height:100svh;flex-direction:column;align-items:stretch;gap:6px;
-    padding:18px 14px;border-bottom:0;border-inline-start:1px solid var(--border);overflow:visible;order:0}
+    padding:18px 14px;border-bottom:0;border-inline-end:1px solid var(--border);overflow:visible;order:0}
   .side .brand{margin:0 0 14px;padding:0 6px 14px;border-bottom:1px dashed var(--border);width:100%}
   .side .brand-t{display:inline}
   .snav-row{flex-direction:column;gap:4px;margin:0;width:100%}
