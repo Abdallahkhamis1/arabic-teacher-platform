@@ -58,7 +58,7 @@ function render(k){
  const upct=uTotal?Math.round(uDone*100/uTotal):0;
  heroSub.textContent='متابعة '+(k.name||'الطالب')+' · '+(APP.gradeName(k.grade)||'الصف غير محدد');
  $('sAvg').textContent=APP.arNum(+k.avg_pct||0)+'٪';
- $('sDone').textContent=APP.arNum(watched);
+ const wTxt=APP.arCount(watched,'lessons');$('sDone').textContent=wTxt;$('sDone').classList.toggle('txt',/[^\s\d٠-٩]/.test(wTxt));
  $('unitsList').innerHTML=units.length?units.map(x=>{const p=+x.pct||0;return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.arNum(p)+'٪</span></div><div class="uprog-b"><i style="width:'+p+'%"></i></div></div>'}).join(''):'<div class="empty-state">لا توجد وحدات في صف الطالب بعد.</div>';
  $('chart').innerHTML=svg(k.series||[]);
  const res=k.results||[];

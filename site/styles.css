@@ -444,3 +444,8 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 .wcard-m{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:#5a5f6b}
 .wcard-m span{white-space:nowrap}
 .wcard-m i{font-style:normal;color:#9a9184;font-weight:700}
+
+/* على الموبايل: أعمدة القيم تاخد مساحة بعيد عن زر المساعد العائم */
+@media(max-width:899px){.row-item .ri-val{margin-left:58px}}
+/* قيمة بطاقة إحصاء نصية («حصة واحدة») */
+.stat b.txt{font-size:1rem;line-height:1.5}
