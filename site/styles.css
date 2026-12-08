@@ -417,3 +417,8 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 /* صفحة نشر الرسالة: مسافات واضحة بين الملاحظات وكارت المعاينة */
 #tm p.note{margin:0 0 8px;line-height:1.9}
 #tm p.note:last-of-type{margin-bottom:0}
+
+/* شاشة «سلّمت هذا الاختبار» */
+.submitted{display:flex;align-items:baseline;gap:10px;justify-content:center;background:#faf2e2;border:1.5px solid #bd9454;border-radius:16px;padding:14px;margin:6px 0 12px}
+.submitted b{font:800 1.5rem Alexandria;color:#142541}
+.submitted span{font:800 1rem Alexandria;color:#8a6a35}

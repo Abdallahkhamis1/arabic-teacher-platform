@@ -231,3 +231,29 @@ APP.modal=function(o){
  document.addEventListener('DOMContentLoaded',()=>{go();sch()});
  window.APP&&(APP.prune=prune);
 })();
+
+/* ===== أرقام عربية وصيغ العدّ ===== */
+const AR_DIGITS='٠١٢٣٤٥٦٧٨٩';
+const arNum=n=>String(n==null?'':n).replace(/[0-9]/g,d=>AR_DIGITS[+d]);
+const AR_PL={
+ students:{one:'طالب واحد',two:'طالبان',few:'طلاب',many:'طالبًا',plain:'طالب'},
+ lessons:{one:'حصة واحدة',two:'حصتان',few:'حصص',many:'حصة',plain:'حصة'},
+ units:{one:'وحدة واحدة',two:'وحدتان',few:'وحدات',many:'وحدة',plain:'وحدة'},
+ quizzes:{one:'اختبار واحد',two:'اختباران',few:'اختبارات',many:'اختبارًا',plain:'اختبار'},
+ messages:{one:'رسالة واحدة',two:'رسالتان',few:'رسائل',many:'رسالة',plain:'رسالة'},
+ attempts:{one:'محاولة واحدة',two:'محاولتان',few:'محاولات',many:'محاولة',plain:'محاولة'},
+ questions:{one:'سؤال واحد',two:'سؤالان',few:'أسئلة',many:'سؤالًا',plain:'سؤال'},
+ views:{one:'مشاهدة واحدة',two:'مشاهدتان',few:'مشاهدات',many:'مشاهدة',plain:'مشاهدة'}
+};
+function arCount(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Math.round(+n||0));
+ if(v===1)return p.one; if(v===2)return p.two;
+ if(v>=3&&v<=10)return arNum(v)+' '+p.few;
+ if(v>=11)return arNum(v)+' '+p.many;
+ return arNum(v)+' '+p.plain;}
+/* لبطاقات الإحصاء: رقم + كلمة بعدّ صحيح (الواحد والاثنان في الكلمة نفسها) */
+function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Math.round(+n||0));
+ if(v===1)return{num:'',label:p.one};
+ if(v===2)return{num:'',label:p.two};
+ if(v>=3&&v<=10)return{num:arNum(v),label:p.few};
+ return{num:arNum(v),label:p.many};}
+try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;window.APP=A}}catch(e){}

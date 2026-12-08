@@ -293,8 +293,8 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
    sb.from('qa_questions').select('id,status')
   ]);
   const students=(ps.data||[]).filter(x=>x.role==='student');
-  aS1.textContent=students.length;aS2.textContent=(us.data||[]).length;
-  aS3.textContent=(at.data||[]).length;
+  aS1.textContent=APP.arNum(students.length);aS2.textContent=APP.arNum((us.data||[]).length);
+  aS3.textContent=APP.arNum((at.data||[]).length);
   const pend=(qa.data||[]).filter(x=>x.status!=='answered').length;
   aS4.textContent=pend;
   aSub.textContent=pend?('لديك '+pend+' سؤالًا من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
@@ -322,7 +322,7 @@ function bcRecipients(){
  if(t==='unit'){const u=d.us.find(x=>x.id===$('bcUnit').value);P=u?P.filter(p=>p.grade===u.grade):[]}
  if(t==='student')P=P.filter(p=>p.id===$('bcStu').value);
  return P}
-function bcCount(){const n=bcRecipients().length;$('bcCount').textContent=n?('سيصل إلى '+n+' طالبًا على تليجرام'):'لا يوجد طالب مفعّل مطابق لهذا الاختيار.';return n}
+function bcCount(){const n=bcRecipients().length;$('bcCount').textContent=n?('سيصل إلى '+APP.arCount(n,'students')+' على تليجرام'):'لا يوجد طالب مفعّل مطابق لهذا الاختيار.';return n}
 async function loadBroadcast(){
  const [ps,ls,us,h]=await Promise.all([
   sb.from('profiles').select('id,full_name,grade,blocked').eq('role','student').order('full_name'),
@@ -357,7 +357,7 @@ $('bcSend').onclick=async()=>{
  if(!n)return APP.toast('لا يوجد مستلم مطابق');
  const type=$('bcType').value;
  const target=type==='unit'?$('bcUnit').value:(type==='student'?$('bcStu').value:null);
- if(!(await APP.modal({title:'تأكيد الإرسال',text:'ستُرسل الرسالة الآن إلى '+n+' طالبًا على تليجرام. لا يمكن التراجع بعد الإرسال.',okText:'إرسال'})))return;
+ if(!(await APP.modal({title:'تأكيد الإرسال',text:'ستُرسل الرسالة الآن إلى '+APP.arCount(n,'students')+' على تليجرام. لا يمكن التراجع بعد الإرسال.',okText:'إرسال'})))return;
  const b=$('bcSend');b.disabled=true;b.textContent='جارٍ الإرسال…';
  const r=await authFn('/api/tg-send',{text,target_type:type,target_id:target});
  b.disabled=false;b.textContent='إرسال الرسالة';
