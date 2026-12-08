@@ -283,9 +283,9 @@ function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Mat
 function statCard(el,n,kind){if(!el)return;const s=arStat(n,kind);const lb=el.nextElementSibling;
  if(s.num){el.textContent=s.num;el.classList.remove('phrase');if(lb)lb.textContent=s.label;
   const _t=Math.abs(Math.round(+n||0));
-  if(_t>=3&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
-   let _i=0;const _st=()=>{_i+=Math.max(1,Math.ceil(_t/14));if(_i>=_t){el.textContent=arNum(_t);return}el.textContent=arNum(_i);setTimeout(_st,26)};el.textContent=arNum(0);_st();
-  }
+  const _rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(_t>=3&&!_rm){let _i=0;const _st=()=>{_i+=Math.max(1,Math.ceil(_t/14));if(_i>=_t){el.textContent=arNum(_t);return}el.textContent=arNum(_i);setTimeout(_st,26)};el.textContent=arNum(0);_st()}
+ }
  else{el.textContent=s.label;el.classList.add('phrase');if(lb)lb.textContent=''}}
 try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;A.stat=statCard;window.APP=A}}catch(e){}
 
