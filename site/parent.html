@@ -5,7 +5,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+</script><script src="config.js"></script><script src="app.js"></script>
 <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="theme.css">
 <style>
 *{box-sizing:border-box}
@@ -119,6 +120,15 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
  .two-col{grid-template-columns:1fr}.panel{padding:18px}.chart{height:155px}
 }
 @media(min-width:701px) and (max-width:950px){.two-col{grid-template-columns:1fr}}
+
+.ptabs{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:7px;overflow:visible;padding:10px 0;margin:0 0 4px;background:linear-gradient(var(--bg),var(--bg) 72%,transparent);scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:700 12.5px Cairo,system-ui,sans-serif;cursor:pointer;transition:.25s}
+.ptabs button.on{background:var(--wine);color:#fff;border-color:transparent;box-shadow:0 8px 18px #4d102624}
+.pane{display:none;flex-direction:column;gap:16px}
+.pane.on{display:flex}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:700 12px Cairo,system-ui,sans-serif;cursor:pointer}
+.quick button:hover{border-color:var(--gold)}
 </style>
 </head><body>
 <div class="page">
@@ -153,24 +163,65 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
    <div><h2 id="hello">أهلًا وسهلًا</h2><p id="helloSub">إليك ملخص رحلة ابنك التعليمية حتى الآن.</p></div>
    <button class="outline-btn" id="outBtn">خروج</button>
   </div>
-  <div class="student-hero panel">
-   <div class="student-info"><span class="tag" id="sTag">ملف الطالب</span><h2 id="sName">—</h2><p id="sClass">الفصل الدراسي الحالي</p><span class="student-note" id="sNote"></span></div>
-   <div class="student-icon" id="sIcon">؟</div>
+  <nav class="ptabs" id="ptabs">
+   <button class="on" data-tab="overview">نظرة عامة</button>
+   <button data-tab="lessons">الحصص والوحدات</button>
+   <button data-tab="exams">الاختبارات والنتائج</button>
+   <button data-tab="progress">تطور المستوى</button>
+   <button data-tab="alerts">الإشعارات</button>
+   <button data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <div class="pane on" id="pane-overview">
+   <div class="student-hero panel">
+    <div class="student-info"><span class="tag" id="sTag">ملف الطالب</span><h2 id="sName">—</h2><p id="sClass">الفصل الدراسي الحالي</p><span class="student-note" id="sNote"></span></div>
+    <div class="student-icon" id="sIcon">؟</div>
+   </div>
+   <div class="kids" id="kids"></div>
+   <div class="stats" id="stats">
+    <article class="stat panel"><div><div class="stat-top">الالتزام بالدروس <span class="stat-icon">▶</span></div><strong id="stWatch">—</strong><small id="stWatchSub"></small></div><div class="progress"><i id="stWatchBar" style="width:0%"></i></div></article>
+    <article class="stat panel"><div><div class="stat-top">متوسط الدرجات <span class="stat-icon">✦</span></div><strong id="stAvg">—</strong><small id="stAvgSub"></small></div><div class="progress"><i id="stAvgBar" style="width:0%"></i></div></article>
+    <article class="stat panel"><div><div class="stat-top">المستوى العام <span class="stat-icon">↗</span></div><strong id="stLevel" style="color:#8a5a12">—</strong><small id="stLevelSub"></small></div><div class="progress"><i id="stLevelBar" style="width:0%"></i></div></article>
+   </div>
+   <div class="quick panel">
+    <button data-tab="lessons"><span class="qicon">▤</span>الحصص والوحدات</button>
+    <button data-tab="exams"><span class="qicon">☷</span>الاختبارات والنتائج</button>
+    <button data-tab="progress"><span class="qicon">▥</span>تطور المستوى</button>
+    <button id="notifBtn" data-tab="alerts"><span class="qicon">♧</span>الإشعارات</button>
+   </div>
   </div>
-  <div class="kids" id="kids"></div>
-  <div class="stats" id="stats">
-   <article class="stat panel"><div><div class="stat-top">الالتزام بالدروس <span class="stat-icon">▶</span></div><strong id="stWatch">—</strong><small id="stWatchSub"></small></div><div class="progress"><i id="stWatchBar" style="width:0%"></i></div></article>
-   <article class="stat panel"><div><div class="stat-top">متوسط الدرجات <span class="stat-icon">✦</span></div><strong id="stAvg">—</strong><small id="stAvgSub"></small></div><div class="progress"><i id="stAvgBar" style="width:0%"></i></div></article>
-   <article class="stat panel"><div><div class="stat-top">المستوى العام <span class="stat-icon">↗</span></div><strong id="stLevel" style="color:#8a5a12">—</strong><small id="stLevelSub"></small></div><div class="progress"><i id="stLevelBar" style="width:0%"></i></div></article>
+
+  <div class="pane" id="pane-lessons">
+   <section class="panel"><div class="panel-head"><h3>التقدم في الحصص والوحدات</h3><span id="unitsSub"></span></div><div id="units"></div></section>
   </div>
-  <div class="quick panel">
-   <a href="watch.html"><span class="qicon">▤</span>متابعة الحصص</a>
-   <a href="results.html"><span class="qicon">☷</span>الاختبارات والنتائج</a>
-   <a href="progress.html"><span class="qicon">▥</span>تطور المستوى</a>
-   <button id="notifBtn"><span class="qicon">♧</span>الإشعارات</button>
+
+  <div class="pane" id="pane-exams">
+   <section class="panel"><div class="panel-head"><h3>آخر نتائج الاختبارات</h3><span>بالدرجات</span></div><div class="rows" id="res"></div></section>
+   <section class="panel"><div class="panel-head"><h3>الاختبارات القادمة</h3><span>لم تُسلَّم بعد</span></div><div class="rows" id="upcoming"></div></section>
   </div>
-  <div class="two-col">
+
+  <div class="pane" id="pane-progress">
    <section class="panel"><div class="panel-head"><h3>تطور الأداء الدراسي</h3><span>آخر النتائج</span></div><div class="chart" id="chart"></div></section>
+  </div>
+
+  <div class="pane" id="pane-alerts">
+   <section class="panel" id="notifPanel"><div class="panel-head"><h3>الإشعارات والتنبيهات</h3><span id="notifSub"></span></div><div class="rows" id="alerts"></div></section>
+   <section class="panel"><div class="panel-head"><h3>آخر الأنشطة</h3><span>حديثًا</span></div><div id="act"></div></section>
+   <div class="notice" id="notice"><div style="font-size:18px">ⓘ</div><div><b>ملاحظة لولي الأمر</b><p id="noticeText"></p></div></div>
+  </div>
+
+  <div class="pane" id="pane-settings">
+   <section class="panel"><div class="panel-head"><h3>بياناتك</h3><span>حساب ولي الأمر</span></div><div class="rows" id="meInfo"></div></section>
+   <section class="panel"><div class="panel-head"><h3>الأبناء المرتبطون برقمك</h3><span id="kidsSub2"></span></div><div class="rows" id="kidsList"></div></section>
+   <section class="panel"><div class="panel-head"><h3>تغيير رقم المتابعة</h3><span>يتطلب تحققًا</span></div>
+    <label class="field-label" for="newPhone">الرقم الجديد</label>
+    <div class="phone-field"><input id="newPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="15"></div>
+    <button class="primary" id="savePhone" disabled>حفظ الرقم الجديد</button>
+    <div class="note-box" id="phoneNote">تغيير الرقم يحتاج رمز تحقق يُرسل على الرقم الجديد. التحقق بالرسائل غير مفعّل على المنصة بعد، فالحفظ مقفول لحد ما يتفعّل، وساعتها هيتفتح تلقائيًا.</div>
+   </section>
+   <section class="panel"><div class="panel-head"><h3>الإشعارات</h3><span>تليجرام</span></div><div class="rows" id="notifSet"></div></section>
+  </div>
+ </section>
    <section class="panel"><div class="panel-head"><h3>آخر الأنشطة</h3><span>حديثًا</span></div><div id="act"></div></section>
   </div>
   <div class="two-col">
@@ -367,5 +418,41 @@ function wireLogin(){
  $('oldLogin').onclick=()=>location.href='login.html?parent=1';
 }
 })().catch(e=>{try{document.getElementById('loginView').hidden=false;document.getElementById('msg').className='msg err';document.getElementById('msg').textContent='تعذّر تحميل الصفحة، حدّث الصفحة وحاول تاني.'}catch(x){}});
+</script>
+<script>
+/* ===== تبويبات البوابة ===== */
+const panes=[].slice.call(document.querySelectorAll('.pane'));
+const tabs=[].slice.call(document.querySelectorAll('#ptabs button'));
+function goTab(t){
+ if(!t)return;
+ tabs.forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
+ panes.forEach(function(p){p.classList.toggle('on',p.id==='pane-'+t)});
+ try{history.replaceState(null,'','#'+t)}catch(e){}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+tabs.forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
+[].slice.call(document.querySelectorAll('.quick [data-tab]')).forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
+(function(){var h=(location.hash||'').replace('#','');if(['overview','lessons','exams','progress','alerts','settings'].indexOf(h)>=0)goTab(h)})();
+
+/* ===== إعدادات ولي الأمر ===== */
+(function(){
+ const row=function(t,sub,v){return '<div class="row"><div class="row-b"><b>'+t+'</b><small>'+(sub||'')+'</small></div>'+(v?'<span class="row-v">'+v+'</span>':'')+'</div>'};
+ const num=function(x){return (window.APP&&APP.arNum)?APP.arNum(x):x};
+ (async function(){
+  try{
+   var me=await APP.me();
+   var info=document.getElementById('meInfo');
+   if(info)info.innerHTML=row(APP.esc(me.full_name||'ولي أمر'),'الاسم المسجّل')+row(APP.esc(me.phone||'—'),'رقم المتابعة المرتبط بأبنائك');
+   var res=await sb.rpc('parent_overview');
+   var kids=(res&&res.data&&res.data.children)||[];
+   var ks=document.getElementById('kidsSub2');if(ks)ks.textContent=kids.length?num(kids.length)+' طالب':'لا يوجد';
+   var kl=document.getElementById('kidsList');
+   if(kl)kl.innerHTML=kids.length?kids.map(function(c){return row(APP.esc(c.name||'طالب'),APP.esc((APP.gradeName&&APP.gradeName(c.grade))||('الصف '+(c.grade||'—'))),num(c.lessons_done||0)+' من '+num(c.lessons_total||0))}).join(''):'<div class="empty">لا يوجد أبناء مرتبطون برقمك حتى الآن.</div>';
+   var ns=document.getElementById('notifSet');
+   if(ns)ns.innerHTML=row('إشعارات تليجرام','اربط حسابك بالبوت لتصلك التنبيهات','<a href="https://t.me/Mr_Abdullah_Khamis_Bot" target="_blank" rel="noopener">فتح البوت</a>');
+  }catch(e){}
+ })();
+})();
+
 </script>
 </body></html>
