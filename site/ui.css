@@ -488,3 +488,8 @@ body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
 }
 /* مساحة سفلية كافية لزرار المساعد العائم */
 .main{padding-bottom:200px}
+
+/* الكلمة المميزة في العنوان: خط ذهبي بدون كسر تشكيل الحروف */
+.hero2 h1 em{display:inline;border:0;padding:0;line-height:inherit;
+  text-decoration:underline;text-decoration-color:var(--gold,#c79a3a);
+  text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-skip-ink:none}

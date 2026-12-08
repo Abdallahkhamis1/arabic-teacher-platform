@@ -73,10 +73,10 @@
    var set=function(id,v){var el=document.getElementById(id);if(el&&v!=null&&v!=='' )el.textContent=v};
    set('sStudents',d.students);set('sLessons',d.lessons);set('sQuizzes',d.quizzes)
  const ar=(id,lid,n,f)=>{const el=document.getElementById(lid),b=document.getElementById(id);if(!el||!b)return;
-  n=+n||0;if(n===2){b.textContent='';el.textContent=f[1]}else{el.textContent=n===1?f[0]:f[2]}};
- ar('sStudents','lStudents',d.students,['طالب','طالبان','طلاب']);
- ar('sLessons','lLessons',d.lessons,['حصة مرئية','حصتان مرئيتان','حصص مرئية']);
- ar('sQuizzes','lQuizzes',d.quizzes,['اختبار','اختباران','اختبارات']);;set('sUnits',d.units);
+  n=+n||0;b.textContent=n;el.textContent=n===1?f[0]:f[1]};
+ ar('sStudents','lStudents',d.students,['طالب','طلاب']);
+ ar('sLessons','lLessons',d.lessons,['حصة مرئية','حصص مرئية']);
+ ar('sQuizzes','lQuizzes',d.quizzes,['اختبار','اختبارات']);;set('sUnits',d.units);
   }catch(e){}
  })();
  var hash=location.hash||'',q=location.search||'';
