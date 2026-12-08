@@ -285,3 +285,21 @@ a{color:inherit}
 .q.miss{outline:2px dashed #b3261e;outline-offset:6px;border-radius:14px}
 .ok{color:#1f7a4d;font-weight:700}
 .warn{color:#b3261e;font-weight:700}
+
+/* إصلاحات الموبايل والكبسولات */
+.pill-user{max-width:none;overflow:visible;flex:0 0 auto}
+.pill-user b{max-width:none;white-space:nowrap;overflow:visible;text-overflow:clip}
+.iconbtn{position:relative;flex:0 0 auto}
+.badge-n{min-width:17px;height:17px;line-height:17px;font-size:10px;padding:0 4px;top:-3px;inset-inline-end:-3px}
+@media(max-width:991px){
+  .side{flex-wrap:wrap;row-gap:8px;padding:10px 12px}
+  .side .brand{margin-inline-end:0}
+  .side .snav-row{order:3;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;gap:6px}
+  .topbar{flex-wrap:wrap;gap:10px}
+  .topbar h1{font-size:1.25rem}
+  .tb-tools{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+  .banner{padding:18px}
+  .stats{grid-template-columns:1fr 1fr}
+  .bot-fab{height:38px;padding:0 12px;font-size:.74rem;bottom:12px;inset-inline-start:12px;border-radius:99px}
+  .stat b{font-size:1.4rem}
+}

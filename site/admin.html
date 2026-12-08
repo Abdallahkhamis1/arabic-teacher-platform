@@ -3,12 +3,12 @@
 <div class="topbar"><div><h1>لوحة المعلم</h1><p class="tb-sub">إدارة المحتوى والطلاب والأسئلة من مكان واحد</p></div>
 <div class="tb-tools"><button class="iconbtn" id="bellA" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-n" id="ncA" hidden></span></button>
 <div class="pill-user"><span class="pu-av" id="aav">م</span><span><b id="aname">الأستاذ عبدالله</b><small>معلم اللغة العربية</small></span></div></div></div>
-<div class="banner" id="aBanner"><span class="bn-deco" aria-hidden="true">📚</span><div><h2 id="aHi">أهلًا بك، أستاذ عبدالله 👋</h2><p id="aSub">جارٍ تحميل ملخص اليوم…</p></div><img class="bn-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="90" height="90"></div>
+<div class="banner" id="aBanner"><span class="bn-deco" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><h2 id="aHi">أهلًا بك، أستاذ عبدالله </h2><p id="aSub">جارٍ تحميل ملخص اليوم…</p></div><img class="bn-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="90" height="90"></div>
 <div class="stats">
-<div class="stat"><span class="ic blue">👥</span><div><b id="aS1">—</b><span>إجمالي الطلاب</span></div></div>
-<div class="stat"><span class="ic green">📚</span><div><b id="aS2">—</b><span>الوحدات التعليمية</span></div></div>
-<div class="stat"><span class="ic gold">📝</span><div><b id="aS3">—</b><span>اختبارات مكتملة</span></div></div>
-<div class="stat"><span class="ic purple">❓</span><div><b id="aS4">—</b><span>أسئلة معلقة</span></div></div>
+<div class="stat"><span class="ic blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></span><div><b id="aS1">—</b><span>إجمالي الطلاب</span></div></div>
+<div class="stat"><span class="ic green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><b id="aS2">—</b><span>الوحدات التعليمية</span></div></div>
+<div class="stat"><span class="ic gold"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><div><b id="aS3">—</b><span>اختبارات مكتملة</span></div></div>
+<div class="stat"><span class="ic purple"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.1.9-1.1 1.8"/><circle cx="12" cy="17" r=".7"/></svg></span><div><b id="aS4">—</b><span>أسئلة معلقة</span></div></div>
 </div>
 <div class="admin-tabs"><a href="#" data-t="c" class="on">المحتوى</a><a href="#" data-t="s">الطلاب</a><a href="#" data-t="q">الأسئلة</a><a href="#" data-t="b">المساعد</a></div>
 <section id="tc">
@@ -181,7 +181,7 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
   aS4.textContent=pend;
   aSub.textContent=pend?('لديك '+pend+' سؤالًا من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
   const nm=((window.__p&&window.__p.full_name)||'').trim().split(/\s+/)[0];
-  if(nm)aHi.textContent='أهلًا بك، أستاذ '+nm+' 👋';
+  if(nm)aHi.textContent='أهلًا بك، أستاذ '+nm+' ';
   if(window.__p){aav.textContent=APP.initials(window.__p.full_name);aname.textContent=window.__p.full_name||'الأستاذ'}
   const newest=students.slice(0,5);
   const box=document.getElementById('newestStudents');
