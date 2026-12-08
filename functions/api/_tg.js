@@ -25,7 +25,7 @@ export const urls={lesson:lurl,quiz:qurl};
 // يحجز السجل أولًا ثم يرسل، فلا يتكرر الإرسال حتى لو تزامن فحصان
 async function sendOnce(env,st,ref,kinds,type,l,url,n,guardLesson){
   // منع التكرار: نتحقق الأول، لأن الإدراج مع ignore-duplicates مش بيرجّع الصفوف
-  const ex=await dbj(env,'telegram_sent?select=kind&student_id=eq.'+st.id+'&ref=eq.'+encodeURIComponent(ref)+'&kind=in.('+kinds.join(',')+')');
+  const ex=await dbj(env,'telegram_sent?select=kind&student_id=eq.'+st.id+'&ref=eq.'+ref+'&kind=in.('+kinds.join(',')+')');
   if(Array.isArray(ex)&&ex.some(x=>x.kind===kinds[0]))return 0;
   const rows=kinds.map(k=>({student_id:st.id,ref,kind:k}));
   await db(env,'telegram_sent?on_conflict=student_id,ref,kind',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates'},body:JSON.stringify(rows)});
@@ -34,7 +34,7 @@ async function sendOnce(env,st,ref,kinds,type,l,url,n,guardLesson){
   if(arr.length>1){const pr=await fetch(env.SB_URL+'/rest/v1/rpc/tg_pick',{method:'POST',headers:SH(env),body:JSON.stringify({p_ref:ref,p_type:type,p_n:arr.length})});const v=await pr.json().catch(()=>0);idx=Number.isInteger(v)?v:0}
   const s=await tg(env,'sendMessage',{chat_id:st.chat_id,text:arr[idx%arr.length](n,l,url),disable_web_page_preview:true});
   if(s.ok)return 1;
-  await db(env,'telegram_sent?student_id=eq.'+st.id+'&ref=eq.'+encodeURIComponent(ref)+'&kind=in.('+kinds.join(',')+')',{method:'DELETE'});
+  await db(env,'telegram_sent?student_id=eq.'+st.id+'&ref=eq.'+ref+'&kind=in.('+kinds.join(',')+')',{method:'DELETE'});
   if(s.code===403)await db(env,'telegram_links?student_id=eq.'+st.id,{method:'PATCH',body:JSON.stringify({active:false})});
   return 0;
 }
