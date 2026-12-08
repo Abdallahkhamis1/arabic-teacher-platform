@@ -355,3 +355,14 @@ body{font-size:16.5px;line-height:1.75}
   .hero2 h1{font-size:1.5rem;line-height:1.55}
   .hero2 .hero-p{font-size:.95rem}
 }
+
+/* صورة الهيرو دايرة دايمًا + تظليل ذهبي كخط تحت الكلمة */
+.photo-wrap img.main-photo{aspect-ratio:1/1;object-fit:cover;border-radius:50%}
+.hero2 h1 em{background:none;padding:0;border-bottom:4px solid var(--gold);color:inherit;line-height:1.2}
+/* هيدر بوابة الطالب على الموبايل: صف واحد مرتب بدون تداخل */
+@media(max-width:991px){
+  .topbar{align-items:center}
+  .pill-user{max-width:calc(100% - 60px);overflow:hidden}
+  .pill-user b{overflow:hidden;text-overflow:ellipsis}
+  .badge-n,#nc{font-size:9px;min-width:15px;height:15px;line-height:15px;padding:0 3px}
+}
