@@ -45,7 +45,7 @@ esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 qp:k=>new URLSearchParams(location.search).get(k),
 gradeName:g=>({1:'الصف الأول الإعدادي',2:'الصف الثاني الإعدادي',3:'الصف الثالث الإعدادي'}[g]||''),
 fmt:d=>new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),
-toast(m){let t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},
+toast(m){let s=String(m==null?'':m).trim();if(!s||/^(undefined|null|nan|false|\[object object\])$/i.test(s))s='تم تنفيذ الطلب.';let t=document.createElement('div');t.className='toast';t.textContent=s;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},
 /* مسار داخلي فقط: يمنع تحويل الدخول إلى موقع خارجي */
 safeNext(v){v=String(v||'').trim();if(!v)return '';if(/^[a-z][a-z0-9+.-]*:/i.test(v)||v.startsWith('//'))return '';if(/[\r\n]/.test(v))return '';
   if(!/^[\w./?=&%#-]+$/.test(v))return '';if(/^(login|index)(\.html)?/i.test(v.replace(/^\.?\//,'')))return '';return v.replace(/^\.?\//,'')},
@@ -106,7 +106,7 @@ bot(){
  const go=async()=>{const q=botq.value.trim();if(!q)return;botq.value='';add(q,'me');const th=add('...','bot');botgo.disabled=true;
   try{const {data:{session}}=await sb.auth.getSession();const hd={'Content-Type':'application/json'};if(session)hd.Authorization='Bearer '+session.access_token;const r=await fetch('/api/bot',{method:'POST',headers:hd,body:JSON.stringify({q})});const j=await r.json();th.textContent=j.a||'تعذّر الرد الآن، حاول لاحقًا.'}catch(e){th.textContent='تعذّر الرد الآن، حاول لاحقًا.'}botgo.disabled=false};
  botgo.onclick=go;botq.onkeydown=e=>{if(e.key==='Enter')go()}},
-wireLogout(){APP.bot();document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async e=>{e.preventDefault();await sb.auth.signOut();location.href='index.html'})},
+wireLogout(){APP.bot();document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async e=>{e.preventDefault();b.disabled=true;try{await sb.auth.signOut()}catch(err){}location.href='login.html'})},
 side(p,active){
  const a=p.role==='admin',par=p.role==='parent';
  const ini=APP.initials(p.full_name);
