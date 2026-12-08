@@ -495,3 +495,5 @@ body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
   text-decoration-thickness:3px;text-underline-offset:8px;text-decoration-skip-ink:none}
 /* خط العناوين: Cairo لضمان ظهور همزة القطع (Reem Kufi كان يفصل الهمزة) */
 .hero2 h1,.hero2 h1 em,h1,h2,h3,.brand-t,.auth-card h1,.banner h2{font-family:Cairo,system-ui,sans-serif!important}
+.hero2 h1 em{font-style:normal}
+em{font-style:normal}
