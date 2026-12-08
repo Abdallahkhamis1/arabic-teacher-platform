@@ -7,7 +7,7 @@
 <div class="field"><label>الاسم بالكامل</label><input id="fn"></div>
 
 <div class="field"><label>رقم الهاتف</label><input id="ph" dir="ltr" inputmode="tel"></div>
-<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gph" dir="ltr" inputmode="tel"></div>
+<div class="field"><label>رقم هاتف ولي الأمر</label><input id="gph" dir="ltr" inputmode="tel" placeholder="01XXXXXXXXX"><p class="note">هذا الرقم هو مفتاح بوابة ولي الأمر لمتابعة مستواك، ولا يظهر لبقية الطلاب.</p></div>
 <div class="field"><label>المحافظة</label><select id="gv"></select></div>
 <div class="field"><label>الصف</label><input id="gd" disabled></div>
 <button class="btn btn-p btn-sm" id="sv">حفظ البيانات</button>
@@ -32,9 +32,12 @@ const msg=t=>$('msg').innerHTML='<div class="err">'+APP.esc(t)+'</div>';
 $('sv').onclick=async()=>{const fn=$('fn').value.trim().replace(/\s+/g,' ');
  if(fn.split(' ').filter(Boolean).length<4)return msg('اكتب الاسم بالكامل: أربعة أجزاء على الأقل.');
  if(/[A-Za-z0-9]/.test(fn))return msg('اكتب الاسم بحروف عربية فقط.');
- const ph=$('ph').value.trim();
+ const fixNum=v=>{let s=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g,'').replace(/^\+/,'');
+  if(s.startsWith('0020'))s=s.slice(4);else if(s.startsWith('20')&&s.length===12)s='0'+s.slice(2);else if(s.startsWith('1')&&s.length===10)s='0'+s;
+  return s.replace(/[^0-9]/g,'')};
+ const ph=fixNum($('ph').value);
  if(ph&&!/^01[0125][0-9]{8}$/.test(ph))return msg('رقم الهاتف غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.');
- const gp=isPar?'':$('gph').value.trim();
+ const gp=isPar?'':fixNum($('gph').value);
  
  if(!isPar){if(!gp)return msg('رقم هاتف ولي الأمر مطلوب.');
  if(!/^01[0125][0-9]{8}$/.test(gp))return msg('رقم ولي الأمر غير صحيح. اكتب رقمًا مصريًا مثل 01012345678.');}
