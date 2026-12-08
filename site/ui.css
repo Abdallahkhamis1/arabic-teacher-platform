@@ -342,3 +342,16 @@ body{font-size:16.5px;line-height:1.75}
   .pill-user{padding:6px 12px}
   .iconbtn{width:42px;height:42px;padding:0;display:grid;place-items:center}
 }
+
+/* هيدر الصفحة الرئيسية على الموبايل: صف واحد بدون تكسير نص */
+@media(max-width:700px){
+  .hdr .wrap{flex-wrap:nowrap;gap:10px;padding:10px 14px}
+  .hdr .brand{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
+  .hdr .brand .brand-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.98rem;min-width:0}
+  .hdr .brand .bt-long{display:none}
+  .hdr nav{flex:0 0 auto;gap:6px}
+  .hdr nav a.hide-m{display:none}
+  .hdr nav a.btn-login{white-space:nowrap;height:38px;padding:0 14px;font-size:.82rem;line-height:38px}
+  .hero2 h1{font-size:1.5rem;line-height:1.55}
+  .hero2 .hero-p{font-size:.95rem}
+}
