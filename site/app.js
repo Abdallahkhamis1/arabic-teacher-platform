@@ -33,7 +33,7 @@ const ICO={
  users:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>',
  gear:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
  home:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>',
- out:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>'
+ menu:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></svg>',out:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>'
 };
 
 const APP={
@@ -111,17 +111,39 @@ side(p,active){
  const logo=a?`<a class="brand" href="admin.html"><img class="mark-photo" src="${p.avatar_path?sb.storage.from('avatars').getPublicUrl(p.avatar_path).data.publicUrl:'teacher-480.jpg'}" alt="الأستاذ عبدالله خميس" width="38" height="38"><span class="brand-t">الأستاذ عبدالله خميس</span></a>`
   :`<a class="brand" href="${APP.home(p)}"><span class="mark" aria-hidden="true"${avst}>${APP.esc(ini)}</span><span class="brand-t">${APP.esc((p.full_name||'').trim().split(/\s+/)[0]||'المنصة')}</span></a>`;
  const item=(href,label,icon,key)=>`<a class="snav ${active===key?'on':''}" href="${href}">${icon}<span>${label}</span></a>`;
- let nav='';
+ const grp=(t,html)=>html?`<span class="side-lbl">${t}</span><nav class="snav-row">${html}</nav>`:'';
+ let main='',edu='',more='';
  if(a){
-  nav=item('admin.html','الرئيسية',ICO.dash,'admin')+item('admin.html#content','إدارة المحتوى',ICO.book,'content')+item('admin.html#students','إدارة الطلاب',ICO.users,'students')+item('admin.html#qa','الأسئلة',ICO.ask,'qa')+item('admin.html#stats','الإحصائيات',ICO.chart,'stats')+item('settings.html','الإعدادات',ICO.gear,'settings');
+  main=item('admin.html','لوحة التحكم',ICO.dash,'admin');
+  edu=item('admin.html#content','إدارة المحتوى',ICO.book,'content')+item('admin.html#students','إدارة الطلاب',ICO.users,'students')+item('admin.html#qa','الأسئلة',ICO.ask,'qa')+item('admin.html#stats','الإحصائيات',ICO.chart,'stats');
+  more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else if(par){
-  nav=item('parent.html','الرئيسية',ICO.home,'parent')+item('parent.html#results','نتائج الابن',ICO.chart,'presults')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress')+item('settings.html','الإعدادات',ICO.gear,'settings');
+  main=item('parent.html','لوحة التحكم',ICO.home,'parent');
+  edu=item('parent.html#results','نتائج الابن',ICO.chart,'presults')+item('parent.html#progress','تطور المستوى',ICO.book,'pprogress');
+  more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }else{
-  nav=item('lessons.html','الرئيسية',ICO.home,'lessons')+item('lessons.html#units','مقرراتي',ICO.book,'units')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions')+item('settings.html','الإعدادات',ICO.gear,'settings');
+  main=item('lessons.html','لوحة التحكم',ICO.home,'lessons');
+  edu=item('lessons.html#units','مقرراتي',ICO.book,'units')+item('path.html','المسار التعليمي',ICO.quiz,'path')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions');
+  more=item('settings.html','الإعدادات',ICO.gear,'settings');
  }
- return `<aside class="side">${logo}
- <span class="side-lbl">${a?'لوحة المعلم':(par?'بوابة ولي الأمر':'بوابة الطالب')}</span>
- <nav class="snav-row">${nav}</nav>
- ${(a||par)?'':`<span class="avatar side-av" id="sideav" aria-hidden="true"${avst}>${APP.esc(ini)}</span>`}
- <div class="sep"></div>${item('#','تسجيل الخروج',ICO.out,'logout').replace('href="#"','href="#" data-logout')}</aside>`}
+ const title=(active==='admin'||active==='lessons'||active==='parent')?'لوحة التحكم':(a?'لوحة المعلم':(par?'بوابة ولي الأمر':'بوابة الطالب'));
+ const prof=`<div class="side-prof"><span class="avatar"${avst}>${APP.esc(ini)}</span><div class="sp-b"><b>${APP.esc(p.full_name||'')}</b><small>${a?'معلم اللغة العربية':(par?'ولي أمر':'طالب')}</small></div></div>`;
+ setTimeout(()=>APP.wireShell(),0);
+ return `<div class="mbar"><button class="mburger" id="mburger" aria-label="القائمة" aria-expanded="false">${ICO.menu}</button><b class="mtitle">${title}</b><button class="mtheme" id="mtheme" aria-label="الوضع الليلي">${ICO.moon}</button></div>
+ <div class="mscrim" id="mscrim" hidden></div>
+ <aside class="side">${logo}
+  ${grp('الرئيسية',main)}
+  ${grp('التعليم',edu)}
+  ${grp('المزيد',more)}
+  <div class="sep"></div>
+  ${prof}
+  ${item('#','تسجيل الخروج',ICO.out,'logout').replace('href="#"','href="#" data-logout')}</aside>`},
+wireShell(){
+ const b=document.getElementById('mburger'),sc=document.getElementById('mscrim'),th=document.getElementById('mtheme');
+ const close=()=>{document.body.classList.remove('navopen');if(sc)sc.hidden=true;if(b)b.setAttribute('aria-expanded','false')};
+ if(b)b.onclick=()=>{const open=!document.body.classList.contains('navopen');document.body.classList.toggle('navopen',open);if(sc)sc.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false')};
+ if(sc)sc.onclick=close;
+ document.querySelectorAll('.side .snav, .side .brand').forEach(el=>el.addEventListener('click',close));
+ if(th)th.onclick=()=>{const d=document.body.classList.toggle('dark');try{localStorage.setItem('ak-theme',d?'dark':'light')}catch(e){}};
+ try{if(localStorage.getItem('ak-theme')==='dark')document.body.classList.add('dark')}catch(e){}}
 };

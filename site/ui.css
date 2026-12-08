@@ -375,3 +375,40 @@ body{font-size:16.5px;line-height:1.75}
   .snav{flex:0 0 auto;scroll-snap-align:start;padding:0 16px}
   .snav span{white-space:nowrap}
 }
+
+/* ===== هيدر موبايل + دراور + وضع ليلي ===== */
+.mbar{display:none}
+.mscrim{position:fixed;inset:0;background:rgba(20,12,15,.45);z-index:70;border:0}
+.side-prof{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px dashed var(--border,#ece3d9);margin-top:8px}
+.side-prof .avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#c79a3a,#e8c07a);color:#3b2410;font-weight:800}
+.side-prof .sp-b b{display:block;font-size:.95rem}
+.side-prof .sp-b small{color:var(--text-muted,#8a7a70);font-size:.8rem}
+@media(min-width:992px){.side-prof{display:none}.mscrim{display:none}.mbar{display:none}}
+@media(max-width:991px){
+  .mbar{display:flex;position:fixed;inset-inline:0;top:0;height:58px;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#fffdf9;border-bottom:1px solid #ece3d9;z-index:80}
+  .mbar .mtitle{font-size:1.05rem;color:#6d1a36;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mburger,.mtheme{width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#5b4a4f;border-radius:12px;flex:0 0 auto}
+  .side{position:fixed!important;top:0;inset-inline-start:0;height:100svh;width:min(84vw,340px);z-index:90;
+    background:#fffdf9;border-inline-end:1px solid #ece3d9;transform:translateX(-104%);transition:transform .28s ease;
+    overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;padding:16px 0 24px;flex-wrap:nowrap;gap:0}
+  html[dir="rtl"] .side{transform:translateX(104%)}
+  body.navopen .side{transform:translateX(0)!important}
+  body.navopen{overflow:hidden}
+  .side .brand{padding:0 18px 14px;border-bottom:1px dashed #ece3d9;width:100%;margin:0 0 10px}
+  .side .snav-row{flex-direction:column;width:100%;overflow:visible;padding:0 10px;gap:4px}
+  .side .snav{width:100%;border-radius:12px;justify-content:flex-start;padding:0 14px;min-height:48px}
+  .side .sep{display:block;flex:1 1 auto;min-height:14px}
+  .side .side-lbl{display:block;padding:14px 22px 6px}
+  .main{padding-top:74px}
+}
+body.dark{background:#15100f;color:#f3eae5}
+body.dark .mbar,body.dark .side{background:#1c1517;border-color:#33272b}
+body.dark .card,body.dark .panel,body.dark .stat,body.dark .pnode,body.dark .row-item{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
+body.dark .banner.gold{background:#2a2118}
+body.dark .banner.maroon{background:#3a1220}
+body.dark h1,body.dark h2,body.dark h3,body.dark b,body.dark .topbar h1{color:#f7efeb}
+body.dark .note,body.dark small,body.dark .tb-sub,body.dark .side-prof small{color:#b7a49d}
+body.dark .snav{background:transparent;border-color:transparent;color:#cbbab3}
+body.dark .snav.on{background:#6d1a36;color:#fff}
+body.dark .mtitle{color:#e8c07a}
+body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
