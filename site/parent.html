@@ -323,7 +323,7 @@ function render(k){
  $('sNote').textContent=ratio>=70?'✦ يسير بخطى جيدة، استمر في التشجيع':(ts>0?'✦ يحتاج متابعة أقرب، شجّعه على مراجعة الحصص':'✦ لم تُسجَّل نتائج اختبارات بعد');
 
  $('stWatch').textContent=total?APP.ofTotal(done,total,'lessons'):'لا توجد حصص بعد';
- $('stWatchSub').textContent=total?('المتبقي: '+APP.arNum(Math.max(0,total-done))+' حصة · فتح: '+APP.arNum(watched)):'لم تُنشر حصص في صف الطالب';
+ $('stWatchSub').textContent=total?((function(){var parts=[];var rest=Math.max(0,total-done);if(rest)parts.push('المتبقي: '+APP.arNum(rest)+' حصة');if(watched)parts.push('فتح: '+APP.arNum(watched));return parts.length?parts.join(' · '):'كل الحصص المطلوبة اتفتحت'})()):'لم تُنشر حصص في صف الطالب';
  $('stWatchBar').style.width=wpct+'%';
 
  $('stAvg').textContent=ts>0?(APP.arNum(ss)+' من '+APP.arNum(ts)):'—';

@@ -53,7 +53,7 @@ const [u,at,ns,dn,rs,qz,fz,mq]=await Promise.all([
 const doneSet=new Set((dn.data||[]).map(x=>x.lesson_id));
 const units=u.data||[],lessonCount=units.reduce((a,x)=>a+x.lessons.length,0);
 const attempts=at.data||[];
-sub.textContent=[(APP.gradeName(p.grade)||'الصف غير محدد'),APP.arCount(lessonCount,'lessons'),APP.arCount(attempts.length,'quizzes')].join('، ');
+sub.textContent=[(APP.gradeName(p.grade)||'الصف غير محدد')].concat(lessonCount?[APP.arCount(lessonCount,'lessons')]:[],attempts.length?[APP.arCount(attempts.length,'quizzes')]:[]).join('، ');
 const miss=[];
 if(!p.full_name||p.full_name.trim().split(/\s+/).filter(Boolean).length<4)miss.push('الاسم الرباعي');
 if(!p.grade)miss.push('الصف');if(!p.phone)miss.push('رقم الهاتف');
@@ -70,7 +70,7 @@ APP.stat($('stDone'),doneSet.size,'lessons');APP.stat($('stQuiz'),attempts.lengt
 const quizList=qz.data||[],takenIds=new Set(attempts.map(a=>a.quiz_id));
 const pending=quizList.filter(q=>!takenIds.has(q.id)).slice(0,4);
 $('upcoming').innerHTML=pending.length?pending.map(q=>{const ls=(q.lessons||{});const done=doneSet.has(q.lesson_id);
- return '<div class="row-item"><span class="ri-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><div class="ri-b"><b>'+APP.esc(q.title||'اختبار الحصة')+'</b><small>'+APP.esc(ls.title||'حصة')+(done?' · شاهدت الحصة ✓':' · شاهد الحصة أولًا')+'</small></div><a class="btn btn-p btn-sm" href="quiz.html?quiz='+encodeURIComponent(q.id)+'">ابدأ</a></div>'}).join('')
+ return '<div class="row-item"><span class="ri-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><div class="ri-b"><b>'+APP.esc(q.title||'اختبار الحصة')+'</b><small>'+APP.esc(ls.title||'حصة')+(done?'، شاهدت الحصة ✓':'، شاهد الحصة أولًا')+'</small></div><a class="btn btn-p btn-sm" href="quiz.html?quiz='+encodeURIComponent(q.id)+'">ابدأ</a></div>'}).join('')
  :'<div class="empty-state">لا توجد اختبارات متاحة الآن.</div>';
 $('recent').innerHTML=attempts.length?attempts.slice(0,4).map(a=>{const total=+a.total||0,score=+a.score||0,p2=total?Math.round(score*100/total):0;
  return '<div class="row-item"><span class="ri-ic green">✓</span><div class="ri-b"><b>'+APP.esc((a.quizzes&&a.quizzes.title)||'اختبار')+'</b><small>'+APP.fmt(a.created_at)+'</small></div><span class="ri-val">'+p2+'%</span></div>'}).join('')
