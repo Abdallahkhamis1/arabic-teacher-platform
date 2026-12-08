@@ -8,12 +8,13 @@
  <div class="glass" id="pickWrap" hidden><label for="childSel">اختر الابن</label><select id="childSel"></select></div></div>
 <div class="stats">
  <div class="stat"><span class="ic gold"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><div><b id="sAvg">—</b><span>متوسط الدرجات</span></div></div>
- <div class="stat"><span class="ic green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 4-6"/></svg></span><div><b id="sPct">—</b><span>معدل الإنجاز</span></div></div>
- <div class="stat"><span class="ic blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><b id="sDone">—</b><span>الدروس المكتملة</span></div></div>
+ <div class="stat"><span class="ic green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 4-6"/></svg></span><div><b id="sPct">—</b><span>التقدم في الوحدة</span></div></div>
+ <div class="stat"><span class="ic blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><b id="sDone">—</b><span>الحصص المشاهدة</span></div></div>
 </div>
 <div class="grid-2">
  <div>
   <div class="card" id="progress"><h3>تطور المستوى</h3><div id="chart"></div></div>
+  <div class="card" id="unitsCard"><h3>التقدم في الوحدات</h3><div id="unitsList"></div></div>
   <div class="card" id="results"><h3>نتائج الاختبارات</h3><div id="resList"></div></div>
  </div>
  <div>
@@ -45,21 +46,25 @@ function svg(series){
  const pts=series.map((s,i)=>{const v=Math.max(0,Math.min(100,+s.value||0));return [pad+i*stepX,H-pad-(v/max)*(H-pad*2)]});
  const line=pts.map((pt,i)=>(i?'L':'M')+pt[0].toFixed(1)+' '+pt[1].toFixed(1)).join(' ');
  const area=line+' L'+(pad+(series.length-1)*stepX).toFixed(1)+' '+(H-pad)+' L'+pad+' '+(H-pad)+' Z';
- const grid=[0,50,100].map(g=>{const y=H-pad-(g/max)*(H-pad*2);return '<line x1="'+pad+'" y1="'+y+'" x2="'+(W-pad)+'" y2="'+y+'" stroke="#e9e3d8" stroke-dasharray="5 5"/><text x="'+(pad-8)+'" y="'+(y+4)+'" font-size="11" fill="#8790a0" text-anchor="end">'+g+'%</text>'}).join('');
+ const grid=[0,50,100].map(g=>{const y=H-pad-(g/max)*(H-pad*2);return '<line x1="'+pad+'" y1="'+y+'" x2="'+(W-pad)+'" y2="'+y+'" stroke="#e9e3d8" stroke-dasharray="5 5"/><text x="'+(pad-8)+'" y="'+(y+4)+'" font-size="11" fill="#8790a0" text-anchor="end">'+g+'٪</text>'}).join('');
  const dots=pts.map(pt=>'<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="4.5" fill="#fff" stroke="#142541" stroke-width="2.5"/>').join('');
  const labels=series.map((s,i)=>'<text x="'+(pad+i*stepX).toFixed(1)+'" y="'+(H-pad+16)+'" font-size="10" fill="#8790a0" text-anchor="middle">'+APP.esc(s.label)+'</text>').join('');
  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="auto" role="img" aria-label="تطور مستوى الطالب"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#142541" stop-opacity=".22"/><stop offset="1" stop-color="#142541" stop-opacity="0"/></linearGradient></defs>'+grid+'<path d="'+area+'" fill="url(#g1)"/><path d="'+line+'" fill="none" stroke="#142541" stroke-width="3" stroke-linecap="round"/>'+dots+labels+'</svg>';
 }
 function render(k){
  const total=+k.lessons_total||0,done=+k.lessons_done||0;
- const pct=total?Math.round(done*100/total):0;
+ const watched=+k.lessons_watched||0;
+ const units=k.units||[];
+ const uTotal=units.reduce((a,x)=>a+(+x.total||0),0),uDone=units.reduce((a,x)=>a+(+x.done||0),0);
+ const upct=uTotal?Math.round(uDone*100/uTotal):0;
  heroSub.textContent='متابعة '+(k.name||'الطالب')+' · '+(APP.gradeName(k.grade)||'الصف غير محدد');
- $('sAvg').textContent=(+k.avg_pct||0)+'%';
- $('sPct').textContent=pct+'%';
- $('sDone').textContent=(total?(done+' من '+total):done);
+ $('sAvg').textContent=APP.arNum(+k.avg_pct||0)+'٪';
+ $('sPct').textContent=APP.arNum(upct)+'٪';
+ $('sDone').textContent=APP.arNum(watched);
+ $('unitsList').innerHTML=units.length?units.map(x=>{const p=+x.pct||0;return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.arNum(+x.done||0)+' من '+APP.arNum(+x.total||0)+' · '+APP.arNum(p)+'٪</span></div><div class="uprog-b"><i style="width:'+p+'%"></i></div></div>'}).join(''):'<div class="empty-state">لا توجد وحدات في صف الطالب بعد.</div>';
  $('chart').innerHTML=svg(k.series||[]);
  const res=k.results||[];
- $('resList').innerHTML=res.length?res.map(x=>'<div class="row-item"><span class="ri-ic green">✓</span><div class="ri-b"><b>'+APP.esc(x.title)+'</b><small>'+APP.fmt(x.at)+'</small></div><span class="ri-val">'+(+x.pct||0)+'%</span></div>').join(''):'<div class="empty-state">لم يحلّ الطالب أي اختبار بعد.</div>';
+ $('resList').innerHTML=res.length?res.map(x=>'<div class="row-item"><span class="ri-ic green">✓</span><div class="ri-b"><b>'+APP.esc(x.lesson||x.title)+'</b><small>'+APP.esc(x.title)+' · '+APP.fmt(x.at)+'</small></div><span class="ri-val">'+APP.arNum(+x.pct||0)+'٪</span></div>').join(''):'<div class="empty-state">لم يحلّ الطالب أي اختبار بعد.</div>';
  const al=k.alerts||[];
  $('alerts').innerHTML=al.length?al.map(x=>'<div class="row-item"><span class="ri-ic gold"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><div class="ri-b"><b>'+APP.esc(x.title)+'</b><small>'+APP.fmt(x.at)+'</small></div></div>').join(''):'<div class="empty-state">لا توجد تنبيهات.</div>';
  const up=k.upcoming||[];
@@ -69,10 +74,14 @@ function render(k){
 }
 async function renderAct(k){const box=$('act');box.innerHTML='';
  const {data}=await sb.rpc('parent_lesson_activity',{p_child:k.id});const ls=data||[];
- const L={ontime:['شاهدها في وقتها','green'],late:['شاهدها متأخرًا بعد نزول الحصة التالية','gold'],none:['لم يُشاهد بعد','']};
- box.innerHTML=ls.map(x=>{const st=L[x.status]||L.none;
-  const d=x.status==='none'?'نزلت '+APP.fmt(x.released_at):'أول فتح: '+APP.fmt(x.first_opened_at)+(x.status==='late'&&x.next_released_at?' · الحصة التالية نزلت '+APP.fmt(x.next_released_at):'')+(+x.download_count?' · تنزيلات: '+(+x.download_count):'');
-  return '<div class="row-item"><span class="ri-ic '+st[1]+'">'+(x.status==='none'?'—':x.status==='late'?'!':'✓')+'</span><div class="ri-b"><b>الحصة: '+APP.esc(x.title)+'</b><small><strong>'+st[0]+'</strong></small><small>'+APP.esc(d)+'</small></div></div>'}).join('')}
+ const L={ontime:['في ميعادها','green','✓'],late:['متأخر','gold','!'],backlog:['متراكم','maroon','!'],pending:['لم تُشاهد بعد','','—']};
+ const c={};ls.forEach(x=>c[x.status]=(c[x.status]||0)+1);
+ const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k2,t])=>'<span class="wchip '+k2+'">'+t+' · '+APP.arNum(c[k2]||0)+'</span>').join('')+'</div>';
+ box.innerHTML=chips+(ls.length?ls.map(x=>{const st=L[x.status]||L.pending;
+  const d=x.status==='pending'?'نزلت '+APP.fmt(x.released_at)
+    :x.status==='backlog'?'نزلت '+APP.fmt(x.released_at)+' · الحصة التالية نزلت '+APP.fmt(x.next_released_at)
+    :'أول فتح: '+APP.fmt(x.first_opened_at)+(x.next_released_at?' · الحصة التالية نزلت '+APP.fmt(x.next_released_at):'');
+  return '<div class="row-item"><span class="ri-ic '+st[1]+'">'+st[2]+'</span><div class="ri-b"><b>الحصة: '+APP.esc(x.title)+'</b><small><strong>'+st[0]+'</strong></small><small>'+APP.esc(d)+'</small></div></div>'}).join(''):'<div class="empty-state">لا توجد حصص منشورة في صف الطالب بعد.</div>')}
 render(kids[0]);renderAct(kids[0]);
 })();
 </script></body></html>

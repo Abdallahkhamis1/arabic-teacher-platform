@@ -401,8 +401,10 @@ async function loadWatch(){const {data:ps}=await sb.from('profiles').select('id,
  if(!sel.options.length){sel.innerHTML=(ps||[]).map(x=>`<option value="${x.id}">${APP.esc(x.full_name)}</option>`).join('');sel.onchange=loadWatch}
  if(!sel.value){document.getElementById('vlist').innerHTML='';return}
  const {data}=await sb.rpc('parent_lesson_activity',{p_child:sel.value});const ls=data||[];
- const L={ontime:'شاهدها في وقتها',late:'شاهدها متأخرًا بعد نزول الحصة التالية',none:'لم يُشاهد بعد'};
- document.getElementById('vlist').innerHTML=ls.length?'<div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>الحالة</th><th>نزلت</th><th>أول فتح</th><th>تنزيلات</th></tr></thead><tbody>'+ls.map(x=>`<tr><td>${APP.esc(x.title)}</td><td>${L[x.status]||''}</td><td>${APP.fmt(x.released_at)}</td><td>${x.first_opened_at?APP.fmt(x.first_opened_at):'لم يُشاهد بعد'}</td><td>${+x.download_count||0}</td></tr>`).join('')+'</tbody></table></div>':''}
+ const L={ontime:'في ميعادها',late:'متأخر',backlog:'متراكم',pending:'لم تُشاهد بعد'};
+ const c={};ls.forEach(x=>c[x.status]=(c[x.status]||0)+1);
+ const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k,t])=>'<span class="wchip '+k+'">'+t+' · '+APP.arNum(c[k]||0)+'</span>').join('')+'</div>';
+ document.getElementById('vlist').innerHTML=ls.length?(chips+'<div class="tbl-wrap"><table><thead><tr><th>الحصة</th><th>الحالة</th><th>نزلت</th><th>الحصة التالية</th><th>أول فتح</th><th>تنزيلات</th></tr></thead><tbody>'+ls.map(x=>`<tr><td>${APP.esc(x.title)}</td><td><span class="wchip ${x.status}">${L[x.status]||''}</span></td><td>${APP.fmt(x.released_at)}</td><td>${x.next_released_at?APP.fmt(x.next_released_at):'—'}</td><td>${x.first_opened_at?APP.fmt(x.first_opened_at):'—'}</td><td>${APP.arNum(+x.download_count||0)}</td></tr>`).join('')+'</tbody></table></div>'):'<div class="empty-state">لا توجد حصص منشورة في صف هذا الطالب بعد.</div>'}
 
 document.addEventListener('click',async e=>{
  const u=e.target.closest('[data-eu]');if(u){const t=await APP.modal({title:'تعديل الوحدة',text:'اسم الوحدة الظاهر للطلاب.',label:'اسم الوحدة',input:true,value:u.dataset.t,okText:'حفظ'});if(!t)return;const {error}=await sb.from('units').update({title:t.trim()}).eq('id',u.dataset.eu);APP.toast(error?'تعذّر الحفظ':'تم تعديل الوحدة');if(!error)loadTree()}});

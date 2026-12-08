@@ -422,3 +422,16 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 .submitted{display:flex;align-items:baseline;gap:10px;justify-content:center;background:#faf2e2;border:1.5px solid #bd9454;border-radius:16px;padding:14px;margin:6px 0 12px}
 .submitted b{font:800 1.5rem Alexandria;color:#142541}
 .submitted span{font:800 1rem Alexandria;color:#8a6a35}
+
+/* التقدم في الوحدات + ملخص حالة المشاهدة */
+.uprog{margin:0 0 14px}
+.uprog-t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.uprog-t b{font-size:.9rem;color:#142541}
+.uprog-t span{font-size:.8rem;font-weight:700;color:#8a6a35;white-space:nowrap}
+.uprog-b{height:10px;border-radius:99px;background:#efe7d8;overflow:hidden}
+.uprog-b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#142541,#bd9454)}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.wchip{font-size:.75rem;font-weight:800;padding:5px 10px;border-radius:99px;background:#f3eee4;color:#5a5f6b;border:1px solid #e3dccd}
+.wchip.ontime{background:#e8f2e9;color:#2f6b3d;border-color:#cfe3d2}
+.wchip.late{background:#faf2e2;color:#8a6a35;border-color:#e7d3ad}
+.wchip.backlog{background:#fbeaea;color:#8d2f2f;border-color:#efc9c9}
