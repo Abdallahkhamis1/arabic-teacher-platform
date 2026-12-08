@@ -414,3 +414,9 @@ body.dark .snav{background:transparent;border-color:transparent;color:#cbbab3}
 body.dark .snav.on{background:#6d1a36;color:#fff}
 body.dark .mtitle{color:#e8c07a}
 body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
+@media(max-width:991px){
+  .side .snav{height:46px!important;min-height:46px!important;max-height:46px!important;flex:0 0 46px!important;line-height:1;font-size:.95rem;padding:0 14px!important}
+  .side .snav.on{height:46px!important}
+  .side .side-lbl{padding:16px 22px 6px;font-size:.78rem;letter-spacing:.04em}
+  .side .brand{padding-bottom:12px}
+}
