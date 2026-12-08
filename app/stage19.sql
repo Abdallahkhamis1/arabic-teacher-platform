@@ -79,3 +79,21 @@ $$;
 -- موافقة المعلم اليدوية: بيانات المحادثة في طلب المراجعة
 alter table public.telegram_reviews add column if not exists chat_id bigint;
 alter table public.telegram_reviews add column if not exists telegram_user_id bigint;
+-- اختيار صيغة الرسالة لكل حصة/اختبار مرة واحدة وبشكل ذري: لا تتكرر صيغة حتى تنتهي كل الصيغ ثم يبدأ الدوران من جديد
+create table if not exists public.tg_rotation(type text primary key, idx int not null default -1);
+create table if not exists public.tg_item_template(ref text not null, type text not null, idx int not null, primary key(ref,type));
+alter table public.tg_rotation enable row level security; alter table public.tg_item_template enable row level security;
+revoke all on public.tg_rotation, public.tg_item_template from anon, authenticated;
+create or replace function public.tg_pick(p_ref text,p_type text,p_n int) returns int language plpgsql security definer set search_path=public as $$
+declare r int;
+begin
+ if p_n<=1 then return 0; end if;
+ perform pg_advisory_xact_lock(hashtext('tg_pick:'||p_type));
+ select idx into r from tg_item_template where ref=p_ref and type=p_type;
+ if found then return r%p_n; end if;
+ insert into tg_rotation(type,idx) values(p_type,0) on conflict(type) do update set idx=(tg_rotation.idx+1)%p_n returning idx into r;
+ insert into tg_item_template(ref,type,idx) values(p_ref,p_type,r);
+ return r;
+end $$;
+revoke all on function public.tg_pick(text,text,int) from public, anon, authenticated;
+grant execute on function public.tg_pick(text,text,int) to service_role;
