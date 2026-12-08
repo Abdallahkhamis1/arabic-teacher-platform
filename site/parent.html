@@ -2,7 +2,7 @@
 <title>بوابة ولي الأمر | منصة أ/ عبد الله خميس</title>
 <meta name="apple-mobile-web-app-title" content="أ/ عبد الله خميس"><meta name="theme-color" content="#faf6ef">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -222,19 +222,7 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
    <section class="panel"><div class="panel-head"><h3>الإشعارات</h3><span>تليجرام</span></div><div class="rows" id="notifSet"></div></section>
   </div>
  </section>
-   <section class="panel"><div class="panel-head"><h3>آخر الأنشطة</h3><span>حديثًا</span></div><div id="act"></div></section>
-  </div>
-  <div class="two-col">
-   <section class="panel"><div class="panel-head"><h3>التقدم في الوحدات</h3><span id="unitsSub"></span></div><div id="units"></div></section>
-   <section class="panel"><div class="panel-head"><h3>آخر نتائج الاختبارات</h3><span>بالدرجات</span></div><div class="rows" id="res"></div></section>
-  </div>
-  <div class="two-col">
-   <section class="panel" id="notifPanel"><div class="panel-head"><h3>الإشعارات والتنبيهات</h3><span id="notifSub"></span></div><div class="rows" id="alerts"></div></section>
-   <section class="panel"><div class="panel-head"><h3>الاختبارات القادمة</h3><span>مقفولة</span></div><div class="rows" id="upcoming"></div></section>
-  </div>
-  <div class="notice" id="notice"><div style="font-size:18px">ⓘ</div><div><b>ملاحظة لولي الأمر</b><p id="noticeText"></p></div></div>
- </section>
- <footer>منصة أ/ عبد الله خميس • أ/ عبد الله خميس</footer>
+   <footer>منصة أ/ عبد الله خميس • بوابة ولي الأمر</footer>
 </main>
 <div class="toast" id="toast"></div>
 </div>
@@ -318,27 +306,27 @@ function render(k){
 
  $('sTag').textContent='ملف الطالب • '+(APP.gradeName(k.grade)||'الصف غير محدد');
  $('sName').textContent=k.name||'الطالب';
- $('sIcon').textContent=APP.initials(k.name||'');
+ $('sIcon').textContent=(String(k.name||'').trim().charAt(0)||'؟');
  $('sClass').textContent='متابعة الحصص والاختبارات';
  $('sNote').textContent=ratio>=70?'✦ يسير بخطى جيدة، استمر في التشجيع':(ts>0?'✦ يحتاج متابعة أقرب، شجّعه على مراجعة الحصص':'✦ لم تُسجَّل نتائج اختبارات بعد');
 
- $('stWatch').textContent=total?APP.ofTotal(done,total,'lessons'):'لا توجد حصص بعد';
- $('stWatchSub').textContent=total?((function(){var parts=[];var rest=Math.max(0,total-done);if(rest)parts.push('المتبقي: '+APP.arNum(rest)+' حصة');if(watched)parts.push('فتح: '+APP.arNum(watched));return parts.length?parts.join(' · '):'كل الحصص المطلوبة اتفتحت'})()):'لم تُنشر حصص في صف الطالب';
+ $('stWatch').textContent=!total?'لا توجد حصص بعد':(done?APP.ofTotal(done,total,'lessons'):'لم يبدأ بعد');
+ $('stWatchSub').textContent=total?((function(){var parts=[];var rest=Math.max(0,total-done);if(rest)parts.push('المتبقي: '+APP.arCount(rest,'lessons'));if(watched)parts.push('فتح: '+APP.arNum(watched));return parts.length?parts.join(' · '):'كل الحصص المطلوبة اتفتحت'})()):'لم تُنشر حصص في صف الطالب';
  $('stWatchBar').style.width=wpct+'%';
 
  $('stAvg').textContent=ts>0?(APP.arNum(ss)+' من '+APP.arNum(ts)):'—';
  $('stAvgSub').textContent=ts>0?'مجموع درجات الاختبارات المسلّمة':'لم يسلّم أي اختبار بعد';
  $('stAvgBar').style.width=ratio+'%';
 
- $('stLevel').textContent=levelOf(ratio);
+ $('stLevel').textContent=ratio>0?levelOf(ratio):'—';
  $('stLevelSub').textContent=ts>0?'محسوب من متوسط درجاته الفعلية':'يظهر بعد أول اختبار';
  $('stLevelBar').style.width=ratio+'%';
 
  const units=k.units||[];
  const uTotal=units.reduce((a,x)=>a+(+x.total||0),0),uDone=units.reduce((a,x)=>a+(+x.done||0),0);
- $('unitsSub').textContent=uTotal?APP.ofTotal(uDone,uTotal,'lessons'):'';
+ $('unitsSub').textContent=uTotal?(uDone?APP.ofTotal(uDone,uTotal,'lessons'):'لم يبدأ بعد'):'';
  $('units').innerHTML=units.length?units.map(x=>{const pc=+x.pct||0;
-  return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.ofTotal(+x.done||0,+x.total||0,'lessons')+'</span></div><div class="uprog-b"><i style="width:'+pc+'%"></i></div></div>'}).join(''):'<div class="empty">لا توجد وحدات في صف الطالب بعد.</div>';
+  return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+((+x.done||0)?APP.ofTotal(+x.done||0,+x.total||0,'lessons'):'لم يبدأ')+'</span></div><div class="uprog-b"><i style="width:'+pc+'%"></i></div></div>'}).join(''):'<div class="empty">لا توجد وحدات في صف الطالب بعد.</div>';
 
  $('chart').innerHTML=bars(k.series||[]);
 
@@ -442,12 +430,12 @@ tabs.forEach(function(b){b.onclick=function(){goTab(b.dataset.tab)}});
   try{
    var me=await APP.me();
    var info=document.getElementById('meInfo');
-   if(info)info.innerHTML=row(APP.esc(me.full_name||'ولي أمر'),'الاسم المسجّل')+row(APP.esc(me.phone||'—'),'رقم المتابعة المرتبط بأبنائك');
+   if(info)info.innerHTML=row(APP.esc(me.full_name||'ولي أمر'),'الاسم المسجّل')+row(me.phone?num(me.phone):'—','رقم المتابعة المرتبط بأبنائك');
    var res=await sb.rpc('parent_overview');
    var kids=(res&&res.data&&res.data.children)||[];
    var ks=document.getElementById('kidsSub2');if(ks)ks.textContent=kids.length?num(kids.length)+' طالب':'لا يوجد';
    var kl=document.getElementById('kidsList');
-   if(kl)kl.innerHTML=kids.length?kids.map(function(c){return row(APP.esc(c.name||'طالب'),APP.esc((APP.gradeName&&APP.gradeName(c.grade))||('الصف '+(c.grade||'—'))),num(c.lessons_done||0)+' من '+num(c.lessons_total||0))}).join(''):'<div class="empty">لا يوجد أبناء مرتبطون برقمك حتى الآن.</div>';
+   if(kl)kl.innerHTML=kids.length?kids.map(function(c){return row(APP.esc(c.name||'طالب'),APP.esc((APP.gradeName&&APP.gradeName(c.grade))||('الصف '+num(c.grade||'—'))),num(c.lessons_done||0)+' من '+num(c.lessons_total||0))}).join(''):'<div class="empty">لا يوجد أبناء مرتبطون برقمك حتى الآن.</div>';
    var ns=document.getElementById('notifSet');
    if(ns)ns.innerHTML=row('إشعارات تليجرام','اربط حسابك بالبوت لتصلك التنبيهات','<a href="https://t.me/Mr_Abdullah_Khamis_Bot" target="_blank" rel="noopener">فتح البوت</a>');
   }catch(e){}
