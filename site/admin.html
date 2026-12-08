@@ -301,7 +301,7 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
   APP.stat(aS4,pend,'questions');
   aSub.textContent=pend?('لديك '+APP.arCount(pend,'questions')+' من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
   const rawName=((window.__p&&window.__p.full_name)||'').trim();
-  const nm=APP.name?APP.name(rawName):rawName.replace(/^\s*(أ\/|الأستاذ|الاستاذ|أ\.)\s*/,'').trim();
+  const nm=((APP.name?APP.name(rawName):rawName)||'').replace(/^أ\/\s*/,'').trim();
   if(nm)aHi.textContent='أهلًا بك، أ/ '+nm+' ';
   if(window.__p){aav.textContent=APP.initials(nm||rawName);aname.textContent=nm?('أ/ '+nm):'أ/ عبد الله'}
   const newest=students.slice(0,5);
