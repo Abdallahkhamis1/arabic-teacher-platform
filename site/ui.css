@@ -468,3 +468,10 @@ body.dark .pill-user{background:#221a1d;border-color:#3a2b30;color:#f3eae5}
 .pill-user{max-width:calc(100% - 56px);min-width:0}
 .pill-user .pu-txt,.pill-user>div{min-width:0;overflow:hidden}
 .pill-user b,.pill-user small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+@media(max-width:991px){
+  .side .snav{margin:0!important;padding-block:0!important}
+  .side .snav-row{gap:0!important;padding-block:0!important}
+  .side .snav+.snav{margin-top:2px!important}
+  .side .side-lbl{margin:10px 0 2px!important}
+  .side-prof .avatar{color:transparent!important;background-size:cover;background-position:center}
+}
