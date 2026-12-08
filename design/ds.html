@@ -1,0 +1,46 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design System — منصة أ/ عبد الله خميس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
+<style>.wrap{width:min(1080px,100% - 32px);margin:0 auto;padding:24px 0 80px;display:grid;gap:20px}
+.sec{display:grid;gap:12px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.grid3{grid-template-columns:1fr}}</style>
+</head><body><div class="wrap">
+<div class="row" style="justify-content:space-between"><h1>منصة أ/ عبد الله خميس</h1><span class="chip chip--accent">Design System v3</span></div>
+<p>عاجي دافئ + أخضر زيتوني + نحاسي · Reem Kufi للعناوين وIBM Plex Sans Arabic للنصوص</p>
+
+<div class="sec"><h3>الأزرار</h3><div class="row">
+<button class="btn btn--primary">ابدأ الآن</button><button class="btn btn--accent">حفظ التغييرات</button>
+<button class="btn btn--ghost">إلغاء</button><button class="btn btn--quiet">لاحقًا</button>
+<button class="btn btn--danger btn--sm">حذف</button><button class="btn btn--primary" disabled>مقفول</button></div></div>
+
+<div class="sec"><h3>الحقول</h3><div class="grid3">
+<div class="field"><label class="field__label">رقم الموبايل</label><input class="input" value="01000000000"><span class="field__hint">نفس الرقم المسجّل عند المدرس</span></div>
+<div class="field"><label class="field__label">كلمة المرور</label><input class="input input--error" value="••••"><span class="field__err">كلمة المرور قصيرة</span></div>
+<div class="field"><label class="field__label">الصف</label><select class="select"><option>الصف الأول الإعدادي</option></select></div>
+</div></div>
+
+<div class="sec"><h3>الإحصاء</h3><div class="grid3">
+<div class="stat"><div class="stat__label">الحصص المكتملة <span>▶</span></div><div class="stat__value">٢ من ٣</div><div class="bar"><i style="width:66%"></i></div></div>
+<div class="stat"><div class="stat__label">متوسط الدرجات <span>✦</span></div><div class="stat__value">٦ من ١٠</div><div class="bar"><i style="width:60%"></i></div></div>
+<div class="stat"><div class="stat__label">الاختبارات <span>☷</span></div><div class="stat__value">١</div><div class="bar"><i style="width:25%"></i></div></div>
+</div></div>
+
+<div class="sec"><h3>البطاقات والتبويبات</h3>
+<div class="tabs"><button class="tabs__btn" aria-selected="true">نظرة عامة</button><button class="tabs__btn">الحصص</button><button class="tabs__btn">الاختبارات</button><button class="tabs__btn">الإعدادات</button></div>
+<div class="grid3" style="margin-top:12px">
+<div class="card card--hover"><div class="card__head"><span class="card__title">فيديوهات الشرح</span><span class="badge badge--ok">متاح</span></div><p>شرح كل حصة بالفيديو في أي وقت.</p></div>
+<div class="card card--hover"><div class="card__head"><span class="card__title">ملفات PDF</span><span class="badge badge--warn">جديد</span></div><p>مذكرات قابلة للتحميل لكل حصة.</p></div>
+<div class="card"><div class="card__head"><span class="card__title">اختبارات</span><span class="badge badge--info">٣ أسئلة</span></div><p>تصحيح فوري ودرجة واضحة.</p></div>
+</div></div>
+
+<div class="sec"><h3>الحالات</h3>
+<div class="alert alert--ok">تم حفظ التغييرات بنجاح.</div>
+<div class="alert alert--warn">التحقق بالرسائل غير مفعّل بعد.</div>
+<div class="alert alert--danger">تعذّر الحفظ، حاول مرة أخرى.</div>
+<div class="alert alert--info">سيتم تحديث النتائج بعد التصحيح.</div>
+<div class="empty"><strong>لا توجد نتائج بعد</strong><small>أول اختبار هيظهر هنا بعد التسليم.</small></div>
+<div class="row"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:35%"></div></div>
+</div>
+</div></body></html>
