@@ -30,8 +30,7 @@ h1{font-size:25px;margin:10px 0 8px;line-height:1.6;color:var(--navy)}
 .field-label{display:block;font-size:12px;font-weight:700;margin:0 0 9px}
 .phone-field{display:flex;align-items:center;border:1px solid #ded4c5;border-radius:14px;background:#fff;overflow:hidden;transition:.2s}
 .phone-field:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,154,72,.12)}
-.phone-field span{padding:0 14px;color:var(--muted);border-left:1px solid var(--line);font-size:13px;direction:ltr}
-.phone-field input{border:0;outline:0;min-width:0;flex:1;padding:16px 13px;background:transparent;color:var(--ink);direction:ltr;text-align:right;font-size:15px}
+.phone-field input{border:0;outline:0;min-width:0;flex:1;padding:16px 14px;background:transparent;color:var(--ink);direction:ltr;text-align:right;font-size:16px;letter-spacing:.5px}
 .primary{width:100%;border:0;border-radius:14px;background:var(--navy);color:#fff;padding:15px;margin-top:14px;font-weight:700;box-shadow:0 8px 18px rgba(16,33,59,.17);transition:.2s}
 .primary:hover{background:#203a60}.primary:disabled{opacity:.65;cursor:default}
 .ghost{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--navy);padding:13px;margin-top:10px;font-weight:700;font-size:13px}
@@ -134,7 +133,7 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
    <h1>تابع رحلة ابنك التعليمية</h1>
    <p class="sub">اكتب رقم الهاتف الذي سجّله ابنك كرقم ولي الأمر، وسيصلك رمز تحقق على نفس الرقم قبل عرض أي بيانات.</p>
    <label class="field-label" for="phone">رقم هاتف ولي الأمر</label>
-   <div class="phone-field"><span>+20</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="15"></div>
+   <div class="phone-field"><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01XXXXXXXXX" maxlength="15"></div>
    <button class="primary" id="showBtn">عرض لوحة المتابعة</button>
    <div class="msg" id="msg"></div>
    <div id="codeWrap">
@@ -210,7 +209,7 @@ if(!p){
   const box=$('vNote');
   if(j&&j.verification==='unavailable'){
    box.hidden=false;
-   box.innerHTML='<b>التحقق بالرسائل غير مفعّل بعد</b>عرض بيانات الطالب بالرقم وحده غير مسموح. لتجربة البوابة الآن استخدم «الدخول بحساب ولي الأمر المسجّل» بالأسفل، وبعد تفعيل قناة الرسائل سيعمل التحقق بالرقم مباشرة.';
+   box.innerHTML='<b>التحقق بالرسائل غير مفعّل بعد</b>لعرض بيانات ابنك دلوقتي ادخل بحساب ولي الأمر المسجّل بالأسفل، وبعد تفعيل قناة الرسائل سيعمل التحقق بالرقم.';
   }else if(j&&j.verification==='available'){
    box.hidden=false;
    box.innerHTML='<b>التحقق بالرسائل مفعّل</b>سيصلك رمز تحقق على رقمك قبل عرض أي بيانات.';
@@ -252,7 +251,13 @@ function bars(series){
  const last=series.slice(-4);
  const maxT=Math.max.apply(null,last.map(s=>+s.total||0))||1;
  return last.map(s=>{const v=Math.max(0,+s.score||0);const h=Math.max(8,Math.round(v*100/maxT));
-  return '<div class="bar" title="'+APP.esc(s.label||'')+'"><i style="height:'+h+'%"></i><small>'+APP.esc(String(s.label||''))+'</small><small>'+APP.arNum(v)+' من '+APP.arNum(+s.total||0)+'</small></div>'}).join('');
+  const arDate=lab=>{
+   const m=String(lab||'').match(/^(\d{1,2})-(\d{1,2})$/);
+   if(!m)return String(lab||'');
+   const d=new Date(new Date().getFullYear(),+m[1]-1,+m[2]);
+   try{return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}catch(e){return String(lab)}
+  };
+  return '<div class="bar" title="'+APP.esc(arDate(s.label))+'"><i style="height:'+h+'%"></i><small>'+APP.esc(arDate(s.label))+'</small><small>'+APP.arNum(v)+' من '+APP.arNum(+s.total||0)+'</small></div>'}).join('');
 }
 function render(k){
  const total=+k.lessons_total||0,done=+k.lessons_done||0,watched=+k.lessons_watched||0;
@@ -332,7 +337,10 @@ async function requestCode(){
  btn.disabled=false;btn.textContent=t0;
  if(j.error)return say(j.message||'تعذّر إرسال الرمز الآن.','err');
  if(j.verification==='unavailable'){
-  say(j.message,'info');
+  const el=$('msg');el.className='msg';el.textContent='';
+  const box=$('vNote');
+  box.hidden=false;
+  box.innerHTML='<b>الرقم مسجّل ✓ — التحقق بالرسائل غير مفعّل بعد</b>مش هنعرض بيانات ابنك بالرقم وحده. الخطوة اللي بعدها: ادخل بحساب ولي الأمر المسجّل بالأسفل، أو فعّل قناة الرسائل من إعدادات المنصة.';
   $('codeWrap').style.display='none';
   return;
  }
