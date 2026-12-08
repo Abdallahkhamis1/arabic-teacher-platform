@@ -518,9 +518,9 @@ body *{font-family:inherit}
 .stat .ic.blue{background:var(--gold-soft)!important;color:#8a6a3a!important}
 .stat .ic.purple{background:#f6e9e7!important;color:#8d2f2f!important}
 .stat b{color:var(--navy)!important}
-.banner,.banner.gold{background:linear-gradient(115deg,var(--b1),#16324a)!important;border-color:transparent!important;color:#fff;position:relative}
-.banner h2,.banner.gold h2{color:#fff!important}.banner p,.banner small,.banner.gold p{color:#d2dbe6!important}
-.banner:after{content:"ع";font:190px/1 Cairo;font-weight:800;position:absolute;inset-inline-end:14px;bottom:-60px;color:#ffffff0d;pointer-events:none}
+.banner,.banner.gold{background:linear-gradient(115deg,var(--gold-light),#f3ecdc)!important;border-color:var(--line)!important;color:var(--deep);position:relative}
+.banner h2,.banner.gold h2{color:var(--deep)!important}.banner p,.banner small,.banner.gold p{color:var(--mute)!important}
+.banner:after{content:"ع";font:190px/1 Cairo;font-weight:800;position:absolute;inset-inline-end:14px;bottom:-60px;color:#b5772a10;pointer-events:none}
 .banner .btn,.banner a.btn{position:relative;z-index:2}
 .banner h2:before,.sh h2:before{color:var(--gold)}
 .ring:before{background:#16324a}
@@ -633,3 +633,12 @@ input[type="file"]::file-selector-button{font-family:inherit;font-weight:800;fon
 input[type="file"]{font-family:inherit;font-size:.85rem;color:var(--text-muted);background:var(--card);
   border:1.5px solid var(--border);border-radius:12px;padding:6px;width:100%}
 .ak-opt-grp{font-size:.78rem;font-weight:800;color:var(--gold);padding:14px 16px 6px;letter-spacing:.01em}
+
+/* بطاقات الإحصاء: العبارة الكاملة (لا حصص) بدل رقم كبير مقصوص */
+.stat{overflow:visible!important}
+.stat b{min-width:0;overflow-wrap:anywhere}
+.stat b.phrase{font-size:1.02rem!important;font-weight:800;line-height:1.45;white-space:normal;color:var(--text)}
+
+.side .snav{justify-content:flex-start!important;text-align:right!important;gap:10px!important}
+.side .snav>*{flex:0 0 auto}
+.side .snav .lbl,.side .snav span:last-child{flex:1 1 auto!important;text-align:right}
