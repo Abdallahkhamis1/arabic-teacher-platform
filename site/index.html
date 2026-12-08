@@ -48,6 +48,16 @@
  var onScroll=function(){h.classList.toggle('scrolled',(window.scrollY||0)>50)};
  onScroll();addEventListener('scroll',onScroll,{passive:true});
  try{APP.bot()}catch(e){}
+ var bs=document.getElementById('botShow');
+ if(bs)bs.addEventListener('click',function(e){e.preventDefault();
+  try{APP.bot()}catch(_){}
+  try{if(APP.showBotFab)APP.showBotFab(true)}catch(_){}
+  try{if(APP.openBot)APP.openBot()}catch(_){}
+  var b=document.querySelector('.botbox');
+  if(b&&b.hidden){b.hidden=false;var bk=document.querySelector('.botback');if(bk)bk.hidden=false;document.body.classList.add('botopen')}
+  var m=document.getElementById('botmsgs');if(m)m.scrollTop=1e6;
+  var q=document.getElementById('botq');if(q)setTimeout(function(){try{q.focus({preventScroll:true})}catch(_){}},80);
+ });
  (async function(){
   try{
    var r=await sb.rpc('public_stats');
