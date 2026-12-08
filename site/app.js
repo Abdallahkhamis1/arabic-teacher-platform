@@ -119,7 +119,7 @@ side(p,active){
  }else{
   nav=item('lessons.html','الرئيسية',ICO.home,'lessons')+item('lessons.html#units','مقرراتي',ICO.book,'units')+item('results.html','نتائجي',ICO.chart,'results')+item('questions.html','اسأل المعلم',ICO.ask,'questions')+item('settings.html','الإعدادات',ICO.gear,'settings');
  }
- return `<aside class="side">${brand}
+ return `<aside class="side">${logo}
  <span class="side-lbl">${a?'لوحة المعلم':(par?'بوابة ولي الأمر':'بوابة الطالب')}</span>
  <nav class="snav-row">${nav}</nav>
  ${(a||par)?'':`<span class="avatar side-av" id="sideav" aria-hidden="true"${avst}>${APP.esc(ini)}</span>`}
