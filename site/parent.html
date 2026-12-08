@@ -8,7 +8,6 @@
  <div class="glass" id="pickWrap" hidden><label for="childSel">اختر الابن</label><select id="childSel"></select></div></div>
 <div class="stats">
  <div class="stat"><span class="ic gold"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><div><b id="sAvg">—</b><span>متوسط الدرجات</span></div></div>
- <div class="stat"><span class="ic green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 4-6"/></svg></span><div><b id="sPct">—</b><span>التقدم في الوحدة</span></div></div>
  <div class="stat"><span class="ic blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><b id="sDone">—</b><span>الحصص المشاهدة</span></div></div>
 </div>
 <div class="grid-2">
@@ -59,9 +58,8 @@ function render(k){
  const upct=uTotal?Math.round(uDone*100/uTotal):0;
  heroSub.textContent='متابعة '+(k.name||'الطالب')+' · '+(APP.gradeName(k.grade)||'الصف غير محدد');
  $('sAvg').textContent=APP.arNum(+k.avg_pct||0)+'٪';
- $('sPct').textContent=APP.arNum(upct)+'٪';
  $('sDone').textContent=APP.arNum(watched);
- $('unitsList').innerHTML=units.length?units.map(x=>{const p=+x.pct||0;return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.arNum(+x.done||0)+' من '+APP.arNum(+x.total||0)+': '+APP.arNum(p)+'٪</span></div><div class="uprog-b"><i style="width:'+p+'%"></i></div></div>'}).join(''):'<div class="empty-state">لا توجد وحدات في صف الطالب بعد.</div>';
+ $('unitsList').innerHTML=units.length?units.map(x=>{const p=+x.pct||0;return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.arNum(p)+'٪</span></div><div class="uprog-b"><i style="width:'+p+'%"></i></div></div>'}).join(''):'<div class="empty-state">لا توجد وحدات في صف الطالب بعد.</div>';
  $('chart').innerHTML=svg(k.series||[]);
  const res=k.results||[];
  $('resList').innerHTML=res.length?res.map(x=>'<div class="row-item"><span class="ri-ic green">✓</span><div class="ri-b"><b>'+APP.esc(x.lesson||x.title)+'</b><small>'+APP.esc(x.title)+' · '+APP.fmt(x.at)+'</small></div><span class="ri-val">'+APP.arNum(+x.pct||0)+'٪</span></div>').join(''):'<div class="empty-state">لم يحلّ الطالب أي اختبار بعد.</div>';

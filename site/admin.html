@@ -52,13 +52,11 @@
 <section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">يجيب المساعد الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
 <section id="tm" hidden>
 <div class="panel"><h3>نشر رسالة للطلاب</h3>
-<div class="field"><label>نص الرسالة</label><textarea id="bcTx" maxlength="1000" placeholder="اكتب رسالتك للطلاب..."></textarea><p class="note" id="bcCnt">0 / 1000</p></div>
+<div class="field"><label>نص الرسالة</label><textarea id="bcTx" maxlength="1000" placeholder="اكتب رسالتك للطلاب..."></textarea><p class="note" id="bcCnt">٠ من ١٠٠٠</p></div>
 <div class="field"><label>المستهدفون</label><select id="bcType"><option value="all">كل الطلاب المفعّلين</option><option value="unit">طلاب وحدة معينة</option><option value="student">طالب واحد</option></select></div>
 <div class="field" id="bcUnitWrap" hidden><label>الوحدة</label><select id="bcUnit"></select></div>
 <div class="field" id="bcStuWrap" hidden><label>الطالب</label><select id="bcStu"></select></div>
 <p class="note" id="bcCount">—</p>
-<p class="note">المعاينة كما ستظهر في تليجرام:</p>
-<div class="bc-prev"><div class="bc-bubble"><span id="bcPrev">اكتب الرسالة لتظهر هنا</span><small id="bcTime"></small></div></div>
 <button class="btn btn-p" id="bcSend">إرسال الرسالة</button>
 </div>
 <div class="panel"><h3>نتيجة الإرسال</h3><div id="bcResult"><p class="empty">لم تُرسل رسالة في هذه الجلسة بعد.</p></div></div>
@@ -340,9 +338,7 @@ async function loadBroadcast(){
 }
 $('bcTx').addEventListener('input',()=>{
  const t=$('bcTx').value;
- $('bcCnt').textContent=t.length+' / 1000';
- $('bcPrev').textContent=t.trim()||'اكتب الرسالة لتظهر هنا';
- const d=new Date();$('bcTime').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+ $('bcCnt').textContent=APP.arNum(t.length)+' من ١٠٠٠';
 });
 $('bcType').addEventListener('change',()=>{
  const t=$('bcType').value;
@@ -366,7 +362,7 @@ $('bcSend').onclick=async()=>{
  $('bcResult').innerHTML='<div class="row-item"><div class="ri-b"><b>وصل '+j.sent+' من '+j.total+'</b><small>'+(j.failed?('فشل '+j.failed):'كل الرسائل وصلت')+'</small></div></div>'
   +((j.fails&&j.fails.length)?('<div class="bc-fails"><b>لم تُسلَّم إلى:</b>'+j.fails.map(f=>'<div class="row-item"><div class="ri-b"><b>'+APP.esc(f.name)+'</b><small>'+APP.esc(f.reason)+'</small></div></div>').join('')+'</div>'):'');
  APP.toast('وصلت الرسالة إلى '+j.sent+' من '+j.total);
- $('bcTx').value='';$('bcCnt').textContent='0 / 1000';$('bcPrev').textContent='اكتب الرسالة لتظهر هنا';
+ $('bcTx').value='';$('bcCnt').textContent='٠ من ١٠٠٠';
  loadBroadcast();
 };
 loadTree();route();
