@@ -266,13 +266,14 @@ const AR_PL={
  files:{one:'ملف واحد',two:'ملفان',few:'ملفات',many:'ملفًا',plain:'ملف'}
 };
 function arCount(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Math.round(+n||0));
+ if(v===0)return arNum(0)+' '+p.few;
  if(v===1)return p.one; if(v===2)return p.two;
  if(v>=3&&v<=10)return arNum(v)+' '+p.few;
  if(v>=11)return arNum(v)+' '+p.many;
  return arNum(v)+' '+p.plain;}
 /* لبطاقات الإحصاء: رقم + كلمة بعدّ صحيح (الواحد والاثنان في الكلمة نفسها) */
 function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Math.round(+n||0));
- if(v===0)return{num:'',label:'لا '+p.few};
+ if(v===0)return{num:arNum(0),label:p.few};
  if(v===1)return{num:'',label:p.one};
  if(v===2)return{num:'',label:p.two};
  if(v>=3&&v<=10)return{num:arNum(v),label:p.few};

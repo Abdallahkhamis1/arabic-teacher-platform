@@ -39,7 +39,7 @@ else{const z=zs[0];
  const {data:qs}=await sb.from('quiz_questions_public').select('id').eq('quiz_id',z.id);
  const n=(qs||[]).length;
  const mins=z.time_limit_minutes||10;
- if(n)qz.innerHTML=`<div class="panel"><p>${n?('الاختبار يحتوي على '+n+' أسئلة، ومدته '+mins+' دقيقة.'):''}</p>
+ if(n)qz.innerHTML=`<div class="panel"><p>${n?('الاختبار يحتوي على '+APP.arCount(n,'questions')+'، ومدته '+APP.arNum(mins)+' دقيقة.'):''}</p>
   <button class="btn btn-p btn-sm" id="wbtn">اتفرجت على الفيديو</button>
   <div id="wconf" hidden style="margin-top:14px">
    <div class="strip"><span>سيبدأ الاختبار الآن على شاشة مستقلة، ويبدأ العدّاد فورًا. لا يمكن إيقافه بعد البدء.</span></div>
