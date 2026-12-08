@@ -368,7 +368,7 @@ body.akm-open{overflow:hidden}
 .u-acts .btn{min-height:38px;padding:8px 14px;font-size:.9rem}
 
 /* معاينة فقاعة تليجرام في صفحة نشر الرسالة */
-.bc-prev{background:#0e1a30;border-radius:16px;padding:16px 14px;margin:0 0 16px;display:flex;justify-content:flex-end;background-image:radial-gradient(#ffffff12 1px,transparent 1.2px);background-size:18px 18px}
+.bc-prev{background:#0e1a30;border-radius:16px;padding:16px 14px;margin:14px 0 16px;display:flex;justify-content:flex-end;background-image:radial-gradient(#ffffff12 1px,transparent 1.2px);background-size:18px 18px}
 .bc-bubble{background:linear-gradient(135deg,#d7b777,#b48949);color:#142541;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:86%;font-weight:600;line-height:1.8;font-size:.95rem;white-space:pre-wrap;word-break:break-word;box-shadow:0 6px 16px #00000033}
 .bc-bubble small{display:block;margin-top:4px;font-size:.7rem;color:#14254199;text-align:left;font-weight:600}
 .bc-fails{margin-top:12px}
@@ -413,3 +413,7 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 /* اختيار داخل بطاقة السؤال في صفحة الاختبار */
 .opt:has(input:checked){border-color:#bd9454;background:#faf2e2}
 .opt input{flex:0 0 22px}
+
+/* صفحة نشر الرسالة: مسافات واضحة بين الملاحظات وكارت المعاينة */
+#tm p.note{margin:0 0 8px;line-height:1.9}
+#tm p.note:last-of-type{margin-bottom:0}
