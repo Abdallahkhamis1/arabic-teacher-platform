@@ -587,3 +587,60 @@ a.soc[href]{cursor:pointer}
 /* اسم المعلم في كارت البروفايل: مساحة أوسع وخط أصغر حتى لا يُقطع */
 .pill-user b{max-width:210px;font-size:.86rem}
 @media(max-width:420px){.pill-user b{max-width:180px;font-size:.8rem}}
+
+/* ===== مكوّن القوائم الموحّد (بدل قايمة المتصفح) ===== */
+.ak-sel{position:relative;display:block;width:100%;min-width:0}
+.ak-sel>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;min-width:0!important}
+.ak-sel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 14px;
+  font-family:inherit;font-size:.95rem;font-weight:700;color:var(--primary);background:#fffdf9;
+  border:1.5px solid var(--border);border-radius:12px;cursor:pointer;text-align:start;transition:.2s}
+.ak-sel-btn:hover{border-color:#bd945488}
+.ak-sel-btn:focus-visible{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #bd945425}
+.ak-sel-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ak-sel-ic{display:inline-flex;color:var(--gold);flex:none}
+.ak-sel.is-disabled{opacity:.55}
+.ak-sel.is-disabled .ak-sel-btn{cursor:not-allowed;background:#f4f1ea}
+td .ak-sel{min-width:150px;max-width:220px}
+.ak-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.ak-sheet[hidden]{display:none}
+.ak-sheet-bg{position:absolute;inset:0;background:#0e1a3066;backdrop-filter:blur(2px)}
+.ak-sheet-card{position:relative;width:100%;max-width:480px;background:#fffdf9;border-radius:24px 24px 0 0;
+  box-shadow:0 -12px 40px #14254133;max-height:72svh;display:flex;flex-direction:column;animation:akSheetUp .22s ease-out;padding-bottom:env(safe-area-inset-bottom,0)}
+@keyframes akSheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.ak-sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 12px;border-bottom:1px solid var(--border)}
+.ak-sheet-h b{font-size:.95rem;font-weight:800;color:var(--primary)}
+.ak-sheet-x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#f3eee4;color:var(--primary);font-size:1.2rem;line-height:1;cursor:pointer}
+.ak-sheet-list{overflow:auto;padding:8px 10px 14px;-webkit-overflow-scrolling:touch}
+.ak-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:12px 14px;
+  font-family:inherit;font-size:.95rem;font-weight:700;color:var(--text);text-align:start;background:transparent;border:0;border-radius:14px;cursor:pointer;transition:.15s}
+.ak-opt+.ak-opt{margin-top:2px}
+.ak-opt:hover,.ak-opt:focus-visible{background:#f4ead6;outline:none}
+.ak-opt.on{background:#f4ead6;color:var(--primary)}
+.ak-opt .tick{opacity:0;color:var(--gold);flex:none}
+.ak-opt.on .tick{opacity:1}
+.ak-opt-t{flex:1;min-width:0}
+@media(min-width:640px){.ak-sheet{align-items:center}.ak-sheet-card{border-radius:24px;max-height:78vh}}
+body.ak-sheet-open{overflow:hidden}
+
+/* ===== الراديو والتشيك بوكس بهوية المنصة بدل شكل النظام ===== */
+input[type="radio"],input[type="checkbox"]{-webkit-appearance:none;appearance:none;position:relative;
+  width:22px;height:22px;min-width:22px;min-height:0;margin:0;padding:0;flex:none;cursor:pointer;
+  background:#fffdf9;border:1.6px solid #c9b48c;border-radius:50%;transition:.18s;vertical-align:middle}
+input[type="checkbox"]{border-radius:7px}
+input[type="radio"]:hover,input[type="checkbox"]:hover{border-color:var(--gold)}
+input[type="radio"]:checked{border-color:var(--gold);background:#fffdf9}
+input[type="radio"]:checked::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--primary)}
+input[type="checkbox"]:checked{background:var(--gold);border-color:var(--gold)}
+input[type="checkbox"]:checked::after{content:'';position:absolute;left:50%;top:47%;width:5px;height:10px;
+  border:2px solid #fffdf9;border-top:0;border-inline-start:0;transform:translate(-50%,-50%) rotate(45deg)}
+input[type="radio"]:focus-visible,input[type="checkbox"]:focus-visible{outline:none;box-shadow:0 0 0 3px #bd945440}
+input[type="radio"]:disabled,input[type="checkbox"]:disabled{opacity:.45;cursor:not-allowed}
+td input[type="radio"],td input[type="checkbox"],.field input[type="radio"],.field input[type="checkbox"]{width:22px;min-width:22px;min-height:0;padding:0}
+.opt-pick input[type="radio"]{width:22px;min-width:22px}
+
+/* زر اختيار الملف بشكل موحّد (نافذة النظام نفسها لا يمكن تغييرها) */
+input[type="file"]::file-selector-button{font-family:inherit;font-weight:800;font-size:.85rem;color:#fff;
+  background:var(--primary);border:0;border-radius:10px;padding:9px 16px;margin-inline-end:10px;cursor:pointer}
+input[type="file"]{font-family:inherit;font-size:.85rem;color:var(--text-muted);background:#fffdf9;
+  border:1.5px solid var(--border);border-radius:12px;padding:6px;width:100%}
+.ak-opt-grp{font-size:.78rem;font-weight:800;color:var(--gold);padding:14px 16px 6px;letter-spacing:.01em}

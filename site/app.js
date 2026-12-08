@@ -316,3 +316,85 @@ const akOfTotal=(n,total,kind)=>{
   return arNum(v)+' من '+arNum(t)+' '+(t<=10?p.few:p.many);
 };
 try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.ofTotal=akOfTotal}}catch(e){}
+
+/* ===== مكوّن القوائم الموحّد: كل <select> يفتح قائمة بهوية المنصة (كحلي/كريمي/ذهبي) ===== */
+(function(){
+ if(window.__akSel)return;window.__akSel=1;
+ var A=(typeof APP!=='undefined')?APP:window.APP;if(!A)return;
+ var CUR=null,SHEET=null;
+ var CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+ var TICK='<svg class="tick" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+ function labelFor(s){
+  var t='';
+  if(s.dataset.aklabel)t=s.dataset.aklabel;
+  else if(s.id){var l=document.querySelector('label[for="'+s.id+'"]');if(l)t=l.textContent}
+  if(!t){var f=s.closest('.field');if(f){var l2=f.querySelector('label');if(l2)t=l2.textContent}}
+  return (t||'').replace(/\*/g,'').replace(/\s+/g,' ').trim();
+ }
+ function ensureSheet(){
+  if(SHEET)return SHEET;
+  var ov=document.createElement('div');ov.className='ak-sheet';ov.hidden=true;
+  ov.innerHTML='<div class="ak-sheet-bg"></div><div class="ak-sheet-card" role="listbox" aria-modal="true"><div class="ak-sheet-h"><b></b><button type="button" class="ak-sheet-x" aria-label="إغلاق">&times;</button></div><div class="ak-sheet-list"></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('.ak-sheet-bg').addEventListener('click',close);
+  ov.querySelector('.ak-sheet-x').addEventListener('click',close);
+  SHEET=ov;return ov;
+ }
+ function close(){if(!SHEET||SHEET.hidden)return;SHEET.hidden=true;document.body.classList.remove('ak-sheet-open');CUR=null}
+ function open(s){
+  var ov=ensureSheet();CUR=s;
+  ov.querySelector('.ak-sheet-h b').textContent=labelFor(s)||'اختر';
+  var list=ov.querySelector('.ak-sheet-list');list.innerHTML='';
+  function optBtn(o){
+   var i=o.index;var b=document.createElement('button');b.type='button';
+   b.className='ak-opt'+(i===s.selectedIndex?' on':'');
+   var sp=document.createElement('span');sp.className='ak-opt-t';sp.textContent=o.textContent.trim();
+   b.appendChild(sp);b.insertAdjacentHTML('beforeend',TICK);
+   b.addEventListener('click',function(){
+    if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}))}
+    sync(s);close();
+   });
+   return b;
+  }
+  Array.prototype.forEach.call(s.children,function(node){
+   if(node.tagName==='OPTGROUP'){
+    if(node.label){var h=document.createElement('div');h.className='ak-opt-grp';h.textContent=node.label;list.appendChild(h)}
+    Array.prototype.forEach.call(node.children,function(o){if(o.tagName==='OPTION')list.appendChild(optBtn(o))});
+   } else if(node.tagName==='OPTION'){list.appendChild(optBtn(node))}
+  });
+  ov.hidden=false;document.body.classList.add('ak-sheet-open');
+  var cur=list.querySelector('.ak-opt.on');if(cur){try{cur.scrollIntoView({block:'center'})}catch(e){}}
+ }
+ function sync(s){
+  var w=s.closest?s.closest('.ak-sel'):null;if(!w)return;
+  var t=w.querySelector('.ak-sel-t'),o=s.options[s.selectedIndex],v=o?o.textContent.trim():(s.dataset.ph||'');
+  if(t&&t.textContent!==v)t.textContent=v;
+  var dis=!!s.disabled;if(w.classList.contains('is-disabled')!==dis)w.classList.toggle('is-disabled',dis);
+ }
+ function wrap(s){
+  if(s.dataset.aksel)return;s.dataset.aksel='1';
+  var w=document.createElement('span');w.className='ak-sel';
+  s.parentNode.insertBefore(w,s);w.appendChild(s);
+  var b=document.createElement('button');b.type='button';b.className='ak-sel-btn';
+  b.innerHTML='<span class="ak-sel-t"></span><i class="ak-sel-ic">'+CHEV+'</i>';
+  w.appendChild(b);
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(s.disabled)return;open(s)});
+  sync(s);
+ }
+ function enhance(root){Array.prototype.forEach.call((root||document).querySelectorAll('select:not([data-aksel])'),wrap)}
+ var raf=0;
+ function refresh(){raf=0;enhance(document);Array.prototype.forEach.call(document.querySelectorAll('select[data-aksel]'),sync)}
+ function boot(){
+  enhance(document);
+  try{new MutationObserver(function(){if(!raf)raf=requestAnimationFrame(refresh)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled']})}catch(e){}
+  document.addEventListener('click',function(e){
+   var t=e.target;if(!t||!t.closest)return;
+   var l=t.closest('label[for]');if(!l)return;
+   var s=document.getElementById(l.getAttribute('for'));
+   if(s&&s.tagName==='SELECT'&&s.dataset.aksel){e.preventDefault();open(s)}
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SHEET&&!SHEET.hidden){e.stopPropagation();close()}},true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+ A.enhanceSelects=enhance;
+})();

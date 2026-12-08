@@ -13,8 +13,8 @@
  $('ttl').textContent=p.role==='student'?'مشاهدة حصصي':'متابعة المشاهدة';
  let kids=[];
  if(p.role==='student')kids=[{id:p.id,name:p.full_name||'الطالب'}];
- else if(p.role==='parent'){const {data}=await sb.rpc('parent_overview');kids=((data&&data.children)||[]).map(k=>({id:k.id,name:k.name}))}
- else {const {data}=await sb.from('profiles').select('id,full_name').eq('role','student').order('full_name');kids=data||[]}
+ else if(p.role==='parent'){const {data}=await sb.rpc('parent_overview');kids=((data&&data.children)||[]).map(k=>({id:k.id,name:k.name||k.full_name||'الطالب'}))}
+ else {const {data}=await sb.from('profiles').select('id,full_name').eq('role','student').order('full_name');kids=(data||[]).map(k=>({id:k.id,name:k.full_name||'طالب'}))}
  if(!kids.length){$('vlist').innerHTML='<div class="empty-state keep">لا يوجد طالب مرتبط بحسابك بعد.</div>';return}
  const L={ontime:'في ميعادها',late:'متأخر',backlog:'متراكم',pending:'لم تُشاهد بعد'};
  async function paint(id){
