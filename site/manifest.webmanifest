@@ -1,6 +1,6 @@
 {
-  "name": "أ/ عبد الله خميس",
-  "short_name": "أ/ عبد الله خميس",
+  "name": "منصة أ/ عبد الله خميس",
+  "short_name": "منصة أ/ عبد الله خميس",
   "description": "حصص وملفات واختبارات اللغة العربية للمرحلة الإعدادية.",
   "lang": "ar",
   "dir": "rtl",
@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f1e9",
-  "theme_color": "#142541",
+  "background_color": "#faf6ef",
+  "theme_color": "#4d1026",
   "icons": [
     {
       "src": "/icon-192.png",

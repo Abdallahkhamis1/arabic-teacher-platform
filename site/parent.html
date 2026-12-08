@@ -1,15 +1,15 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>بوابة ولي الأمر | منصة أ/ عبد الله خميس</title>
-<meta name="apple-mobile-web-app-title" content="أ/ عبد الله خميس"><meta name="theme-color" content="#10213b">
+<meta name="apple-mobile-web-app-title" content="أ/ عبد الله خميس"><meta name="theme-color" content="#4d1026">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="theme.css">
 <style>
-:root{--navy:#10213b;--navy2:#1b3152;--gold:#c99a48;--gold2:#e8c77f;--cream:#f7f1e7;--paper:#fffdf8;--ink:#17263d;--muted:#788397;--line:#eadfce;--green:#36765e;--red:#a33d35;--shadow:0 14px 38px rgba(29,39,55,.08)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--cream);color:var(--ink);font-family:Alexandria,system-ui,sans-serif}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Cairo,system-ui,sans-serif}
 button,input{font:inherit}button{cursor:pointer}
 .page{min-height:100svh;overflow:hidden;position:relative}
 .top{background:var(--navy);color:#fff;padding:22px max(22px,calc((100% - 1180px)/2)) 66px;position:relative;overflow:hidden}
@@ -24,7 +24,7 @@ main{max-width:1180px;margin:-8px auto 0;padding:0 22px 40px;position:relative;z
 .login-wrap{max-width:510px;margin:8px auto 0}
 .login-card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
 .login-card{padding:30px}
-.eyebrow{color:#a77b32;font-size:11px;font-weight:700}
+.eyebrow{color:var(--gold-ink);font-size:11px;font-weight:700}
 h1{font-size:25px;margin:10px 0 8px;line-height:1.6;color:var(--navy)}
 .sub{color:var(--muted);font-size:13px;line-height:2;margin:0 0 23px}
 .field-label{display:block;font-size:12px;font-weight:700;margin:0 0 9px}
@@ -50,7 +50,7 @@ h1{font-size:25px;margin:10px 0 8px;line-height:1.6;color:var(--navy)}
 .welcome h2{font-size:21px;margin:0 0 5px;color:var(--navy)}
 .welcome p{margin:0;color:var(--muted);font-size:12px}
 .outline-btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;color:var(--navy);font-size:11px;font-weight:700}
-.student-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px;background:linear-gradient(110deg,#fffdf8 0%,#f5ead7 100%);position:relative;overflow:hidden}
+.student-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:24px 26px;background:linear-gradient(110deg,var(--card) 0%,#f5ead7 100%);position:relative;overflow:hidden}
 .student-hero:after{content:"";position:absolute;left:-28px;bottom:-80px;width:240px;height:240px;border:1px solid rgba(201,154,72,.25);border-radius:50%;box-shadow:0 0 0 20px rgba(201,154,72,.05),0 0 0 42px rgba(201,154,72,.04)}
 .student-info{position:relative;z-index:1;min-width:0}
 .student-info .tag{font-size:10px;color:#9c7535;font-weight:700}
@@ -72,7 +72,7 @@ h1{font-size:25px;margin:10px 0 8px;line-height:1.6;color:var(--navy)}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);padding:13px;margin:16px 0}
 .quick a,.quick button{border:0;background:transparent;color:var(--navy);padding:12px 8px;border-left:1px solid var(--line);font-size:11px;font-weight:600;text-decoration:none;text-align:center;display:block}
 .quick>*:last-child{border-left:0}
-.quick .qicon{display:block;font-size:20px;color:#a77b32;margin-bottom:8px}
+.quick .qicon{display:block;font-size:20px;color:var(--gold-ink);margin-bottom:8px}
 .two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}
 .panel{padding:21px}
 .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:8px}
@@ -123,7 +123,7 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
 </head><body>
 <div class="page">
 <header class="top"><div class="nav">
- <div class="brand"><div class="brand-mark">أ/</div><div class="brand-name">منصة معلم اللغة العربية<small>بوابة متابعة ولي الأمر</small></div></div>
+ <div class="brand"><div class="brand-mark">أ/</div><div class="brand-name">منصة أ/ عبد الله خميس<small>بوابة متابعة ولي الأمر</small></div></div>
  <div class="nav-tag">متابعة • اهتمام • تقدّم</div>
 </div></header>
 <main>
@@ -161,7 +161,7 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
   <div class="stats" id="stats">
    <article class="stat panel"><div><div class="stat-top">الالتزام بالدروس <span class="stat-icon">▶</span></div><strong id="stWatch">—</strong><small id="stWatchSub"></small></div><div class="progress"><i id="stWatchBar" style="width:0%"></i></div></article>
    <article class="stat panel"><div><div class="stat-top">متوسط الدرجات <span class="stat-icon">✦</span></div><strong id="stAvg">—</strong><small id="stAvgSub"></small></div><div class="progress"><i id="stAvgBar" style="width:0%"></i></div></article>
-   <article class="stat panel"><div><div class="stat-top">المستوى العام <span class="stat-icon">↗</span></div><strong id="stLevel" style="color:#a77b32">—</strong><small id="stLevelSub"></small></div><div class="progress"><i id="stLevelBar" style="width:0%"></i></div></article>
+   <article class="stat panel"><div><div class="stat-top">المستوى العام <span class="stat-icon">↗</span></div><strong id="stLevel" style="color:#8a5a12">—</strong><small id="stLevelSub"></small></div><div class="progress"><i id="stLevelBar" style="width:0%"></i></div></article>
   </div>
   <div class="quick panel">
    <a href="watch.html"><span class="qicon">▤</span>متابعة الحصص</a>
@@ -183,7 +183,7 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
   </div>
   <div class="notice" id="notice"><div style="font-size:18px">ⓘ</div><div><b>ملاحظة لولي الأمر</b><p id="noticeText"></p></div></div>
  </section>
- <footer>منصة معلم اللغة العربية • أ/ عبد الله خميس</footer>
+ <footer>منصة أ/ عبد الله خميس • أ/ عبد الله خميس</footer>
 </main>
 <div class="toast" id="toast"></div>
 </div>

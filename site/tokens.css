@@ -1,0 +1,30 @@
+/* ===== منصة أ/ عبد الله خميس — الهوية البصرية (المصدر الوحيد للألوان والخطوط) ===== */
+:root{
+  /* العلامة: عنابي + ذهبي + عاجي */
+  --wine:#6d1a36;      /* العنابي الأساسي */
+  --wine2:#9a2b4f;     /* عنابي أفتح للتدرجات */
+  --deep:#4d1026;      /* العنابي الغامق (العناوين والنصوص القوية) */
+  --gold:#b88a2e;      /* الذهبي */
+  --gold2:#e0bd6a;     /* الذهبي الفاتح */
+  --gold-soft:#f4e6ce; /* خلفية ذهبية هادئة */
+  --gold-ink:#8a5a12;  /* نص ذهبي قابل للقراءة */
+  --bg:#faf6ef;        /* العاجي (خلفية الصفحات) */
+  --card:#fffdf9;      /* خلفية الكروت */
+  --line:#e8dcc6;      /* الحدود */
+  --ink:#2a1a20;       /* النص الأساسي */
+  --mute:#6e5a60;      /* النص الثانوي */
+  /* أسماء متوافقة مع بقية الملفات */
+  --b1:var(--wine); --b2:var(--wine2); --b0:var(--deep);
+  --primary:var(--wine); --primary-hover:var(--wine2); --primary-dark:var(--deep);
+  --bg-card:var(--card); --gold-light:var(--gold-soft);
+  --text:var(--ink); --text-muted:var(--mute); --muted:var(--mute); --border:var(--line);
+  --navy:var(--wine); --navy2:var(--wine2); --cream:var(--bg); --paper:var(--card);
+  --green:#2f6b3d; --red:#8d2f2f; --gold-l:var(--gold2); --blue:#8a6a3a;
+  /* الظلال والحركة */
+  --sh:0 10px 30px #4d102614; --shadow:0 8px 28px #4d102614; --shadow-lg:0 20px 50px #4d102624;
+  --radius:16px; --radius-lg:24px;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.5,.5,1);
+  /* الخطوط */
+  --font-body:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Reem Kufi",Cairo,system-ui,sans-serif;
+}

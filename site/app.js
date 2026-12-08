@@ -36,29 +36,7 @@ if('serviceWorker' in navigator){
 }
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage,flowType:'pkce'}});
 
-const PWA={
- deferred:null,
- mobile:()=>matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=820,
- standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
- seen(){try{return localStorage.getItem('ak-pwa')==='1'}catch(e){return false}},
- hide(){const b=document.getElementById('pwab');if(b)b.remove()},
- show(){
-  if(/\/admin(\.html)?$/.test(location.pathname))return;
-  if(!PWA.mobile()||PWA.standalone()||PWA.seen()||document.getElementById('pwab'))return;
-  try{localStorage.setItem('ak-pwa','1')}catch(e){}
-  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
-  const d=document.createElement('div');d.id='pwab';d.className='pwab';
-  d.innerHTML=`<div class="pwat"><b>نزّل المنصة كتطبيق على موبايلك</b><small>${PWA.deferred?'افتحها من شاشتك مباشرة، أسرع وأسهل.':(ios?'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».':'افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية».')}</small></div>
-   ${PWA.deferred?'<button class="btn btn-p btn-sm" id="pwai">تثبيت</button>':''}<button class="pwax" id="pwax" aria-label="إغلاق">×</button>`;
-  document.body.appendChild(d);setTimeout(()=>{try{d.remove()}catch(e){}},9000);
-  document.getElementById('pwax').onclick=()=>PWA.hide();
-  const i=document.getElementById('pwai');
-  if(i)i.onclick=async()=>{try{await PWA.deferred.prompt();await PWA.deferred.userChoice}catch(e){}PWA.deferred=null;PWA.hide()};
- }
-};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.deferred=e;setTimeout(PWA.show,900)});
-addEventListener('load',()=>setTimeout(PWA.show,2000));
-addEventListener('appinstalled',()=>PWA.hide());
+/* زر تثبيت التطبيق (PWA) اتشال بطلب المستخدم — مفيش أي بانر تنزيل */
 
 const ICO={
  dash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -128,6 +106,8 @@ bot(){
  APP.showBotFab=on=>{try{localStorage.setItem('ak-bot-fab',on?'1':'0')}catch(x){}fw.hidden=!on};
  document.body.append(bk,fw,w);
  APP.openBot=()=>open(true);
+
+document.addEventListener('click',function(e){var t=e.target.closest?e.target.closest('[data-bot]'):null;if(!t)return;e.preventDefault();if(window.APP&&APP.openBot)APP.openBot();else location.href='login.html'});
  try{if(localStorage.getItem('ak-bot-fab')==='0')fw.hidden=true}catch(e){}
  const open=v=>{w.hidden=!v;bk.hidden=!v;document.body.classList.toggle('botopen',v);if(v)load()};
  f.onclick=()=>open(w.hidden);bk.onclick=()=>open(false);
