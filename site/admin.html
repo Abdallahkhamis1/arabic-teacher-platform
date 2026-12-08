@@ -28,6 +28,9 @@
 <div class="field"><label>إلى</label><select id="tgTo"></select></div>
 <div class="field"><label>نص الإشعار</label><textarea id="tgTx" rows="3" maxlength="1000"></textarea></div>
 <button class="btn btn-p" id="tgSend">إرسال الآن</button>
+<h4>إعدادات التفعيل</h4>
+<div class="field"><label>إلزام الطالب بتأكيد رقمه عبر تليجرام قبل دخول المنصة</label><select id="tgGate"><option value="off">متوقف</option><option value="on">مفعّل</option></select></div>
+<div class="field"><label>عند عدم تطابق الرقم المشارَك مع المسجّل</label><select id="tgMis"><option value="block">منع التفعيل وطلب مراجعة</option><option value="allow">سماح بالتفعيل مع تنبيه للمدرس</option></select></div>
 <div id="tgRev"></div></div>
 <div class="panel" id="addAcc"><h3>إضافة حساب طالب</h3>
 <div class="field"><label>اسم الطالب</label><input id="na_n" autocomplete="off"></div>
@@ -36,7 +39,7 @@
 <div class="field"><label>الصف</label><select id="na_gr"><option value="1">الأول الإعدادي</option><option value="2">الثاني الإعدادي</option><option value="3">الثالث الإعدادي</option></select></div>
 <div class="field"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="na_pw" dir="ltr" autocomplete="off"></div>
 <button class="btn btn-p btn-sm" id="na_b">إضافة الطالب</button><p class="note">حساب ولي الأمر يُفتح تلقائيًا برقم ولي الأمر، ويدخل به من غير كلمة مرور.</p></div>
-<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الصف</th><th>الحالة</th><th>تليجرام</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
+<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الصف</th><th>الحالة</th><th>تليجرام</th><th></th></tr></thead><tbody id="st"></tbody></table></div><div class="panel" id="parPanel" hidden><h3>أولياء الأمور</h3><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل</th><th>الأبناء</th><th>الحالة</th></tr></thead><tbody id="pt"></tbody></table></div></div></section>
 <section id="tr2" hidden><div id="rlist"></div></section>
 <section id="tv2" hidden><div class="panel"><div class="field"><label>الطالب</label><select id="vsel"></select></div></div><div id="vlist"></div></section>
 <section id="tq" hidden><div id="qa"></div></section>
@@ -144,11 +147,11 @@ async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.fr
  const {error}=await sb.from('quiz_questions').insert({quiz_id:z.id,q:box.querySelector('#nq').value.trim(),options:opts,correct_index:ci,explain:(box.querySelector('#nx').value||'').trim()||null,pos:(qs||[]).length});
  if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid)}}
 
-async function loadStudents(){const {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});const {data:tls}=await sb.from('telegram_links').select('student_id,verified_at,active');const TL={};(tls||[]).forEach(t=>{if(t.verified_at&&t.active)TL[t.student_id]=1});loadTg(ps||[],TL);
+async function loadStudents(){let {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});const {data:tls}=await sb.from('telegram_links').select('student_id,verified_at,active,chat_id');const TL={},UL={};(tls||[]).forEach(t=>{if(t.verified_at&&t.active){UL[t.student_id]=1;if(t.chat_id)TL[t.student_id]=1}});loadTg(ps||[],TL);const par=(ps||[]).filter(x=>x.role==='parent');const all=ps||[];ps=all.filter(x=>x.role==='student');$('parPanel').hidden=!par.length;$('pt').innerHTML=par.map(x=>`<tr><td>${APP.esc(x.full_name||'ولي أمر')}</td><td dir="ltr">${APP.esc(x.phone||'')}</td><td>${APP.esc(all.filter(s=>s.role==='student'&&s.guardian_phone===x.phone).map(s=>s.full_name).join('، ')||'—')}</td><td>${x.blocked?'موقوف':'نشط'}</td></tr>`).join('');
  $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.phone||'')}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
- <td>${x.role==='admin'?'مدرس':(x.role==='parent'?'ولي أمر · ':'')+(x.blocked?'موقوف':'نشط')}</td><td>${x.role==='student'?(TL[x.id]?'<span class="badge green">مفعّل</span>':'<span class="badge">غير مفعّل</span>'):''}</td>
- <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`${TL[x.id]?`<button class="btn btn-sm" data-tgn="${x.id}">إشعار</button> `:''}<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-ac="${x.id}">تفعيل الحساب</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button> <button class="btn btn-sm" data-xa="${x.id}">حذف الحساب</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا يوجد طلاب بعد.</td></tr>';
+ <td>${x.role==='admin'?'مدرس':(x.role==='parent'?'ولي أمر · ':'')+(x.blocked?'موقوف':'نشط')}</td><td>${x.role==='student'?(TL[x.id]?'<span class="badge green">مفعّل</span>':(UL[x.id]?'<span class="badge">مفتوح يدويًا</span>':'<span class="badge">غير مفعّل</span>')):''}</td>
+ <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`${TL[x.id]?`<button class="btn btn-sm" data-tgn="${x.id}">إشعار</button> `:''}${UL[x.id]?'':`<button class="btn btn-sm" data-ul="${x.id}">فتح القفل يدويًا</button> `}<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-ac="${x.id}">تفعيل الحساب</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button> <button class="btn btn-sm" data-xa="${x.id}">حذف الحساب</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا يوجد طلاب بعد.</td></tr>';
  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const id=b.dataset.sv;
   await sb.from('profiles').update({full_name:document.querySelector(`[data-n="${id}"]`).value,grade:+document.querySelector(`[data-g="${id}"]`).value}).eq('id',id);APP.toast('تم الحفظ');loadStudents()});
  document.querySelectorAll('[data-pw]').forEach(b=>b.onclick=async()=>{const v=prompt('اكتب كلمة مرور جديدة للطالب (8 أحرف على الأقل):');if(!v)return;if(v.length<8)return APP.toast('كلمة المرور أقصر من 8 أحرف');const {error}=await sb.rpc('admin_set_password',{p_user:b.dataset.pw,p_pw:v});APP.toast(error?'تعذر التغيير':'تم تعيين كلمة المرور. أبلغ الطالب بها.')});
@@ -200,7 +203,7 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
    sb.from('quiz_attempts').select('id'),
    sb.from('qa_questions').select('id,status')
   ]);
-  const students=(ps.data||[]).filter(x=>x.role!=='admin');
+  const students=(ps.data||[]).filter(x=>x.role==='student');
   aS1.textContent=students.length;aS2.textContent=(us.data||[]).length;
   aS3.textContent=(at.data||[]).length;
   const pend=(qa.data||[]).filter(x=>x.status!=='answered').length;
@@ -222,13 +225,15 @@ document.addEventListener('click',function(e){
 loadTree();route();
 
 
-function loadTg(ps,TL){const stu=ps.filter(x=>x.role==='student');const n=stu.filter(x=>TL[x.id]).length;
+function loadTg(ps,TL){sb.from('tg_settings').select('k,v').then(({data})=>{(data||[]).forEach(r=>{if(r.k==='gate')$('tgGate').value=r.v;if(r.k==='mismatch')$('tgMis').value=r.v})});
+const stu=ps.filter(x=>x.role==='student');const n=stu.filter(x=>TL[x.id]).length;
  $('tgStat').textContent='الطلاب المفعّل لهم تليجرام: '+n+' من '+stu.length;
  $('tgTo').innerHTML='<option value="all">جميع الطلاب المفعّلين</option>'+stu.filter(x=>TL[x.id]).map(x=>`<option value="${x.id}">${APP.esc(x.full_name)}</option>`).join('');
- document.querySelectorAll('[data-tgn]').forEach(b=>b.onclick=()=>{$('tgTo').value=b.dataset.tgn;$('tgPanel').scrollIntoView({behavior:'smooth'});$('tgTx').focus()});
+ document.querySelectorAll('[data-ul]').forEach(b=>b.onclick=async()=>{const r=await authFn('/api/tg-approve',{op:'unlock',student_id:b.dataset.ul});APP.toast(r.ok?'تم فتح القفل لهذا الطالب':(r.j.message||'تعذّر'));loadStudents()});document.querySelectorAll('[data-tgn]').forEach(b=>b.onclick=()=>{$('tgTo').value=b.dataset.tgn;$('tgPanel').scrollIntoView({behavior:'smooth'});$('tgTx').focus()});
  sb.from('telegram_reviews').select('*').eq('resolved',false).order('created_at',{ascending:false}).then(({data:rv})=>{const nm=Object.fromEntries(ps.map(x=>[x.id,x.full_name]));
-  $('tgRev').innerHTML=(rv&&rv.length)?'<h4>طلبات مراجعة (رقم تليجرام لا يطابق المسجّل)</h4>'+rv.map(r=>`<div class="row-item"><div class="ri-b"><b>${APP.esc(nm[r.student_id]||'')}</b><small dir="ltr">${APP.esc(r.telegram_phone||'')} ≠ ${APP.esc(r.registered_phone||'')}</small></div><button class="btn btn-sm" data-rv="${r.id}">تمت المراجعة</button></div>`).join(''):'';
-  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{await sb.from('telegram_reviews').update({resolved:true}).eq('id',b.dataset.rv);loadStudents()})})}
+  $('tgRev').innerHTML=(rv&&rv.length)?'<h4>طلبات مراجعة (رقم تليجرام لا يطابق المسجّل)</h4>'+rv.map(r=>`<div class="row-item"><div class="ri-b"><b>${APP.esc(nm[r.student_id]||'')}</b><small dir="ltr">${APP.esc(r.telegram_phone||'')} ≠ ${APP.esc(r.registered_phone||'')}</small></div><button class="btn btn-sm" data-ap="${r.id}">موافقة وفتح القفل</button> <button class="btn btn-sm" data-rv="${r.id}">رفض</button></div>`).join(''):'';
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=async()=>{const r=await authFn('/api/tg-approve',{op:'approve',review_id:b.dataset.ap});APP.toast(r.ok?'تمت الموافقة وفُتح القفل':(r.j.message||'تعذّر'));loadStudents()});document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{await sb.from('telegram_reviews').update({resolved:true}).eq('id',b.dataset.rv);loadStudents()})})}
+['tgGate:gate','tgMis:mismatch'].forEach(x=>{const [i,k]=x.split(':');$(i).onchange=async()=>{const {error}=await sb.from('tg_settings').update({v:$(i).value}).eq('k',k);APP.toast(error?'تعذّر الحفظ':'تم حفظ الإعداد')}});
 document.getElementById('tgSend').onclick=async()=>{const t=$('tgTx').value.trim(),to=$('tgTo').value;if(t.length<2)return APP.toast('اكتب نص الإشعار');
  const b=$('tgSend');b.disabled=true;const r=await authFn('/api/tg-send',to==='all'?{all:true,text:t}:{student_id:to,text:t});b.disabled=false;
  if(r.ok){APP.toast('تم الإرسال إلى '+r.j.sent+' من '+r.j.total);$('tgTx').value=''}else APP.toast(r.j.message||'تعذّر الإرسال')};

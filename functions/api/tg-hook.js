@@ -15,15 +15,20 @@ export async function onRequestPost({request,env}){
       const pr=(await dbj(env,'profiles?select=id,phone,full_name&role=eq.student&id=eq.'+lk.student_id))[0];
       if(!pr){await say(env,chat,'تعذّر العثور على حساب الطالب.');return json({ok:true})}
       const got=last10(m.contact.phone_number),reg=last10(pr.phone);
+      let warn=false;
       if(reg&&reg!==got){
-        await db(env,'telegram_reviews',{method:'POST',body:JSON.stringify({student_id:pr.id,telegram_phone:got,registered_phone:reg})});
-        await say(env,chat,'الرقم الذي شاركته لا يطابق الرقم المسجّل لك في المنصة، فلم يتم التفعيل. تم تسجيل طلب مراجعة لدى المدرس وسيتواصل معك.',{reply_markup:{remove_keyboard:true}});
-        return json({ok:true});
+        const mode=((await dbj(env,'tg_settings?select=v&k=eq.mismatch'))[0]||{}).v==='allow'?'allow':'block';
+        await db(env,'telegram_reviews',{method:'POST',body:JSON.stringify({student_id:pr.id,telegram_phone:got,registered_phone:reg,mode,chat_id:chat,telegram_user_id:m.from.id})});
+        if(mode==='block'){
+          await say(env,chat,'الرقم الذي شاركته لا يطابق الرقم المسجّل لك في المنصة، فلم يتم التفعيل. تم تسجيل طلب مراجعة لدى المدرس، وسيصلك إشعار هنا حين يوافق عليه.',{reply_markup:{remove_keyboard:true}});
+          return json({ok:true});
+        }
+        warn=true;
       }
       if(!reg)await db(env,'profiles?id=eq.'+pr.id,{method:'PATCH',body:JSON.stringify({phone:'0'+got})});
       const r=await db(env,'telegram_links?student_id=eq.'+pr.id,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({chat_id:chat,pending_chat_id:null,telegram_user_id:m.from.id,telegram_phone:got,verified_at:new Date().toISOString(),active:true})});
       if(!r.ok){await say(env,chat,'هذا الحساب في تليجرام مرتبط بطالب آخر. تواصل مع المدرس.',{reply_markup:{remove_keyboard:true}});return json({ok:true})}
-      await say(env,chat,'تم تأكيد رقمك وتفعيل إشعارات المنصة. ستصلك هنا الحصص والاختبارات الجديدة والتذكيرات.',{reply_markup:{remove_keyboard:true}});
+      await say(env,chat,(warn?'تم تفعيل الإشعارات، لكن الرقم لا يطابق الرقم المسجّل لك، وقد نبّهنا المدرس لمراجعته. ':'تم تأكيد رقمك وتفعيل إشعارات المنصة. ')+'ستصلك هنا الحصص والاختبارات الجديدة والتذكيرات.',{reply_markup:{remove_keyboard:true}});
       return json({ok:true});
     }
     const t=String(m.text||'');

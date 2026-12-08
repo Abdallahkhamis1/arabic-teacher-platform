@@ -68,6 +68,12 @@ async me(needAdmin){
  if(p.role!=='admin'){const chk=async()=>{const {data:ok}=await sb.rpc('session_valid');if(ok===false){try{await sb.auth.signOut()}catch(e){}location.href='login.html?kicked=1'}};if(!window.__sv)window.__sv=setInterval(chk,40000)}
  if(needAdmin&&p.role!=='admin'){location.href=APP.home(p);return null}
  const page=(location.pathname.split('/').pop()||'index').replace(/\.html$/,'')||'index';
+ if(p.role==='student'&&page!=='telegram'&&page!=='settings'&&sessionStorage.getItem('ak-tgok')!==p.id){
+  const [gs,gl]=await Promise.all([sb.from('tg_settings').select('v').eq('k','gate').maybeSingle(),sb.from('telegram_links').select('verified_at,active').eq('student_id',p.id).maybeSingle()]);
+  const okl=!!(gl.data&&gl.data.verified_at&&gl.data.active);
+  if(okl){try{sessionStorage.setItem('ak-tgok',p.id)}catch(e){}}
+  else if(gs.data&&gs.data.v==='on'){location.href='telegram.html';return null}
+ }
  if(p.role==='parent'&&page!=='parent'&&page!=='settings'){location.href='parent.html';return null}
  if(p.role!=='parent'&&page==='parent'){location.href=APP.home(p);return null}
  p.verified=true;return p},
@@ -145,7 +151,7 @@ wireShell(){
  const put=(k,n)=>{const el=document.querySelector('[data-cnt="'+k+'"]');if(!el)return;if(!n||n<1){el.hidden=true;return}el.textContent=n;el.hidden=false};
  (async()=>{try{
    if(document.querySelector('[data-cnt="students"]')){
-     const r1=await sb.from('profiles').select('id',{count:'exact',head:true}).neq('role','admin');
+     const r1=await sb.from('profiles').select('id',{count:'exact',head:true}).eq('role','student');
      const r2=await sb.from('lessons').select('id',{count:'exact',head:true});
      put('students',r1.count);put('lessons',r2.count);
    }else if(document.querySelector('[data-cnt="kids"]')){

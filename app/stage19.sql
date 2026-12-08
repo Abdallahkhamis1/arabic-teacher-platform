@@ -58,3 +58,24 @@ create trigger tg_ping_quizzes after insert on public.quizzes for each statement
 create extension if not exists pg_cron;
 select cron.unschedule(jobid) from cron.job where jobname='tg-hourly';
 select cron.schedule('tg-hourly','0 * * * *',$cron$select net.http_post(url:='https://abdallahkhamis.pages.dev/api/tg-run',headers:=jsonb_build_object('Content-Type','application/json','x-run-key',(select v from public.tg_private where k='run_key')),body:='{}'::jsonb)$cron$);
+-- تدوير العبارات التحفيزية لكل طالب (آخر عبارة أُرسلت لكل نوع رسالة)
+alter table public.telegram_links add column if not exists phrases jsonb not null default '{}'::jsonb;
+-- بوابة تأكيد تليجرام (مطفأة افتراضيًا) وسياسة عدم التطابق: block = منع وطلب مراجعة، allow = سماح مع تنبيه
+create table if not exists public.tg_settings(k text primary key, v text not null);
+insert into public.tg_settings(k,v) values('gate','off'),('mismatch','block') on conflict do nothing;
+alter table public.tg_settings enable row level security;
+drop policy if exists tgs_sel on public.tg_settings;
+create policy tgs_sel on public.tg_settings for select to authenticated using (true);
+drop policy if exists tgs_adm on public.tg_settings;
+create policy tgs_adm on public.tg_settings for update to authenticated using (public.is_admin()) with check (public.is_admin());
+revoke insert,delete on public.tg_settings from anon,authenticated; revoke all on public.tg_settings from anon;
+alter table public.telegram_reviews add column if not exists mode text;
+create or replace function public.is_verified() returns boolean language sql stable security definer set search_path=public as $$
+  select exists(select 1 from profiles p where p.id=auth.uid() and (
+    p.role<>'student'
+    or coalesce((select v from tg_settings where k='gate'),'off')<>'on'
+    or exists(select 1 from telegram_links l where l.student_id=p.id and l.verified_at is not null and l.active)));
+$$;
+-- موافقة المعلم اليدوية: بيانات المحادثة في طلب المراجعة
+alter table public.telegram_reviews add column if not exists chat_id bigint;
+alter table public.telegram_reviews add column if not exists telegram_user_id bigint;
