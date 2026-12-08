@@ -110,3 +110,9 @@ export async function onRequestPost({request,env}){
 
   return json({error:'bad_op',message:'طلب غير معروف.'},400);
 }
+
+/* حالة التحقق: تستخدمها الصفحة لتوضيح الوضع قبل إدخال الرقم */
+export async function onRequestGet({env}){
+  const on=!!(env.SMS_API_URL&&env.SMS_API_KEY);
+  return json({verification:on?'available':'unavailable'});
+}

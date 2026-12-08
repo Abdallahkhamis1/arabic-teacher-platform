@@ -143,6 +143,7 @@ footer{text-align:center;color:#8c95a3;font-size:10px;padding:28px 0 10px}
     <button class="primary" id="verifyBtn">تحقق وافتح البوابة</button>
     <button class="ghost" id="againBtn">إرسال رمز جديد</button>
    </div>
+   <div class="note-box" id="vNote" hidden></div>
    <p class="hint">بيانات الطلاب محفوظة ولا تُعرض بالرقم وحده. إذا لم يكن رقمك مسجّلًا، اطلب من ابنك يضيفه من صفحة الإعدادات.</p>
    <button class="ghost" id="oldLogin">الدخول بحساب ولي الأمر المسجّل</button>
   </div>
@@ -202,7 +203,20 @@ let p=null;
 try{const {data:{session}}=await sb.auth.getSession();if(session)p=await APP.me()}catch(e){}
 if(p&&p.role!=='parent'){location.replace(APP.home(p));return}
 
-if(!p){$('loginView').hidden=false;wireLogin();return}
+if(!p){
+ $('loginView').hidden=false;wireLogin();
+ try{
+  const r=await fetch('/api/parent-otp');const j=await r.json();
+  const box=$('vNote');
+  if(j&&j.verification==='unavailable'){
+   box.hidden=false;
+   box.innerHTML='<b>التحقق بالرسائل غير مفعّل بعد</b>عرض بيانات الطالب بالرقم وحده غير مسموح. لتجربة البوابة الآن استخدم «الدخول بحساب ولي الأمر المسجّل» بالأسفل، وبعد تفعيل قناة الرسائل سيعمل التحقق بالرقم مباشرة.';
+  }else if(j&&j.verification==='available'){
+   box.hidden=false;
+   box.innerHTML='<b>التحقق بالرسائل مفعّل</b>سيصلك رمز تحقق على رقمك قبل عرض أي بيانات.';
+  }
+ }catch(e){}
+ return}
 $('loginView').hidden=true;$('dashboard').style.display='block';
 
 $('outBtn').onclick=async()=>{await sb.auth.signOut();location.href='login.html?parent=1'};

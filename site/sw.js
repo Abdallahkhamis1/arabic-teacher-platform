@@ -1,4 +1,4 @@
-const CACHE='ak-shell-v6-r1';
+const CACHE='ak-shell-v7-r1';
 const SHELL=['/','/index.html','/styles.css','/ui.css','/app.js','/motion.js','/config.js','/offline.html','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/teacher-480.webp','/teacher-480.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
