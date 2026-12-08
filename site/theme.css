@@ -1,8 +1,8 @@
 /* ===== ضبط الهوية على كل الصفحات (يُحمَّل بعد styles.css و ui.css) ===== */
-body{font-family:var(--font-body);color:var(--ink);background-color:var(--bg);background-image:radial-gradient(#b88a2e26 1px,transparent 1.2px)}
+body{font-family:var(--font-body);color:var(--ink);background-color:var(--bg);background-image:radial-gradient(#c08a3e1f 1px,transparent 1.2px)}
 h1,h2,h3,h4,h5,h6,.brand-t,.brand-name,.side .brand-t,.sup strong,.photo-caption strong,.sh h2,.panel-head h3,.cta h2,.mark{font-family:var(--font-head)!important;letter-spacing:0}
 input,select,textarea,button,.btn,.snav,.chip,option{font-family:var(--font-body)}
-::selection{background:#e0bd6a66;color:var(--deep)}
+::selection{background:#dcae6b55;color:var(--deep)}
 
 /* --- صفحة الدخول: براند واضح ومضغوط على الموبايل --- */
 @media(max-width:991px){
