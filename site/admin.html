@@ -215,9 +215,11 @@ async function quizPanel(lid,boxId){const box=$(boxId||('ex-'+lid));const {data:
  <div class="field"><label>شرح الإجابة (يظهر للطالب بعد التصحيح)</label><textarea data-ex="${q.id}">${APP.esc(q.explain||'')}</textarea></div>
  <button class="btn btn-p btn-sm" data-sx="${q.id}">حفظ الشرح</button> <button class="btn btn-sm" data-dq="${q.id}">حذف السؤال</button></div>`).join('')||'<p class="empty">لا توجد أسئلة بعد.</p>'}
  <div class="field"><label>السؤال</label><input id="nq"></div>
- <div class="field"><label>الاختيار ١</label><input id="o0"></div><div class="field"><label>الاختيار ٢</label><input id="o1"></div>
- <div class="field"><label>الاختيار ٣ (اختياري)</label><input id="o2"></div><div class="field"><label>الاختيار ٤ (اختياري)</label><input id="o3"></div>
- <div class="field"><label>رقم الإجابة الصحيحة</label><select id="ci"><option value="0">١</option><option value="1">٢</option><option value="2">٣</option><option value="3">٤</option></select></div>
+ <div class="field"><label>الاختيار ١ <span class="req">*</span></label><div class="opt-row"><input id="o0"><label class="opt-pick"><input type="radio" name="ci" value="0" checked> الصحيحة</label></div></div>
+ <div class="field"><label>الاختيار ٢ <span class="req">*</span></label><div class="opt-row"><input id="o1"><label class="opt-pick"><input type="radio" name="ci" value="1"> الصحيحة</label></div></div>
+ <div class="field"><label>الاختيار ٣ (اختياري)</label><div class="opt-row"><input id="o2"><label class="opt-pick"><input type="radio" name="ci" value="2"> الصحيحة</label></div></div>
+ <div class="field"><label>الاختيار ٤ (اختياري)</label><div class="opt-row"><input id="o3"><label class="opt-pick"><input type="radio" name="ci" value="3"> الصحيحة</label></div></div>
+ <p class="note">اختر دائرة «الصحيحة» جنب الاختيار الصح.</p>
  <div class="field"><label>شرح الإجابة (اختياري، يظهر للطالب بعد التصحيح)</label><textarea id="nx"></textarea></div>
  <button class="btn btn-p btn-sm" id="qa2">إضافة السؤال</button></div>`;
  box.querySelector('#zsave').onclick=async()=>{const lim=Math.max(1,Math.min(120,+box.querySelector('#zlim').value||10));
@@ -229,8 +231,8 @@ async function quizPanel(lid,boxId){const box=$(boxId||('ex-'+lid));const {data:
   const {error}=await sb.from('quiz_questions').update({explain:v||null}).eq('id',b.dataset.sx);
   APP.toast(error?'تعذّر الحفظ':'تم حفظ الشرح');quizPanel(lid,boxId)});
  box.querySelector('#qa2').onclick=async()=>{const opts=[0,1,2,3].map(i=>box.querySelector('#o'+i).value.trim()).filter(Boolean);
- const ci=+box.querySelector('#ci').value;if(!box.querySelector('#nq').value.trim()||opts.length<2)return APP.toast('اكتب السؤال واختيارين على الأقل');
- if(ci>=opts.length)return APP.toast('رقم الإجابة الصحيحة أكبر من عدد الاختيارات');
+ const ci=[...box.querySelectorAll('input[name="ci"]')].findIndex(r=>r.checked);if(!box.querySelector('#nq').value.trim()||opts.length<2)return APP.toast('اكتب السؤال واختيارين على الأقل');
+ if(ci<0||ci>=opts.length)return APP.toast('اختر الإجابة الصحيحة من الاختيارات المكتوبة');
  const {error}=await sb.from('quiz_questions').insert({quiz_id:z.id,q:box.querySelector('#nq').value.trim(),options:opts,correct_index:ci,explain:(box.querySelector('#nx').value||'').trim()||null,pos:(qs||[]).length});
  if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid,boxId)}}
 

@@ -372,3 +372,44 @@ body.akm-open{overflow:hidden}
 .bc-bubble{background:linear-gradient(135deg,#d7b777,#b48949);color:#142541;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:86%;font-weight:600;line-height:1.8;font-size:.95rem;white-space:pre-wrap;word-break:break-word;box-shadow:0 6px 16px #00000033}
 .bc-bubble small{display:block;margin-top:4px;font-size:.7rem;color:#14254199;text-align:left;font-weight:600}
 .bc-fails{margin-top:12px}
+
+/* اختيار الإجابة الصحيحة جنب كل اختيار */
+.opt-row{display:flex;align-items:center;gap:10px}
+.opt-row>input{flex:1;min-width:0}
+.opt-pick{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.85rem;font-weight:700;color:var(--b1);background:#f3eee4;border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;cursor:pointer}
+.opt-pick input{width:auto;min-height:0;margin:0;accent-color:var(--b1)}
+.opt-pick:has(input:checked){background:#ead5aa;border-color:var(--gold)}
+
+/* ===== مكوّن موحّد: القوائم المنسدلة ===== */
+select,select:not([multiple]),.field select,.card select{
+  -webkit-appearance:none;appearance:none;
+  background-color:#fffdf8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bd9454' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 14px center;background-size:15px;
+  padding-left:40px;padding-right:14px;
+  border:1.5px solid #e3dccd;border-radius:14px;
+  font-family:inherit;font-size:.95rem;font-weight:700;color:#142541;
+  min-height:46px;width:100%;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s;
+}
+select:focus,select:not([multiple]):focus{outline:none;border-color:#bd9454;box-shadow:0 0 0 3px rgba(189,148,84,.18)}
+select:disabled,select:not([multiple]):disabled{opacity:.6;cursor:default}
+/* ===== مكوّن موحّد: أزرار الاختيار (راديو) ===== */
+input[type=radio]{
+  -webkit-appearance:none;appearance:none;
+  width:22px;height:22px;min-height:0;min-width:22px;flex:0 0 22px;
+  margin:0;border-radius:50%;border:2px solid #cfc3ab;background:#fff;
+  cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s;
+}
+input[type=radio]:checked{
+  border-color:#bd9454;background-color:#bd9454;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23142541' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:14px;
+  box-shadow:0 0 0 3px rgba(189,148,84,.2);
+}
+input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,.25)}
+.opt-pick input{width:22px;min-width:22px;min-height:0;margin:0}
+.opt-pick:has(input:checked){background:#f0e0bd;border-color:#bd9454;color:#142541}
+/* اختيار داخل بطاقة السؤال في صفحة الاختبار */
+.opt:has(input:checked){border-color:#bd9454;background:#faf2e2}
+.opt input{flex:0 0 22px}
