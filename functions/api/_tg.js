@@ -16,8 +16,10 @@ import {TPL} from './_tpl.js';
 // فلا تتكرر صيغة حتى تنتهي كل صيغ النوع ثم يبدأ الدوران من جديد، ولكل نوع عدّاده.
 const fill=(t,n,title,u)=>t.split('{اسم_الطالب}').join(n).split('{اسم_الحصة}').join(title).split('{الرابط}').join(u);
 const mk=a=>a.map(t=>(n,l,u)=>fill(t,n,l.title,u));
+// تنبيه التراكم: لو الصيغة ما فيهاش {الرابط} يتضاف اللينك في سطر لوحده آخر الرسالة
+const mkLink=a=>a.map(t=>{const has=t.includes('{الرابط}');return (n,l,u)=>{const s=fill(t,n,l.title,u);return has?s:s+'\n'+u}});
 export const T={publish:mk(TPL.publish),quiz:mk(TPL.quiz),r48:mk(TPL.r48),r96:mk(TPL.r96),
- backlog:mk(TPL.r96),     // تنبيه التراكم عند نزول حصة جديدة: صيغ «حصة أقدم لم تُشاهد» مع عدّاد مستقل
+ backlog:mkLink(TPL.backlog), // تنبيه التراكم عند نزول حصة جديدة: ٣٠ صيغة خاصة به مع عدّاد مستقل
  r96plain:mk(TPL.r48)};   // بعد ٤ أيام بلا حصة أقدم غير مشاهدة: صيغ التذكير العامة مع عدّاد مستقل
 export const urls={lesson:lurl,quiz:qurl};
 // يحجز السجل أولًا ثم يرسل، فلا يتكرر الإرسال حتى لو تزامن فحصان
