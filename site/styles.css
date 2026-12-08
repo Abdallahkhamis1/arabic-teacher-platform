@@ -31,7 +31,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
 input[type=radio]{width:20px;min-height:0;height:20px;accent-color:var(--b1);flex:none}
 .note{font-size:.88rem;color:var(--mute)}
 .ok{background:#f0f7ef;border:1px solid #bcd9b8;color:#24562a;padding:12px 16px;border-radius:14px;font-weight:600}
-.err{background:#f7e9e7;border:1px solid #e8bcbc;color:#8f4a44;padding:12px 16px;border-radius:14px;font-weight:600}
+.err{background:#f7e9e7;border:1px solid #e8bcbc;color:#8d2f2f;padding:12px 16px;border-radius:14px;font-weight:600}
 .empty{text-align:center;color:var(--mute);padding:28px 16px;border:1.5px dashed #b88a2e66;border-radius:18px;background:#fffdf9a0}
 .toast{position:fixed;bottom:84px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--b1);color:#fff;padding:12px 24px;border-radius:99px;z-index:99;box-shadow:var(--sh);font-weight:700;animation:up .5s var(--ease)}
 @keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -300,19 +300,19 @@ body.botopen .botfab{display:none}
 .pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 12px}
 .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(135deg,var(--b1),var(--b2))}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #b88a2e55;background:var(--card)}
-.done{color:#52836e;font-weight:800}
+.done{color:#2f6b3d;font-weight:800}
 
 .corr{margin:14px 0}
-.qok{border-color:#52836e66}
-.qbad{border-color:#b96d6566}
+.qok{border-color:#2f6b3d66}
+.qbad{border-color:#8d2f2f66}
 .explain{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f6efe3;border:1px solid #b88a2e44;font-size:14px;line-height:1.7}
 .res-table{display:flex;flex-direction:column;gap:2px}
 .res-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px dashed #b88a2e33}
 .res-row:last-child{border-bottom:0}
 .res-row .rt{display:flex;flex-direction:column;gap:2px}
 .score{font-weight:800;font-size:15px}
-.score.good{color:#52836e}
-.score.low{color:#b96d65}
+.score.good{color:#2f6b3d}
+.score.low{color:#8d2f2f}
 
 .filein{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .field .filebtn{display:inline-block;width:auto;max-width:100%;padding:10px 22px;margin:4px 0;cursor:pointer}
@@ -430,7 +430,7 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 .uprog-b{height:10px;border-radius:99px;background:#efe7d8;overflow:hidden}
 .uprog-b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--b1),var(--gold))}
 .wchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.wchip{font-size:.75rem;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--gold-soft);color:#5a5f6b;border:1px solid #e3dccd}
+.wchip{font-size:.75rem;font-weight:800;padding:5px 10px;border-radius:99px;background:var(--gold-soft);color:#6e5a60;border:1px solid #e3dccd}
 .wchip.ontime{background:#e8f2e9;color:#2f6b3d;border-color:#cfe3d2}
 .wchip.late{background:#faf2e2;color:var(--gold-ink);border-color:#e7d3ad}
 .wchip.backlog{background:#fbeaea;color:#8d2f2f;border-color:#efc9c9}
@@ -440,7 +440,7 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 .wcard{background:var(--card);border:1.5px solid #e9e2d5;border-radius:16px;padding:12px 14px}
 .wcard-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .wcard-h b{font-size:.92rem;color:var(--b1);line-height:1.5}
-.wcard-m{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:#5a5f6b}
+.wcard-m{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:#6e5a60}
 .wcard-m span{white-space:nowrap}
 .wcard-m i{font-style:normal;color:#9a9184;font-weight:700}
 
@@ -452,12 +452,12 @@ input[type=radio]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(20,37,65,
 /* حالات النجاح والرسوب — بأولوية أعلى من قواعد ui.css */
 .row-item .ri-ic.red{background:#fbeaea;color:#8d2f2f;border:1px solid #f0cfcf}
 .row-item .ri-val.pass{color:#2f6b3d}
-.row-item .ri-val.fail{color:#a4342f}
+.row-item .ri-val.fail{color:#8d2f2f}
 .ri-ic.red{background:#fbeaea;color:#8d2f2f}
 .ri-val.pass{color:#2f6b3d}
-.ri-val.fail{color:#a4342f}
+.ri-val.fail{color:#8d2f2f}
 .ri-b .pass{color:#2f6b3d}
-.ri-b .fail{color:#a4342f}
+.ri-b .fail{color:#8d2f2f}
 .submitted.pass{border-color:#2f6b3d;background:#eef5ee}
 .submitted.pass b{color:#2f6b3d}
 .submitted.fail{border-color:#8d2f2f;background:#fbeeee}
