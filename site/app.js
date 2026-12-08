@@ -8,7 +8,7 @@ const PWA={
  seen(){try{return localStorage.getItem('ak-pwa')==='1'}catch(e){return false}},
  hide(){const b=document.getElementById('pwab');if(b)b.remove()},
  show(){
-  if(/admin\.html$/.test(location.pathname))return;
+  if(/\/admin(\.html)?$/.test(location.pathname))return;
   if(!PWA.mobile()||PWA.standalone()||PWA.seen()||document.getElementById('pwab'))return;
   try{localStorage.setItem('ak-pwa','1')}catch(e){}
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
