@@ -1,11 +1,11 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحصة الأولى مجانًا</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الحصة الأولى</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui.css"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#6d1a36"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script></head><body>
 <div class="wrap" style="max-width:900px;padding:22px 16px 48px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
 <a class="brand" href="/"><span class="mark">ع</span><span class="brand-t">الأستاذ عبدالله خميس</span></a>
 <a class="btn btn-g btn-sm" href="/login?new=1">إنشاء حساب</a></div>
-<div class="sh" style="text-align:center;margin:22px 0 10px"><h1>الحصة الأولى مجانًا</h1><div class="orn"><i></i></div>
+<div class="sh" style="text-align:center;margin:22px 0 10px"><h1>الحصة الأولى</h1><div class="orn"><i></i></div>
 <p>شاهد أول حصة في صفك دون إنشاء حساب. أنشئ حسابك عندما تريد حل الاختبار أو سؤال المدرس.</p></div>
 <div class="tabs gtabs" id="gt">
 <a href="#" data-g="1">الأول الإعدادي</a><a href="#" data-g="2">الثاني الإعدادي</a><a href="#" data-g="3">الثالث الإعدادي</a></div>
@@ -28,9 +28,9 @@ document.querySelectorAll('#gt a').forEach(a=>{a.classList.toggle('on',+a.datase
  ${(data.files||[]).length?data.files.map(f=>{const u=sb.storage.from('lesson-files').getPublicUrl(f.path).data.publicUrl;return `<div class="file-row"><b>${APP.esc(f.name)}</b><a class="btn btn-g btn-sm" href="${u}" target="_blank" rel="noopener">تحميل</a></div>`}).join(''):'<div class="empty">لا توجد ملفات لهذه الحصة.</div>'}
  </div>
  <div class="panel" style="margin-top:16px"><h3>أكمل من هنا</h3>
- <p>الحصة الأولى مفتوحة للجميع. أنشئ حسابك المجاني لتكمل باقي الحصص، وتحل الاختبارات، وتسأل المدرس.</p>
+ <p>الحصة الأولى مفتوحة للجميع. أنشئ حسابك لتكمل باقي الحصص، وتحل الاختبارات، وتسأل المدرس.</p>
  <div class="btns" style="justify-content:flex-start;flex-wrap:wrap">
- <a class="btn btn-p btn-sm" href="/login?new=1">إنشاء حساب مجاني</a>
+ <a class="btn btn-p btn-sm" href="/login?new=1">إنشاء حساب</a>
  ${data.has_quiz?`<a class="btn btn-g btn-sm" href="/login?new=1">حل اختبار الحصة</a>`:''}
  <a class="btn btn-g btn-sm" href="/login?new=1">اسأل المدرس</a></div></div>`;
 })();
