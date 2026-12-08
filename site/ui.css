@@ -481,17 +481,17 @@ em{font-style:normal}
 /* ===== هوية «عَلَم»: كحلي / ذهبي / كريمي ===== */
 body{background:var(--cream);color:var(--ink);font-family:Cairo,Arial,sans-serif}
 body *{font-family:inherit}
-.side{background:var(--navy)!important;color:#fff;border-color:#ffffff14!important;box-shadow:-12px 0 30px #0002}
-.side .brand-t{color:#fff!important}
-.side .brand{border-bottom:1px solid #ffffff1a!important}
-.side .snav{background:transparent!important;border:1px solid transparent!important;color:#ffffffb8!important;box-shadow:none!important}
-.side .snav:hover{background:#ffffff12!important;color:#fff!important}
-.side .snav.on{background:linear-gradient(135deg,var(--gold),#a9803f)!important;color:#fff!important;box-shadow:0 8px 20px #b5772a40!important}
+.side{background:var(--card)!important;color:var(--ink);border-color:var(--line)!important;box-shadow:-12px 0 30px #16324a12}
+.side .brand-t{color:var(--deep)!important}
+.side .brand{border-bottom:1px solid var(--line)!important}
+.side .snav{background:transparent!important;border:1px solid transparent!important;color:var(--mute)!important;box-shadow:none!important}
+.side .snav:hover{background:var(--gold-soft)!important;color:var(--deep)!important}
+.side .snav.on{background:linear-gradient(135deg,var(--wine),var(--wine2))!important;color:#fff!important;box-shadow:0 8px 20px #1f4e7940!important}
 .side .snav svg{opacity:.95}
-.side .side-lbl{color:#ffffff66!important}
-.side .side-prof{border-top:1px solid #ffffff1a!important}
-.side .side-prof b{color:#fff}.side .side-prof small{color:#ffffff99!important}
-.side [data-logout]{color:#f0b1ab!important}
+.side .side-lbl{color:var(--mute)!important}
+.side .side-prof{border-top:1px solid var(--line)!important}
+.side .side-prof b{color:var(--deep)}.side .side-prof small{color:var(--mute)!important}
+.side [data-logout]{color:var(--danger)!important}
 .side .mark,.side .side-prof .avatar{background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--navy)}
 .side .cnt{background:var(--gold);color:#fff}
 .mbar{background:#fffdf7ed!important;border-bottom:1px solid var(--line)!important;color:var(--navy)}
