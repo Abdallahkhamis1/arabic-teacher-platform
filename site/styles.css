@@ -345,6 +345,5 @@ body.botopen .botfab{display:none}
 .akm-foot{display:flex;gap:10px;padding:8px 20px 18px}
 .akm-foot .btn{flex:1;min-height:44px;padding:10px 16px}
 .akm-err{color:#b3261e;font-size:.86rem;margin:8px 2px 0}
-.btn-d{color:#fff;background:linear-gradient(135deg,#8c1f2b,#b3261e);border-color:#8c1f2b;box-shadow:0 10px 24px #8c1f2b33}
 body.akm-open{overflow:hidden}
 @media(max-width:420px){.akm-foot{gap:8px}.akm-foot .btn{padding:10px 8px;font-size:.95rem}}
