@@ -66,4 +66,4 @@
  if(hash.indexOf('access_token')>-1||/[?&]code=/.test(q)){location.replace('/login.html?confirmed=1');}
 })();
 </script>
-<script>(function(){var S=window.SOCIAL||{};document.querySelectorAll('.soc').forEach(function(a){var u=S[a.dataset.soc];if(u){a.href=u;a.target='_blank';a.rel='noopener';a.removeAttribute('aria-disabled');a.removeAttribute('role')}})})();document.getElementById('botShow').onclick=function(e){e.preventDefault();if(window.APP&&APP.showBotFab)APP.showBotFab(true)}</script></body></html>
+<script>(function(){var S=window.SOCIAL||{};document.querySelectorAll('.soc').forEach(function(a){var u=S[a.dataset.soc];if(u){a.href=u;a.target='_blank';a.rel='noopener';a.removeAttribute('aria-disabled');a.removeAttribute('role')}})})();document.getElementById('botShow').onclick=function(e){e.preventDefault();if(window.APP&&APP.showBotFab){APP.showBotFab(true);if(APP.openBot)APP.openBot()}}</script></body></html>

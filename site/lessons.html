@@ -7,7 +7,7 @@
   <div class="pill-user"><span class="pu-av" id="puav">ط</span><span><b id="puname">—</b><small id="purole">طالب</small></span></div>
  </div>
 </div>
-<div id="need" hidden></div>
+<div id="need" hidden></div><div id="tgBox" hidden></div>
 <div id="nlist" class="card" hidden></div>
 <div class="banner gold"><div><h2 id="hi">أهلًا بك </h2><p id="heroSub">—</p></div>
  <div class="ring" id="heroRing" style="--p:0"><div class="rv"><b>0%</b><small>بداية</small></div></div></div>
@@ -60,6 +60,8 @@ if(!p.grade)miss.push('الصف');if(!p.phone)miss.push('رقم الهاتف');
 if(!p.guardian_phone)miss.push('رقم ولي الأمر');if(!p.governorate)miss.push('المحافظة');
 if(p.role!=='admin'&&miss.length){const d=$('need');d.hidden=false;
  d.innerHTML='<div class="strip"><span>ينقص حسابك: '+APP.esc(miss.join('، '))+'</span><a class="btn btn-p btn-sm" href="settings.html">أكمل</a></div>'}
+if(p.role==='student'){(async()=>{const {data:tl}=await sb.from('telegram_links').select('verified_at,active').eq('student_id',p.id).maybeSingle();const on=!!(tl&&tl.verified_at&&tl.active);const d=$('tgBox');d.hidden=false;
+ d.innerHTML='<div class="strip"><span>إشعارات تليجرام: <b>'+(on?'مفعّلة':'غير مفعّلة')+'</b></span>'+(on?'':'<a class="btn btn-p btn-sm" target="_blank" rel="noopener" href="https://t.me/'+(window.TG_BOT||'')+'?start='+encodeURIComponent(p.id)+'">تأكيد رقم الهاتف وتفعيل إشعارات تليجرام</a>')+'</div>'})()}
 const pct=lessonCount?Math.round(doneSet.size*100/lessonCount):0;
 heroRing.style.setProperty('--p',pct);heroRing.querySelector('.rv b').textContent=pct+'%';
 heroRing.querySelector('.rv small').textContent=pct>=85?'ممتاز':pct>=70?'جيد جدًا':pct>=50?'جيد':pct>0?'بداية':'لم تبدأ';
