@@ -403,7 +403,7 @@ async function loadWatch(){const {data:ps}=await sb.from('profiles').select('id,
  const {data}=await sb.rpc('parent_lesson_activity',{p_child:sel.value});const ls=data||[];
  const L={ontime:'في ميعادها',late:'متأخر',backlog:'متراكم',pending:'لم تُشاهد بعد'};
  const c={};ls.forEach(x=>c[x.status]=(c[x.status]||0)+1);
- const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k,t])=>'<span class="wchip '+k+'">'+t+' · '+APP.arNum(c[k]||0)+'</span>').join('')+'</div>';
+ const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k,t])=>'<span class="wchip '+k+'">'+t+': '+APP.arNum(c[k]||0)+'</span>').join('')+'</div>';
  document.getElementById('vlist').innerHTML=ls.length?(chips+'<div class="wlist">'+ls.map(x=>{
    const meta=[['نزلت',APP.fmt(x.released_at)],['أول فتح',x.first_opened_at?APP.fmt(x.first_opened_at):'—'],['الحصة التالية',x.next_released_at?APP.fmt(x.next_released_at):'—'],['تنزيلات',APP.arNum(+x.download_count||0)]];
    return `<div class="wcard"><div class="wcard-h"><b>${APP.esc(x.title)}</b><span class="wchip ${x.status}">${L[x.status]||''}</span></div><div class="wcard-m">${meta.map(([t,v])=>`<span><i>${t}</i> ${v}</span>`).join('')}</div></div>`}).join('')+'</div>'):'<div class="empty-state">لا توجد حصص منشورة في صف هذا الطالب بعد.</div>'}

@@ -61,7 +61,7 @@ function render(k){
  $('sAvg').textContent=APP.arNum(+k.avg_pct||0)+'٪';
  $('sPct').textContent=APP.arNum(upct)+'٪';
  $('sDone').textContent=APP.arNum(watched);
- $('unitsList').innerHTML=units.length?units.map(x=>{const p=+x.pct||0;return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.arNum(+x.done||0)+' من '+APP.arNum(+x.total||0)+' · '+APP.arNum(p)+'٪</span></div><div class="uprog-b"><i style="width:'+p+'%"></i></div></div>'}).join(''):'<div class="empty-state">لا توجد وحدات في صف الطالب بعد.</div>';
+ $('unitsList').innerHTML=units.length?units.map(x=>{const p=+x.pct||0;return '<div class="uprog"><div class="uprog-t"><b>'+APP.esc(x.title)+'</b><span>'+APP.arNum(+x.done||0)+' من '+APP.arNum(+x.total||0)+': '+APP.arNum(p)+'٪</span></div><div class="uprog-b"><i style="width:'+p+'%"></i></div></div>'}).join(''):'<div class="empty-state">لا توجد وحدات في صف الطالب بعد.</div>';
  $('chart').innerHTML=svg(k.series||[]);
  const res=k.results||[];
  $('resList').innerHTML=res.length?res.map(x=>'<div class="row-item"><span class="ri-ic green">✓</span><div class="ri-b"><b>'+APP.esc(x.lesson||x.title)+'</b><small>'+APP.esc(x.title)+' · '+APP.fmt(x.at)+'</small></div><span class="ri-val">'+APP.arNum(+x.pct||0)+'٪</span></div>').join(''):'<div class="empty-state">لم يحلّ الطالب أي اختبار بعد.</div>';
@@ -76,7 +76,7 @@ async function renderAct(k){const box=$('act');box.innerHTML='';
  const {data}=await sb.rpc('parent_lesson_activity',{p_child:k.id});const ls=data||[];
  const L={ontime:['في ميعادها','green','✓'],late:['متأخر','gold','!'],backlog:['متراكم','maroon','!'],pending:['لم تُشاهد بعد','','—']};
  const c={};ls.forEach(x=>c[x.status]=(c[x.status]||0)+1);
- const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k2,t])=>'<span class="wchip '+k2+'">'+t+' · '+APP.arNum(c[k2]||0)+'</span>').join('')+'</div>';
+ const chips='<div class="wchips">'+[['ontime','في ميعادها'],['late','متأخر'],['backlog','متراكم'],['pending','لم تُشاهد بعد']].map(([k2,t])=>'<span class="wchip '+k2+'">'+t+': '+APP.arNum(c[k2]||0)+'</span>').join('')+'</div>';
  box.innerHTML=chips+(ls.length?ls.map(x=>{const st=L[x.status]||L.pending;
   const d=x.status==='pending'?'نزلت '+APP.fmt(x.released_at)
     :x.status==='backlog'?'نزلت '+APP.fmt(x.released_at)+' · الحصة التالية نزلت '+APP.fmt(x.next_released_at)
