@@ -1,4 +1,4 @@
-/* ===== منصة الأستاذ عبدالله خميس — طبقة التصميم الجديدة (v2) ===== */
+/* ===== منصة أ/ عبدالله خميس — طبقة التصميم الجديدة (v2) ===== */
 :root{
   --primary:#142541;--primary-hover:#1d3558;--primary-dark:#0e1a30;
   --bg:#f5f1e9;--bg-card:#fff;--gold:#bd9454;--gold-light:#f4ead6;
@@ -338,7 +338,6 @@ body{font-size:16.5px;line-height:1.75}
   .side{overflow:visible}
   .side .brand{width:100%;margin:0 0 6px}
   .snav-row{margin-top:0}
-  .botfab,.fabwrap{display:none!important}
   .pill-user{padding:6px 12px}
   .iconbtn{width:42px;height:42px;padding:0;display:grid;place-items:center}
 }
@@ -387,7 +386,7 @@ body{font-size:16.5px;line-height:1.75}
 @media(max-width:991px){
   .mbar{display:flex;position:fixed;inset-inline:0;top:0;height:58px;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#fffefa;border-bottom:1px solid #e9e3d8;z-index:80}
   .mbar .mtitle{font-size:1.05rem;color:#142541;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mburger,.mtheme{width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#142541;border-radius:12px;flex:0 0 auto}
+  .mburger,.mspacer{width:42px;height:42px;display:grid;place-items:center;border:0;background:transparent;color:#142541;border-radius:12px;flex:0 0 auto}
   .side{position:fixed!important;top:0;inset-inline-start:0;height:100svh;width:min(84vw,340px);z-index:90;
     background:#fffefa;border-inline-end:1px solid #e9e3d8;transform:translateX(-104%);transition:transform .28s ease;
     overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;padding:16px 0 24px;flex-wrap:nowrap;gap:0}
@@ -403,17 +402,6 @@ body{font-size:16.5px;line-height:1.75}
   .main{padding-top:74px}
   html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
-body.dark{background:#15100f;color:#f3eae5}
-body.dark .mbar,body.dark .side{background:#1c1517;border-color:#33272b}
-body.dark .card,body.dark .panel,body.dark .stat,body.dark .pnode,body.dark .row-item{background:#202d42;border-color:#202d42;color:#f3eae5}
-body.dark .banner.gold{background:#2a2118}
-body.dark .banner.maroon{background:#3a1220}
-body.dark h1,body.dark h2,body.dark h3,body.dark .topbar h1{color:#f4ead6}
-body.dark .note,body.dark small,body.dark .tb-sub,body.dark .side-prof small{color:#b7a49d}
-body.dark .snav{background:transparent;border-color:transparent;color:#cbbab3}
-body.dark .snav.on{background:#142541;color:#fff}
-body.dark .mtitle{color:#ead5aa}
-body.dark .pill-user{background:#202d42;border-color:#202d42;color:#f3eae5}
 @media(max-width:991px){
   .side .snav{height:46px!important;min-height:46px!important;max-height:46px!important;flex:0 0 46px!important;line-height:1;font-size:.95rem;padding:0 14px!important}
   .side .snav.on{height:46px!important}
@@ -563,24 +551,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .toast,#toast{background:var(--navy);color:#fff;border-radius:12px}
 .tab,.tabs button{border-radius:10px}
 @media(max-width:991px){.main{padding-top:80px!important}.mbar{background:#fffefa!important}}
-/* الوضع الليلي بالهوية الكحلية */
-body.dark{background:#0d1829;color:#e8ecf3;--bg:#0d1829;--paper:#16253f;--bg-card:#16253f;--card:#16253f;--line:#243552;--border:#243552;--text:#e8ecf3;--ink:#e8ecf3;--text-muted:#9aa6bb;--mute:#9aa6bb;--primary:#ead5aa}
-body.dark .mbar{background:#101e36!important;border-color:#243552!important}
-body.dark .side{background:#0a1425!important}
-body.dark .card,body.dark .panel,body.dark .stat,body.dark .pnode,body.dark .banner,body.dark .auth-card{background:#16253f!important;border-color:#243552!important;color:#e8ecf3}
-body.dark .row-item{background:#1b2c4a!important;border-color:#243552!important}
-body.dark .banner,body.dark .banner.gold{background:linear-gradient(115deg,#0f1f3a,#1a3257)!important}
-body.dark h1,body.dark h2,body.dark h3,body.dark .topbar h1,body.dark .sh h2{color:#f4ead6}
-body.dark .stat b,body.dark .stat strong{color:#f4ead6!important}
-body.dark input,body.dark select,body.dark textarea{background:#101e36;border-color:#243552;color:#e8ecf3}
-body.dark table th{background:#1b2c4a;color:#9aa6bb}body.dark table td{border-color:#243552}
-body.dark .btn-g{background:#1b2c4a;color:#e8ecf3;border-color:#243552}
-body.dark .pill-user{background:#16253f;border-color:#243552}
-body.dark .mtitle{color:#ead5aa}
-.mburger,.mtheme{color:var(--navy)!important}
-body.dark .mburger,body.dark .mtheme{color:#ead5aa!important}
+.mburger{color:var(--navy)!important}
 input[type=checkbox],input[type=radio]{width:20px!important;height:20px;min-height:0!important;padding:0;accent-color:var(--gold);vertical-align:middle;margin-inline-start:8px}
 td input,td select{min-width:150px;padding:8px 10px;min-height:40px}
 td .btn,td .btn-sm{min-height:38px!important;height:auto;padding:6px 14px!important;font-size:.82rem!important;margin:2px}
 td{vertical-align:middle}
 .tbl-wrap{overflow-x:auto}
+/* حقول الفورم: بلاسهولدر قصير على سطر واحد، ونص المساعدة سطر منفصل */
+.fl label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 64px)}
+.fl{margin-bottom:16px}
+.note.fh,.fl+.note,.field .note{display:block;margin:-6px 4px 18px;padding:0;font-size:.88rem;line-height:1.8;color:var(--text-muted)}
+.auth-card .roles{margin:0 0 20px}
+.field label{display:block;margin-bottom:8px;line-height:1.5}
+.field input,.field select,.field textarea{width:100%}
+@media(max-width:991px){.pwab{bottom:calc(88px + env(safe-area-inset-bottom))!important;top:auto!important}}

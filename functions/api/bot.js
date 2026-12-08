@@ -128,10 +128,56 @@ function answerExist(c,topic,label){
  return 'لا توجد حصة منشورة عن «'+key+'» حتى الآن. يمكنك سؤالي لاحقًا، أو سؤال المدرس من صفحة الحصة.';
 }
 
+
+// ===== وضع الزائر: بدون تسجيل دخول، من قاعدة معرفة المنصة فقط (لا يقرأ أي محتوى حصص) =====
+const GUEST_LIMIT=300;
+function rankKb(list,qn,qt){
+ const qc=conceptsOf(qt);
+ return list.map(k=>{
+  const hay=normWords(k.title+' '+k.keywords),hw=hay.split(' ');
+  const phrase=qn.length>=5&&(' '+hay+' ').includes(' '+qn+' ');
+  const ec=conceptsOf(hw);
+  let s=0,m=0;
+  for(const t of qt){
+   if(hw.includes(t)){s+=w(t);m++}
+   else if(t.length>=4&&hw.some(h=>ed(h,t)<=1)){s+=w(t)*.6;m+=.5}
+  }
+  let cm=0;for(const c of qc){if(ec.has(c)){cm++;s+=1.6}}
+  const tot=qt.reduce((a,t)=>a+w(t),0)||1;
+  return {k,s:s+(phrase?5:0),m,cm,ratio:s/tot,phrase};
+ }).sort((a,b)=>b.s-a.s);
+}
+const isSure=top=>!!top&&(top.phrase||(top.cm>=2&&top.ratio>=.45)||(top.m>=2&&top.ratio>=.45)||(top.m>=1&&top.ratio>=.7)||(top.cm>=1&&top.ratio>=.6));
+const GUEST_SAY={
+ login:'للاطلاع على الحصص والملفات والاختبارات سجّل الدخول أولًا. وإن لم يكن لديك حساب فإنشاؤه مجاني.',
+ unknown:'لم أجد إجابة عن سؤالك في معلومات المنصة. يمكنك التواصل مع المدرس من زر «تواصل مع المدرس» في أسفل الصفحة.',
+ limit:'بلغنا الحد اليومي لاستخدام المساعد. حاول مرة أخرى غدًا، أو تواصل مع المدرس.'
+};
+async function guestAnswer(env,q){
+ const qn=normWords(q),qt=tokens(qn);
+ const kbr=await rpc(env,'fn_kb',{});
+ const list=Array.isArray(kbr.data)?kbr.data:[];
+ if(!list.length)return {a:GUEST_SAY.unknown,unknown:true};
+ const scored=rankKb(list,qn,qt);
+ if(isSure(scored[0]))return {a:scrub(scored[0].k.answer),via:'kb'};
+ if(existAsk(qn,qt)||countKind(qn).countQ||countKind(qn).listQ)return {a:GUEST_SAY.login,via:'login'};
+ const lim=await rpc(env,'fn_usage',{p_kind:'bot_guest',p_limit:GUEST_LIMIT});
+ if(!lim.data)return {a:GUEST_SAY.limit,limit:true};
+ const cands=scored.slice(0,6).filter(x=>x.s>0);
+ if(!cands.length)return {a:GUEST_SAY.unknown,unknown:true};
+ const sys='أنت مساعد لزوار منصة تعليمية للغة العربية للمرحلة الإعدادية. أمامك قائمة معلومات مرقمة. اختر رقم المعلومة التي تجيب عن سؤال الزائر فعلًا، واكتب في سطر واحد فقط: PICK ثم الرقم. وإن لم تجب أي معلومة عن السؤال اكتب PICK 0. لا تكتب شيئًا آخر.';
+ const usr='المعلومات:\n'+cands.map((x,i)=>(i+1)+') '+x.k.title+': '+x.k.answer).join('\n')+'\n\nسؤال الزائر: '+q;
+ let resp='';try{resp=await ai(env,[{role:'system',content:sys},{role:'user',content:usr}],40)}catch(e){resp=''}
+ const pick=parseInt(((resp.match(/PICK[^0-9]*(\d+)/i)||[])[1])||'0',10);
+ if(pick>0&&cands[pick-1])return {a:scrub(cands[pick-1].k.answer),via:'ai-pick'};
+ return {a:GUEST_SAY.unknown,unknown:true};
+}
+
 export async function onRequestPost({request,env}){
- const u=await who(request,env);if(!u)return json({error:'auth'},401);
+ const u=await who(request,env);
  let q='';try{q=String((await request.json()).q||'').trim().slice(0,300)}catch(e){return json({error:'bad'},400)}
  if(q.length<2)return json({a:SAY.short});
+ if(!u)return json(await guestAnswer(env,q));
  const th=await thread(env,u);
  const prevUser=([...th].reverse().find(m=>m.role==='user')||{}).body||'';
  const prevBot=([...th].reverse().find(m=>m.role==='bot')||{}).body||'';

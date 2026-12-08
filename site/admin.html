@@ -2,8 +2,8 @@
 <div class="shell"><div id="side"></div><main class="main">
 <div class="topbar"><div><h1>لوحة المعلم</h1><p class="tb-sub">إدارة المحتوى والطلاب والأسئلة من مكان واحد</p></div>
 <div class="tb-tools"><button class="iconbtn" id="bellA" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge-n" id="ncA" hidden></span></button>
-<div class="pill-user"><span class="pu-av" id="aav">م</span><span><b id="aname">الأستاذ عبدالله</b><small>معلم اللغة العربية</small></span></div></div></div>
-<div class="banner" id="aBanner"><span class="bn-deco" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><h2 id="aHi">أهلًا بك، أستاذ عبدالله </h2><p id="aSub">جارٍ تحميل ملخص اليوم…</p></div><img class="bn-photo" src="teacher-480.jpg" alt="الأستاذ عبدالله خميس" width="90" height="90"></div>
+<div class="pill-user"><span class="pu-av" id="aav">م</span><span><b id="aname">أ/ عبدالله</b><small>معلم اللغة العربية</small></span></div></div></div>
+<div class="banner" id="aBanner"><span class="bn-deco" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><h2 id="aHi">أهلًا بك، أ/ عبدالله خميس </h2><p id="aSub">جارٍ تحميل ملخص اليوم…</p></div><img class="bn-photo" src="teacher-480.jpg" alt="أ/ عبدالله خميس" width="90" height="90"></div>
 <div class="stats">
 <div class="stat"><span class="ic blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></span><div><b id="aS1">—</b><span>إجمالي الطلاب</span></div></div>
 <div class="stat"><span class="ic green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><div><b id="aS2">—</b><span>الوحدات التعليمية</span></div></div>
@@ -23,7 +23,7 @@
 <div class="field"><label>وصف مختصر (اختياري)</label><textarea id="ld"></textarea></div>
 <button class="btn btn-p btn-sm" id="lb">إضافة الحصة</button></div></div>
 <div id="tree"></div><div class="card"><h3>أحدث الطلاب المسجلين <a href="#" data-go="s">عرض كل الطلاب</a></h3><div id="newestStudents"><div class="empty-state">جارٍ التحميل…</div></div></div></section>
-<section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
+<section id="ts" hidden><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الموبايل / البريد</th><th>الصف</th><th>الحالة</th><th></th></tr></thead><tbody id="st"></tbody></table></div></section>
 <section id="tq" hidden><div id="qa"></div></section>
 <section id="te" hidden><p class="note" id="essayCtx"></p><div class="panel"><h3>إضافة سؤال مقالي</h3><div class="field"><label>الحصة</label><select id="el"></select></div><div class="field"><label>السؤال</label><textarea id="ep"></textarea></div><div class="field"><label>الإجابة المرجعية (لا تظهر للطلاب)</label><textarea id="er"></textarea></div><div class="field"><label>الدرجة الكاملة</label><input id="em" type="number" value="10" min="1" max="100"></div><button class="btn btn-p btn-sm" id="eb">إضافة السؤال</button><p class="note">يصحح الذكاء الاصطناعي إجابة الطالب مقارنة بالإجابة المرجعية، وتظهر الدرجة والملاحظة للطالب فورًا. يمكنك تعديل أي درجة من القائمة بالأسفل.</p></div><div id="elist"></div></section>
 <section id="tb" hidden><div class="panel"><h3>إضافة معلومة للمساعد</h3><p class="note">يجيب المساعد الطلاب عن الأسئلة الإدارية فقط، ومن المعلومات التي تكتبها هنا فقط.</p><div class="field"><label>العنوان (مثال: مواعيد الحصص)</label><input id="kt"></div><div class="field"><label>كلمات مفتاحية مفصولة بمسافة</label><input id="kk"></div><div class="field"><label>الإجابة</label><textarea id="ka"></textarea></div><button class="btn btn-p btn-sm" id="kbtn">إضافة</button></div><div id="klist"></div><h3 style="margin-top:24px">أسئلة لم يجد المساعد إجابتها</h3><div id="unans"></div></section>
@@ -119,7 +119,7 @@ async function quizPanel(lid){const box=$('ex-'+lid);const {data:zs}=await sb.fr
  if(error)return APP.toast(error.message);APP.toast('تمت إضافة السؤال');quizPanel(lid)}}
 
 async function loadStudents(){const {data:ps}=await sb.from('profiles').select('*').order('created_at',{ascending:false});
- $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.username||((x.email||"").endsWith('@students.local')?'':(x.email||"")))}</td>
+ $('st').innerHTML=(ps||[]).map(x=>`<tr><td><input value="${APP.esc(x.full_name)}" data-n="${x.id}" style="max-width:160px"></td><td dir="ltr">${APP.esc(x.phone||(((x.email||"").endsWith('@students.local'))?'':(x.email||"")))}</td>
  <td><select data-g="${x.id}">${[1,2,3].map(g=>`<option value="${g}" ${x.grade===g?'selected':''}>${APP.gradeName(g)}</option>`).join('')}</select></td>
  <td>${x.role==='admin'?'مدرس':x.blocked?'موقوف':'نشط'}</td>
  <td><button class="btn btn-sm" data-sv="${x.id}">حفظ</button> ${x.role==='admin'?'':`<button class="btn btn-sm" data-pw="${x.id}">كلمة مرور جديدة</button> <button class="btn btn-sm" data-ac="${x.id}">تفعيل الحساب</button> <button class="btn btn-sm" data-bl="${x.id}" data-b="${x.blocked}">${x.blocked?'إلغاء الإيقاف':'إيقاف'}</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد طلاب بعد.</td></tr>';
@@ -180,9 +180,9 @@ $('kbtn').onclick=async()=>{const t=$('kt').value.trim(),an=$('ka').value.trim()
   const pend=(qa.data||[]).filter(x=>x.status!=='answered').length;
   aS4.textContent=pend;
   aSub.textContent=pend?('لديك '+pend+' سؤالًا من الطلاب بحاجة لمراجعتك.'):'لا توجد أسئلة معلقة الآن.';
-  const nm=((window.__p&&window.__p.full_name)||'').trim().split(/\s+/)[0];
-  if(nm)aHi.textContent='أهلًا بك، أستاذ '+nm+' ';
-  if(window.__p){aav.textContent=APP.initials(window.__p.full_name);aname.textContent=window.__p.full_name||'الأستاذ'}
+  const nm=((window.__p&&window.__p.full_name)||'').trim();
+  if(nm)aHi.textContent='أهلًا بك، أ/ '+nm+' ';
+  if(window.__p){aav.textContent=APP.initials(window.__p.full_name);aname.textContent=window.__p.full_name||'أ/ عبدالله'}
   const newest=students.slice(0,5);
   const box=document.getElementById('newestStudents');
   if(box)box.innerHTML=newest.length?newest.map(x=>`<div class="row-item"><span class="avatar">${APP.esc(APP.initials(x.full_name))}</span><div class="ri-b"><b>${APP.esc(x.full_name||'طالب')}</b><small>${APP.esc(APP.gradeName(x.grade)||'—')} · ${APP.fmt(x.created_at)}</small></div><span class="tag ${x.blocked?'mute':''}">${x.blocked?'موقوف':'نشط'}</span></div>`).join(''):'<div class="empty-state">لا يوجد طلاب بعد.</div>';

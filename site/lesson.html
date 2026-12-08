@@ -17,6 +17,7 @@ const {data:l}=await sb.from('lessons').select('*,units(title)').eq('id',id).sin
 if(!l){ti.textContent='الحصة غير موجودة';return}
 cr.textContent=(l.units?.title||'')+' / '+l.title;ti.textContent=l.title;ds.textContent=l.description||'';
 sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
+sb.rpc('track_lesson',{p_lesson:id,p_kind:'open'}).then(()=>{},()=>{});
 {const {data:dn1}=await sb.from('lesson_done').select('id').eq('user_id',p.id).eq('lesson_id',id).maybeSingle();
  const paint=on=>{const box=document.getElementById('donebar');
   if(on){box.innerHTML='<span class="ok">✓ أنهيت هذه الحصة</span>';return}
@@ -29,21 +30,22 @@ sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,
 if(l.youtube_id)pl.innerHTML=`<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.youtube_id)}" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe></div>`;
 pl.innerHTML+=`<div class="cta-row"><a class="btn btn-p" href="quiz.html?id=${encodeURIComponent(id)}">أكملت الدرس، انتقل للاختبار</a><a class="btn btn-g" href="path.html">المسار التعليمي</a></div>`;
 const {data:fs}=await sb.from('lesson_files').select('*').eq('lesson_id',id);
-fl.innerHTML=(fs||[]).length?fs.map(f=>{const u=sb.storage.from('lesson-files').getPublicUrl(f.path).data.publicUrl;return `<div class="file-row"><b>${APP.esc(f.name)}</b><a class="btn btn-g btn-sm" href="${u}" target="_blank" rel="noopener">تحميل</a></div>`}).join(''):'<div class="empty">لا توجد ملفات لهذه الحصة.</div>';
+fl.innerHTML=(fs||[]).length?fs.map(f=>`<div class="file-row"><b>${APP.esc(f.name)}</b><button class="btn btn-g btn-sm" data-fp="${APP.esc(f.path)}">تحميل</button></div>`).join(''):'';
+fl.querySelectorAll('[data-fp]').forEach(b=>b.onclick=async()=>{const w=window.open('','_blank');const {data,error}=await sb.storage.from('lesson-files').createSignedUrl(b.dataset.fp,300);if(error||!data){if(w)w.close();APP.toast('تعذر فتح الملف');return}sb.rpc('track_lesson',{p_lesson:id,p_kind:'download'}).then(()=>{},()=>{});if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl});
 // quiz
 const {data:zs}=await sb.from('quizzes').select('*').eq('lesson_id',id);
-if(!(zs||[]).length)qz.innerHTML='<div class="empty">لا يوجد اختبار لهذه الحصة.</div>';
+if(!(zs||[]).length){qz.innerHTML='';document.querySelectorAll('a[href^="quiz.html"]').forEach(a=>a.remove())}
 else{const z=zs[0];
  const {data:qs}=await sb.from('quiz_questions_public').select('id').eq('quiz_id',z.id);
  const n=(qs||[]).length;
  const mins=z.time_limit_minutes||10;
- qz.innerHTML=`<div class="panel"><p>${n?('الاختبار يحتوي على '+n+' أسئلة، ومدته '+mins+' دقيقة.'):'لم يضف المدرس أسئلة لهذا الاختبار بعد.'}</p>
+ if(n)qz.innerHTML=`<div class="panel"><p>${n?('الاختبار يحتوي على '+n+' أسئلة، ومدته '+mins+' دقيقة.'):''}</p>
   <button class="btn btn-p btn-sm" id="wbtn">اتفرجت على الفيديو</button>
   <div id="wconf" hidden style="margin-top:14px">
    <div class="strip"><span>سيبدأ الاختبار الآن على شاشة مستقلة، ويبدأ العدّاد فورًا. لا يمكن إيقافه بعد البدء.</span></div>
    <button class="btn btn-p btn-sm" id="wgo" style="margin-top:10px">ابدأ الاختبار</button>
   </div></div>`;
- if(!n)return;
+ if(!n){qz.innerHTML='';document.querySelectorAll('a[href^="quiz.html"]').forEach(a=>a.remove());return}
  document.getElementById('wbtn').onclick=()=>{const w=document.getElementById('wconf');w.hidden=false;setTimeout(()=>w.scrollIntoView({block:'center',behavior:'smooth'}),60)};
  document.getElementById('wgo').onclick=async()=>{const b=document.getElementById('wgo');b.disabled=true;
   await sb.from('lesson_views').upsert({user_id:p.id,lesson_id:id},{onConflict:'user_id,lesson_id',ignoreDuplicates:true});
@@ -60,7 +62,7 @@ else{const z=zs[0];
    APP.toast('تم استلام إجابتك');location.reload()})}}
 // qa
 async function loadQA(){const {data}=await sb.from('qa_public').select('*').eq('lesson_id',id).order('answered_at');
- qa.innerHTML=(data||[]).length?data.map(x=>`<div class="qa"><div class="av">${APP.esc((x.asker||'؟')[0])}</div><div class="b"><b>${APP.esc(x.asker||'')}</b><p>${APP.esc(x.body)}</p><div class="ans"><b>رد المدرس</b><p>${APP.esc(x.answer||'')}</p></div></div></div>`).join(''):'<div class="empty">لا توجد أسئلة مجاب عنها بعد.</div>';
+ qa.innerHTML=(data||[]).length?data.map(x=>`<div class="qa"><div class="av">${APP.esc((x.asker||'؟')[0])}</div><div class="b"><b>${APP.esc(x.asker||'')}</b><p>${APP.esc(x.body)}</p><div class="ans"><b>رد المدرس</b><p>${APP.esc(x.answer||'')}</p></div></div></div>`).join(''):'';
  const {data:m}=await sb.from('qa_questions').select('body').eq('lesson_id',id).eq('user_id',p.id).eq('status','pending');
  pend.innerHTML=(m||[]).map(x=>`<div class="note">سؤالك في انتظار رد المدرس: ${APP.esc(x.body)}</div>`).join('')}
 await loadQA();

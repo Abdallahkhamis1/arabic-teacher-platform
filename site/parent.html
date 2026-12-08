@@ -18,6 +18,7 @@
  </div>
  <div>
   <div class="card"><h3>آخر التنبيهات</h3><div id="alerts"></div></div>
+  <div class="card" id="act-card"><h3>متابعة مشاهدة الحصص</h3><div id="act"></div></div>
   <div class="card" id="progress"><h3>الاختبارات القادمة</h3><div id="upcoming"></div></div>
  </div>
 </div>
@@ -30,13 +31,13 @@ const first=(p.full_name||'').trim().split(/\s+/)[0]||'';
 hi.textContent='أهلًا بك يا '+(first||'ولي الأمر')+' ';
 $('puname').textContent=first||'ولي الأمر';$('puav').textContent=APP.initials(p.full_name);
 const r=await sb.rpc('parent_overview');
-if(r.error){heroSub.textContent='بوابة ولي الأمر تحتاج تفعيلًا من المدرس.';document.getElementById('chart').innerHTML='<div class="empty-state">لم تُفعَّل بوابة ولي الأمر بعد. تواصل مع المدرس لتفعيلها.</div>';return}
+if(r.error){heroSub.textContent='بوابة ولي الأمر تحتاج تفعيلًا من المدرس.';document.getElementById('chart').innerHTML='<div class="empty-state keep">لم تُفعَّل بوابة ولي الأمر بعد. تواصل مع المدرس لتفعيلها.</div>';return}
 const kids=(r.data&&r.data.children)||[];
 if(!kids.length){heroSub.textContent='لا يوجد طالب مرتبط برقمك حتى الآن.';
- document.getElementById('chart').innerHTML='<div class="empty-state">لم نجد طالبًا مسجّلًا برقم موبايل ولي الأمر الخاص بك.<br>تأكد أن ابنك كتب نفس الرقم في خانة «رقم هاتف ولي الأمر» عند التسجيل، أو تواصل مع المدرس.</div>';
+ document.getElementById('chart').innerHTML='<div class="empty-state keep">لم نجد طالبًا مسجّلًا برقم موبايل ولي الأمر الخاص بك.<br>تأكد أن ابنك كتب نفس الرقم في خانة «رقم هاتف ولي الأمر» عند التسجيل، أو تواصل مع المدرس.</div>';
  ['resList','alerts','upcoming'].forEach(id=>$(id).innerHTML='<div class="empty-state">لا توجد بيانات بعد.</div>');return}
 const sel=$('childSel');
-if(kids.length>1){$('pickWrap').hidden=false;sel.innerHTML=kids.map((k,i)=>'<option value="'+i+'">'+APP.esc(k.name)+'</option>').join('');sel.onchange=()=>render(kids[+sel.value]);}
+if(kids.length>1){$('pickWrap').hidden=false;sel.innerHTML=kids.map((k,i)=>'<option value="'+i+'">'+APP.esc(k.name)+'</option>').join('');sel.onchange=()=>{render(kids[+sel.value]);renderAct(kids[+sel.value])};}
 function svg(series){
  if(!series||series.length<2)return '<div class="empty-state">لا توجد نتائج كافية لرسم تطور المستوى بعد.</div>';
  const W=520,H=200,pad=34,max=100;
@@ -66,6 +67,12 @@ function render(k){
  const unread=al.length;if(unread){nc.hidden=false;nc.textContent=unread}
  bell.onclick=()=>{const L=document.getElementById('alerts');L.scrollIntoView({behavior:'smooth',block:'center'})};
 }
-render(kids[0]);
+async function renderAct(k){const box=$('act');box.innerHTML='';
+ const {data}=await sb.rpc('parent_lesson_activity',{p_child:k.id});const ls=data||[];
+ const L={ontime:['شاهدها في وقتها','green'],late:['شاهدها متأخرًا بعد نزول الحصة التالية','gold'],none:['لسه','']};
+ box.innerHTML=ls.map(x=>{const st=L[x.status]||L.none;
+  const d=x.status==='none'?'نزلت '+APP.fmt(x.released_at):'أول فتح: '+APP.fmt(x.first_opened_at)+(x.status==='late'&&x.next_released_at?' · الحصة التالية نزلت '+APP.fmt(x.next_released_at):'')+(+x.download_count?' · تنزيلات: '+(+x.download_count):'');
+  return '<div class="row-item"><span class="ri-ic '+st[1]+'">'+(x.status==='none'?'—':x.status==='late'?'!':'✓')+'</span><div class="ri-b"><b>'+APP.esc(x.title)+'</b><small><strong>'+st[0]+'</strong></small><small>'+APP.esc(d)+'</small></div></div>'}).join('')}
+render(kids[0]);renderAct(kids[0]);
 })();
 </script></body></html>
