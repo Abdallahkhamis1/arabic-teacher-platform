@@ -59,7 +59,7 @@ esc:s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 qp:k=>new URLSearchParams(location.search).get(k),
 gradeName:g=>({1:'الصف الأول الإعدادي',2:'الصف الثاني الإعدادي',3:'الصف الثالث الإعدادي'}[g]||''),
 fmt:d=>new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}),
-toast(m){let s=String(m==null?'':m).trim();if(!s||/^(undefined|null|nan|false|\[object object\])$/i.test(s))s='تم تنفيذ الطلب.';let t=document.createElement('div');t.className='toast';t.textContent=s;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},
+toast(m){let s=String(m==null?'':m).trim();if(!s||/^(undefined|null|nan|false|\[object object\])$/i.test(s))s='تم تنفيذ الطلب.';let t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=s;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)},
 /* مسار داخلي فقط: يمنع تحويل الدخول إلى موقع خارجي */
 safeNext(v){v=String(v||'').trim();if(!v)return '';if(/^[a-z][a-z0-9+.-]*:/i.test(v)||v.startsWith('//'))return '';if(/[\r\n]/.test(v))return '';
   if(!/^[\w./?=&%#-]+$/.test(v))return '';if(/^(login|index)(\.html)?/i.test(v.replace(/^\.?\//,'')))return '';return v.replace(/^\.?\//,'')},
@@ -281,7 +281,11 @@ function arStat(n,kind){const p=AR_PL[kind]||AR_PL.students;const v=Math.abs(Mat
  return{num:arNum(v),label:p.many};}
 /* كارت إحصاء: الرقم في b والكلمة في span اللي جنبه، بعدّ عربي صحيح */
 function statCard(el,n,kind){if(!el)return;const s=arStat(n,kind);const lb=el.nextElementSibling;
- if(s.num){el.textContent=s.num;el.classList.remove('phrase');if(lb)lb.textContent=s.label}
+ if(s.num){el.textContent=s.num;el.classList.remove('phrase');if(lb)lb.textContent=s.label;
+  const _t=Math.abs(Math.round(+n||0));
+  if(_t>=3&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+   let _i=0;const _st=()=>{_i+=Math.max(1,Math.ceil(_t/14));if(_i>=_t){el.textContent=arNum(_t);return}el.textContent=arNum(_i);setTimeout(_st,26)};el.textContent=arNum(0);_st();
+  }
  else{el.textContent=s.label;el.classList.add('phrase');if(lb)lb.textContent=''}}
 try{const A=(typeof APP!=='undefined')?APP:window.APP;if(A){A.arNum=arNum;A.arCount=arCount;A.arStat=arStat;A.stat=statCard;window.APP=A}}catch(e){}
 

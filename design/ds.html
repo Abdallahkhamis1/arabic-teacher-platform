@@ -1,46 +1,115 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Design System — منصة أ/ عبد الله خميس</title>
+<title>نظام التصميم | منصة أ/ عبد الله خميس</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="ds.css">
-<style>.wrap{width:min(1080px,100% - 32px);margin:0 auto;padding:24px 0 80px;display:grid;gap:20px}
-.sec{display:grid;gap:12px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.grid3{grid-template-columns:1fr}}</style>
-</head><body><div class="wrap">
-<div class="row" style="justify-content:space-between"><h1>منصة أ/ عبد الله خميس</h1><span class="chip chip--accent">Design System v3</span></div>
-<p>عاجي دافئ + أخضر زيتوني + نحاسي · Reem Kufi للعناوين وIBM Plex Sans Arabic للنصوص</p>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site/tokens.css"><link rel="stylesheet" href="../site/motion.css">
+<style>
+ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.9}
+ .wrap{max-width:1080px;margin:auto;padding:28px 20px 60px}
+ h1{font-family:var(--font-head);color:var(--deep);font-size:28px;margin:0 0 6px}
+ .lead{color:var(--mute);margin:0 0 26px}
+ h2{font-family:var(--font-head);color:var(--deep);font-size:19px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+ .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+ .sw{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+ .sw i{display:block;height:64px}
+ .sw b{display:block;font-size:12.5px;padding:8px 10px 0}
+ .sw small{display:block;color:var(--mute);font-size:11px;padding:0 10px 10px;direction:ltr;text-align:left}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+ .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ .btn{border:0;border-radius:14px;padding:11px 16px;font:700 13px var(--font-body);cursor:pointer}
+ .btn-p{background:var(--wine);color:#fff}
+ .btn-g{background:var(--gold-soft);color:var(--gold-ink)}
+ .btn-o{background:transparent;border:1px solid var(--line);color:var(--deep)}
+ .btn:disabled{opacity:.55;cursor:not-allowed}
+ .chip{background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+ .tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11px;color:var(--mute)}
+ .field{display:grid;gap:6px;max-width:320px}
+ .field label{font-size:12px;font-weight:700;color:var(--mute)}
+ .field input,.field select,.field textarea{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;background:var(--card);color:var(--ink)}
+ .state{border-radius:14px;padding:12px 14px;font-size:12.5px}
+ .s-ok{background:#eef6ee;color:#2f6b3d;border:1px solid #cfe3d1}
+ .s-err{background:#fdeeee;color:#8d2f2f;border:1px solid #f0cccc}
+ .s-info{background:var(--gold-soft);color:var(--gold-ink);border:1px solid #ecd9b4}
+ .empty{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mute);font-size:12.5px}
+ table{width:100%;border-collapse:collapse;font-size:12.5px}
+ th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}
+ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:11.5px;direction:ltr;display:inline-block}
+ ul{margin:0;padding-inline-start:20px;color:var(--mute);font-size:13px}
+</style></head><body><div class="wrap">
+<h1>نظام التصميم — الهوية المعتمدة</h1>
+<p class="lead">الصفحة دي مرجع المكونات المستخدمة فعليًا في المنصة. الألوان والخطوط بتتقرأ من <code>site/tokens.css</code> مباشرة، فأي تغيير هناك بينعكس هنا.</p>
 
-<div class="sec"><h3>الأزرار</h3><div class="row">
-<button class="btn btn--primary">ابدأ الآن</button><button class="btn btn--accent">حفظ التغييرات</button>
-<button class="btn btn--ghost">إلغاء</button><button class="btn btn--quiet">لاحقًا</button>
-<button class="btn btn--danger btn--sm">حذف</button><button class="btn btn--primary" disabled>مقفول</button></div></div>
-
-<div class="sec"><h3>الحقول</h3><div class="grid3">
-<div class="field"><label class="field__label">رقم الموبايل</label><input class="input" value="01000000000"><span class="field__hint">نفس الرقم المسجّل عند المدرس</span></div>
-<div class="field"><label class="field__label">كلمة المرور</label><input class="input input--error" value="••••"><span class="field__err">كلمة المرور قصيرة</span></div>
-<div class="field"><label class="field__label">الصف</label><select class="select"><option>الصف الأول الإعدادي</option></select></div>
-</div></div>
-
-<div class="sec"><h3>الإحصاء</h3><div class="grid3">
-<div class="stat"><div class="stat__label">الحصص المكتملة <span>▶</span></div><div class="stat__value">٢ من ٣</div><div class="bar"><i style="width:66%"></i></div></div>
-<div class="stat"><div class="stat__label">متوسط الدرجات <span>✦</span></div><div class="stat__value">٦ من ١٠</div><div class="bar"><i style="width:60%"></i></div></div>
-<div class="stat"><div class="stat__label">الاختبارات <span>☷</span></div><div class="stat__value">١</div><div class="bar"><i style="width:25%"></i></div></div>
-</div></div>
-
-<div class="sec"><h3>البطاقات والتبويبات</h3>
-<div class="tabs"><button class="tabs__btn" aria-selected="true">نظرة عامة</button><button class="tabs__btn">الحصص</button><button class="tabs__btn">الاختبارات</button><button class="tabs__btn">الإعدادات</button></div>
-<div class="grid3" style="margin-top:12px">
-<div class="card card--hover"><div class="card__head"><span class="card__title">فيديوهات الشرح</span><span class="badge badge--ok">متاح</span></div><p>شرح كل حصة بالفيديو في أي وقت.</p></div>
-<div class="card card--hover"><div class="card__head"><span class="card__title">ملفات PDF</span><span class="badge badge--warn">جديد</span></div><p>مذكرات قابلة للتحميل لكل حصة.</p></div>
-<div class="card"><div class="card__head"><span class="card__title">اختبارات</span><span class="badge badge--info">٣ أسئلة</span></div><p>تصحيح فوري ودرجة واضحة.</p></div>
-</div></div>
-
-<div class="sec"><h3>الحالات</h3>
-<div class="alert alert--ok">تم حفظ التغييرات بنجاح.</div>
-<div class="alert alert--warn">التحقق بالرسائل غير مفعّل بعد.</div>
-<div class="alert alert--danger">تعذّر الحفظ، حاول مرة أخرى.</div>
-<div class="alert alert--info">سيتم تحديث النتائج بعد التصحيح.</div>
-<div class="empty"><strong>لا توجد نتائج بعد</strong><small>أول اختبار هيظهر هنا بعد التسليم.</small></div>
-<div class="row"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:35%"></div></div>
+<h2>١) الألوان</h2>
+<div class="grid">
+ <div class="sw"><i style="background:var(--wine)"></i><b>العنابي الأساسي</b><small>--wine #6d1a36</small></div>
+ <div class="sw"><i style="background:var(--wine2)"></i><b>عنابي أفتح</b><small>--wine2 #9a2b4f</small></div>
+ <div class="sw"><i style="background:var(--deep)"></i><b>عنابي غامق</b><small>--deep #4d1026</small></div>
+ <div class="sw"><i style="background:var(--gold)"></i><b>ذهبي</b><small>--gold #b88a2e</small></div>
+ <div class="sw"><i style="background:var(--gold2)"></i><b>ذهبي فاتح</b><small>--gold2 #e0bd6a</small></div>
+ <div class="sw"><i style="background:var(--gold-soft)"></i><b>خلفية ذهبية</b><small>--gold-soft #f4e6ce</small></div>
+ <div class="sw"><i style="background:var(--bg)"></i><b>العاجي</b><small>--bg #faf6ef</small></div>
+ <div class="sw"><i style="background:var(--card)"></i><b>الكروت</b><small>--card #fffdf9</small></div>
+ <div class="sw"><i style="background:var(--line)"></i><b>الحدود</b><small>--line #e8dcc6</small></div>
+ <div class="sw"><i style="background:var(--ink)"></i><b>النص</b><small>--ink #2a1a20</small></div>
+ <div class="sw"><i style="background:var(--mute)"></i><b>نص ثانوي</b><small>--mute #6e5a60</small></div>
+ <div class="sw"><i style="background:var(--green)"></i><b>نجاح</b><small>--green #2f6b3d</small></div>
+ <div class="sw"><i style="background:var(--red)"></i><b>خطأ</b><small>--red #8d2f2f</small></div>
 </div>
+
+<h2>٢) الخطوط والأوزان</h2>
+<div class="card">
+ <div style="font-family:var(--font-head);font-size:24px;color:var(--deep)">العناوين: Reem Kufi — أ/ عبد الله خميس</div>
+ <div style="font-size:15px;margin-top:6px">النصوص: Cairo — منصة اللغة العربية للمرحلة الإعدادية.</div>
+ <div class="row" style="margin-top:12px"><span style="font-weight:400">عادي ٤٠٠</span><span style="font-weight:600">نصف عريض ٦٠٠</span><span style="font-weight:700">عريض ٧٠٠</span><span style="font-weight:900">أفصل ٩٠٠</span></div>
+ <p style="font-size:12.5px;color:var(--mute)">كل الأرقام المعروضة للمستخدم بأرقام عربية هندية (٠١٢٣٤٥٦٧٨٩)، والدرجات دايمًا «كام من كام» بدون نسبة مئوية.</p>
+</div>
+
+<h2>٣) المسافات وأنصاف الأقطار والظلال</h2>
+<table><thead><tr><th>الرمز</th><th>القيمة</th><th>الاستخدام</th></tr></thead><tbody>
+ <tr><td><code>--radius</code></td><td>16px</td><td>الكروت والحقول</td></tr>
+ <tr><td><code>--radius-lg</code></td><td>24px</td><td>اللوحات الكبيرة والنوافذ</td></tr>
+ <tr><td><code>--shadow</code></td><td>0 8px 28px #4d102614</td><td>ظل الكروت</td></tr>
+ <tr><td><code>--shadow-lg</code></td><td>0 20px 50px #4d102624</td><td>النوافذ المنبثقة</td></tr>
+ <tr><td>المسافات</td><td>٤ / ٨ / ١٢ / ١٦ / ٢٤ / ٣٢</td><td>شبكة ثابتة في كل الصفحات</td></tr>
+</tbody></table>
+
+<h2>٤) الأزرار</h2>
+<div class="card"><div class="row">
+ <button class="btn btn-p">زر أساسي</button>
+ <button class="btn btn-g">زر ذهبي</button>
+ <button class="btn btn-o">زر ثانوي</button>
+ <button class="btn btn-p" disabled>معطّل</button>
+ <span class="chip">شيب</span><span class="tag">وسم</span>
+</div></div>
+
+<h2>٥) الحقول والنماذج</h2>
+<div class="card"><div class="field"><label>اسم الطالب</label><input placeholder="اكتب الاسم بالكامل"><label>الصف الدراسي</label><select><option>الأول الإعدادي</option><option>الثاني الإعدادي</option><option>الثالث الإعدادي</option></select></div></div>
+
+<h2>٦) الحالات</h2>
+<div class="grid">
+ <div class="state s-ok">تم الحفظ بنجاح.</div>
+ <div class="state s-err">كلمة المرور غير صحيحة.</div>
+ <div class="state s-info">التفعيل بيحصل تلقائي بعد تأكيد الرقم على تليجرام.</div>
+</div>
+<div class="grid" style="margin-top:12px">
+ <div class="empty">لا توجد حصص في صفك بعد.</div>
+ <div class="card"><div class="sk lg"></div><div class="sk"></div><div class="sk sm"></div><small style="color:var(--mute);font-size:11px">هيكل تحميل (Skeleton)</small></div>
+</div>
+
+<h2>٧) قواعد الحركة</h2>
+<ul>
+ <li>مدة الحركة ١٢٠–٣٢٠ مللي، ومنحنى <code>cubic-bezier(.22,.61,.36,1)</code>.</li>
+ <li>الحركة على <code>transform</code> و<code>opacity</code> فقط، بدون خصائص مكلفة.</li>
+ <li>ظهور تدريجي للعناصر عند التمرير (<code>.reveal</code>) بفارق ٧٠ مللي بين العناصر.</li>
+ <li>عدادات الأرقام بتتحرك مرة واحدة عند الظهور، والحركة بتتوقف تمامًا مع <code>prefers-reduced-motion</code>.</li>
+ <li>انتقالات الصفحات بـ View Transitions API مع بديل تلقائي في المتصفحات اللي مش داعماها.</li>
+</ul>
+
+<h2>٨) قواعد ثابتة</h2>
+<ul>
+ <li>مفيش نوافذ متصفح أصلية (alert/confirm)؛ التأكيدات بـ <code>APP.modal</code>.</li>
+ <li>الأسطح الغامقة ممنوعة؛ الخلفيات عاجي/كريمي والهيدر عنابي فقط.</li>
+ <li>الاسم «أ/ عبد الله خميس»، وممنوع «الأستاذ».</li>
+ <li>الواجهة عربية فصحى، والأرقام عربية هندية، وحالات الصفر بتختفي من الجملة.</li>
+</ul>
 </div></body></html>

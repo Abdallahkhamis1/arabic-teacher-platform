@@ -22,3 +22,18 @@
   function init(){reveal();readbar()}
   if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* ===== أدوات حركة إضافية ===== */
+(function(){
+  var d=document,rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.akSkeleton=function(el,rows,cls){
+    if(!el)return;var n=rows||3,out='';
+    for(var i=0;i<n;i++)out+='<div class="sk '+(cls||'card')+'"></div>';
+    el.innerHTML=out;
+  };
+  window.akPop=function(el){
+    if(!el||rm)return;
+    el.classList.remove('ak-pop');void el.offsetWidth;el.classList.add('ak-pop');
+    setTimeout(function(){el.classList.remove('ak-pop')},600);
+  };
+})();

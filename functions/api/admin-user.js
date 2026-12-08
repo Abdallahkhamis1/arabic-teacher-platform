@@ -5,6 +5,19 @@ export async function onRequestPost({request,env}){
   const u=await who(request,env);
   if(!u||u.role!=='admin')return json({error:'forbidden',message:'غير مسموح.'},403);
   let b={};try{b=await request.json()}catch(e){}
+  if(b.op==='search'){
+    const q=String(b.q||'').trim().replace(/[٪]/g,'').slice(0,40);
+    const g=Number(b.grade||0);
+    let path='profiles?select=id,full_name,phone,grade,blocked,pending,created_at&role=eq.student&limit=60';
+    if(g>=1&&g<=3)path+='&grade=eq.'+g;
+    if(q){
+      const safe=q.replace(/[%,()]/g,' ').trim();
+      path+='&or=(full_name.ilike.*'+encodeURIComponent(safe)+'*,phone.ilike.*'+encodeURIComponent(safe)+'*)';
+    }
+    const rows=await fetch(env.SB_URL+'/rest/v1/'+path+'&order=created_at.desc',{headers:H(env)}).then(r=>r.json());
+    if(!Array.isArray(rows))return json({error:'server',message:'تعذّر البحث.'},500);
+    return json({ok:true,ids:rows.map(x=>x.id),rows});
+  }
   if(b.op==='approve'){
     const id=String(b.id||'');if(!/^[0-9a-f-]{36}$/.test(id))return json({message:'طلب غير صحيح.'},400);
     const pr=(await fetch(env.SB_URL+'/rest/v1/profiles?select=role,pending&id=eq.'+id,{headers:H(env)}).then(r=>r.json()))[0];
