@@ -362,3 +362,7 @@ body.akm-open{overflow:hidden}
 .acc-body .panel{box-shadow:none;border:0;padding:0}
 .lf-bar{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 12px;margin:8px -12px 0;background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 18px #1425410f;z-index:5}
 .lf-bar .btn{flex:1;min-height:46px;white-space:nowrap;font-size:.98rem;padding:10px 8px}
+
+/* أزرار رأس الوحدة في سطر واحد مرتب */
+.u-acts{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle;margin-inline-start:8px}
+.u-acts .btn{min-height:38px;padding:8px 14px;font-size:.9rem}
